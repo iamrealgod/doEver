@@ -1,0 +1,14 @@
+.DS_Store
+.idea/
+*.iml
+node_modules/
+target/
+dist/
+.taro/
+.swc/
+*.log
+.env
+.env.*
+!.env.example
+project.private.config.json
+/doever-server/application-local.properties
