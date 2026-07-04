@@ -1,0 +1,1485 @@
+[
+  {
+    "path": "android/google-play-512.png",
+    "bytes": 14826,
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA"
+  },
+  {
+    "path": "android/res/mipmap-anydpi-v26/ic_launcher.xml",
+    "bytes": 206
+  },
+  {
+    "path": "android/res/mipmap-anydpi-v33/ic_launcher.xml",
+    "bytes": 269
+  },
+  {
+    "path": "android/res/mipmap-hdpi/ic_launcher.png",
+    "bytes": 2070,
+    "width": 72,
+    "height": 72,
+    "mode": "RGB"
+  },
+  {
+    "path": "android/res/mipmap-hdpi/ic_launcher_foreground.png",
+    "bytes": 2940,
+    "width": 162,
+    "height": 162,
+    "mode": "RGBA"
+  },
+  {
+    "path": "android/res/mipmap-hdpi/ic_launcher_monochrome.png",
+    "bytes": 2081,
+    "width": 162,
+    "height": 162,
+    "mode": "RGBA"
+  },
+  {
+    "path": "android/res/mipmap-mdpi/ic_launcher.png",
+    "bytes": 1417,
+    "width": 48,
+    "height": 48,
+    "mode": "RGB"
+  },
+  {
+    "path": "android/res/mipmap-mdpi/ic_launcher_foreground.png",
+    "bytes": 2063,
+    "width": 108,
+    "height": 108,
+    "mode": "RGBA"
+  },
+  {
+    "path": "android/res/mipmap-mdpi/ic_launcher_monochrome.png",
+    "bytes": 1416,
+    "width": 108,
+    "height": 108,
+    "mode": "RGBA"
+  },
+  {
+    "path": "android/res/mipmap-xhdpi/ic_launcher.png",
+    "bytes": 2709,
+    "width": 96,
+    "height": 96,
+    "mode": "RGB"
+  },
+  {
+    "path": "android/res/mipmap-xhdpi/ic_launcher_foreground.png",
+    "bytes": 4072,
+    "width": 216,
+    "height": 216,
+    "mode": "RGBA"
+  },
+  {
+    "path": "android/res/mipmap-xhdpi/ic_launcher_monochrome.png",
+    "bytes": 2898,
+    "width": 216,
+    "height": 216,
+    "mode": "RGBA"
+  },
+  {
+    "path": "android/res/mipmap-xxhdpi/ic_launcher.png",
+    "bytes": 3932,
+    "width": 144,
+    "height": 144,
+    "mode": "RGB"
+  },
+  {
+    "path": "android/res/mipmap-xxhdpi/ic_launcher_foreground.png",
+    "bytes": 6091,
+    "width": 324,
+    "height": 324,
+    "mode": "RGBA"
+  },
+  {
+    "path": "android/res/mipmap-xxhdpi/ic_launcher_monochrome.png",
+    "bytes": 4361,
+    "width": 324,
+    "height": 324,
+    "mode": "RGBA"
+  },
+  {
+    "path": "android/res/mipmap-xxxhdpi/ic_launcher.png",
+    "bytes": 5198,
+    "width": 192,
+    "height": 192,
+    "mode": "RGB"
+  },
+  {
+    "path": "android/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
+    "bytes": 8272,
+    "width": 432,
+    "height": 432,
+    "mode": "RGBA"
+  },
+  {
+    "path": "android/res/mipmap-xxxhdpi/ic_launcher_monochrome.png",
+    "bytes": 6057,
+    "width": 432,
+    "height": 432,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-black-1024.png",
+    "bytes": 9839,
+    "width": 1023,
+    "height": 193,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-black-2048.png",
+    "bytes": 21926,
+    "width": 2046,
+    "height": 386,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-black-4096.png",
+    "bytes": 52622,
+    "width": 4096,
+    "height": 773,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-black-512.png",
+    "bytes": 10671,
+    "width": 512,
+    "height": 97,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-black.pdf",
+    "bytes": 2133
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-black.svg",
+    "bytes": 979
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-color-1024.png",
+    "bytes": 11081,
+    "width": 1023,
+    "height": 193,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-color-2048.png",
+    "bytes": 24235,
+    "width": 2046,
+    "height": 386,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-color-4096.png",
+    "bytes": 57924,
+    "width": 4096,
+    "height": 773,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-color-512.png",
+    "bytes": 14921,
+    "width": 512,
+    "height": 97,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-color.pdf",
+    "bytes": 2150
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-color.svg",
+    "bytes": 979
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-reverse-1024.png",
+    "bytes": 11050,
+    "width": 1023,
+    "height": 193,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-reverse-2048.png",
+    "bytes": 24204,
+    "width": 2046,
+    "height": 386,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-reverse-4096.png",
+    "bytes": 58302,
+    "width": 4096,
+    "height": 773,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-reverse-512.png",
+    "bytes": 12877,
+    "width": 512,
+    "height": 97,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-reverse.pdf",
+    "bytes": 2139
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-reverse.svg",
+    "bytes": 979
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-white-1024.png",
+    "bytes": 10742,
+    "width": 1023,
+    "height": 193,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-white-2048.png",
+    "bytes": 23646,
+    "width": 2046,
+    "height": 386,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-white-4096.png",
+    "bytes": 57000,
+    "width": 4096,
+    "height": 773,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-white-512.png",
+    "bytes": 12239,
+    "width": 512,
+    "height": 97,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-white.pdf",
+    "bytes": 2130
+  },
+  {
+    "path": "business/horizontal/doever-horizontal-white.svg",
+    "bytes": 979
+  },
+  {
+    "path": "business/symbol/doever-symbol-black-1024.png",
+    "bytes": 16582,
+    "width": 1004,
+    "height": 1025,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/symbol/doever-symbol-black-2048.png",
+    "bytes": 42002,
+    "width": 2007,
+    "height": 2048,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/symbol/doever-symbol-black-4096.png",
+    "bytes": 119244,
+    "width": 4014,
+    "height": 4096,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/symbol/doever-symbol-black-512.png",
+    "bytes": 14424,
+    "width": 502,
+    "height": 512,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/symbol/doever-symbol-black.pdf",
+    "bytes": 1564
+  },
+  {
+    "path": "business/symbol/doever-symbol-black.svg",
+    "bytes": 337
+  },
+  {
+    "path": "business/symbol/doever-symbol-color-1024.png",
+    "bytes": 17689,
+    "width": 1004,
+    "height": 1025,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/symbol/doever-symbol-color-2048.png",
+    "bytes": 45250,
+    "width": 2007,
+    "height": 2048,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/symbol/doever-symbol-color-4096.png",
+    "bytes": 126283,
+    "width": 4014,
+    "height": 4096,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/symbol/doever-symbol-color-512.png",
+    "bytes": 18773,
+    "width": 502,
+    "height": 512,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/symbol/doever-symbol-color.pdf",
+    "bytes": 1584
+  },
+  {
+    "path": "business/symbol/doever-symbol-color.svg",
+    "bytes": 337
+  },
+  {
+    "path": "business/symbol/doever-symbol-reverse-1024.png",
+    "bytes": 17834,
+    "width": 1004,
+    "height": 1025,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/symbol/doever-symbol-reverse-2048.png",
+    "bytes": 45497,
+    "width": 2007,
+    "height": 2048,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/symbol/doever-symbol-reverse-4096.png",
+    "bytes": 127198,
+    "width": 4014,
+    "height": 4096,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/symbol/doever-symbol-reverse-512.png",
+    "bytes": 16945,
+    "width": 502,
+    "height": 512,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/symbol/doever-symbol-reverse.pdf",
+    "bytes": 1577
+  },
+  {
+    "path": "business/symbol/doever-symbol-reverse.svg",
+    "bytes": 337
+  },
+  {
+    "path": "business/symbol/doever-symbol-white-1024.png",
+    "bytes": 17572,
+    "width": 1004,
+    "height": 1025,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/symbol/doever-symbol-white-2048.png",
+    "bytes": 44547,
+    "width": 2007,
+    "height": 2048,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/symbol/doever-symbol-white-4096.png",
+    "bytes": 125177,
+    "width": 4014,
+    "height": 4096,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/symbol/doever-symbol-white-512.png",
+    "bytes": 15622,
+    "width": 502,
+    "height": 512,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/symbol/doever-symbol-white.pdf",
+    "bytes": 1565
+  },
+  {
+    "path": "business/symbol/doever-symbol-white.svg",
+    "bytes": 337
+  },
+  {
+    "path": "business/vertical/doever-vertical-black-1024.png",
+    "bytes": 19374,
+    "width": 1024,
+    "height": 813,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/vertical/doever-vertical-black-2048.png",
+    "bytes": 46235,
+    "width": 2048,
+    "height": 1625,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/vertical/doever-vertical-black-4096.png",
+    "bytes": 123578,
+    "width": 4096,
+    "height": 3250,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/vertical/doever-vertical-black-512.png",
+    "bytes": 18698,
+    "width": 512,
+    "height": 406,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/vertical/doever-vertical-black.pdf",
+    "bytes": 2141
+  },
+  {
+    "path": "business/vertical/doever-vertical-black.svg",
+    "bytes": 1069
+  },
+  {
+    "path": "business/vertical/doever-vertical-color-1024.png",
+    "bytes": 21260,
+    "width": 1024,
+    "height": 813,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/vertical/doever-vertical-color-2048.png",
+    "bytes": 50320,
+    "width": 2048,
+    "height": 1625,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/vertical/doever-vertical-color-4096.png",
+    "bytes": 132301,
+    "width": 4096,
+    "height": 3250,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/vertical/doever-vertical-color-512.png",
+    "bytes": 25489,
+    "width": 512,
+    "height": 406,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/vertical/doever-vertical-color.pdf",
+    "bytes": 2163
+  },
+  {
+    "path": "business/vertical/doever-vertical-color.svg",
+    "bytes": 1069
+  },
+  {
+    "path": "business/vertical/doever-vertical-reverse-1024.png",
+    "bytes": 21177,
+    "width": 1024,
+    "height": 813,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/vertical/doever-vertical-reverse-2048.png",
+    "bytes": 50243,
+    "width": 2048,
+    "height": 1625,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/vertical/doever-vertical-reverse-4096.png",
+    "bytes": 132971,
+    "width": 4096,
+    "height": 3250,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/vertical/doever-vertical-reverse-512.png",
+    "bytes": 22431,
+    "width": 512,
+    "height": 406,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/vertical/doever-vertical-reverse.pdf",
+    "bytes": 2153
+  },
+  {
+    "path": "business/vertical/doever-vertical-reverse.svg",
+    "bytes": 1069
+  },
+  {
+    "path": "business/vertical/doever-vertical-white-1024.png",
+    "bytes": 20727,
+    "width": 1024,
+    "height": 813,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/vertical/doever-vertical-white-2048.png",
+    "bytes": 49310,
+    "width": 2048,
+    "height": 1625,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/vertical/doever-vertical-white-4096.png",
+    "bytes": 131291,
+    "width": 4096,
+    "height": 3250,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/vertical/doever-vertical-white-512.png",
+    "bytes": 21296,
+    "width": 512,
+    "height": 406,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/vertical/doever-vertical-white.pdf",
+    "bytes": 2142
+  },
+  {
+    "path": "business/vertical/doever-vertical-white.svg",
+    "bytes": 1069
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-black-1024.png",
+    "bytes": 10399,
+    "width": 1024,
+    "height": 218,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-black-2048.png",
+    "bytes": 23038,
+    "width": 2048,
+    "height": 436,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-black-4096.png",
+    "bytes": 55400,
+    "width": 4096,
+    "height": 872,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-black-512.png",
+    "bytes": 10677,
+    "width": 512,
+    "height": 109,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-black.pdf",
+    "bytes": 1942
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-black.svg",
+    "bytes": 794
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-color-1024.png",
+    "bytes": 11403,
+    "width": 1024,
+    "height": 218,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-color-2048.png",
+    "bytes": 25274,
+    "width": 2048,
+    "height": 436,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-color-4096.png",
+    "bytes": 60474,
+    "width": 4096,
+    "height": 872,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-color-512.png",
+    "bytes": 14764,
+    "width": 512,
+    "height": 109,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-color.pdf",
+    "bytes": 1957
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-color.svg",
+    "bytes": 794
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-reverse-1024.png",
+    "bytes": 11423,
+    "width": 1024,
+    "height": 218,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-reverse-2048.png",
+    "bytes": 25195,
+    "width": 2048,
+    "height": 436,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-reverse-4096.png",
+    "bytes": 60442,
+    "width": 4096,
+    "height": 872,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-reverse-512.png",
+    "bytes": 12561,
+    "width": 512,
+    "height": 109,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-reverse.pdf",
+    "bytes": 1950
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-reverse.svg",
+    "bytes": 794
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-white-1024.png",
+    "bytes": 11189,
+    "width": 1024,
+    "height": 218,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-white-2048.png",
+    "bytes": 24782,
+    "width": 2048,
+    "height": 436,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-white-4096.png",
+    "bytes": 59698,
+    "width": 4096,
+    "height": 872,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-white-512.png",
+    "bytes": 12288,
+    "width": 512,
+    "height": 109,
+    "mode": "RGBA"
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-white.pdf",
+    "bytes": 1944
+  },
+  {
+    "path": "business/wordmark/doever-wordmark-white.svg",
+    "bytes": 794
+  },
+  {
+    "path": "harmonyos/base/media/doever_background.png",
+    "bytes": 5334,
+    "width": 1024,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  {
+    "path": "harmonyos/base/media/doever_foreground.png",
+    "bytes": 12410,
+    "width": 1024,
+    "height": 1024,
+    "mode": "RGBA"
+  },
+  {
+    "path": "harmonyos/base/media/doever_layered.json",
+    "bytes": 120
+  },
+  {
+    "path": "harmonyos/doever-1024.png",
+    "bytes": 14094,
+    "width": 1024,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  {
+    "path": "harmonyos/doever-512.png",
+    "bytes": 14246,
+    "width": 512,
+    "height": 512,
+    "mode": "RGB"
+  },
+  {
+    "path": "ios/AppIcon.appiconset/Contents.json",
+    "bytes": 2336
+  },
+  {
+    "path": "ios/AppIcon.appiconset/doever-ios-marketing-1024@1x.png",
+    "bytes": 14094,
+    "width": 1024,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  {
+    "path": "ios/AppIcon.appiconset/doever-ipad-20@1x.png",
+    "bytes": 616,
+    "width": 20,
+    "height": 20,
+    "mode": "RGB"
+  },
+  {
+    "path": "ios/AppIcon.appiconset/doever-ipad-20@2x.png",
+    "bytes": 1199,
+    "width": 40,
+    "height": 40,
+    "mode": "RGB"
+  },
+  {
+    "path": "ios/AppIcon.appiconset/doever-ipad-29@1x.png",
+    "bytes": 861,
+    "width": 29,
+    "height": 29,
+    "mode": "RGB"
+  },
+  {
+    "path": "ios/AppIcon.appiconset/doever-ipad-29@2x.png",
+    "bytes": 1733,
+    "width": 58,
+    "height": 58,
+    "mode": "RGB"
+  },
+  {
+    "path": "ios/AppIcon.appiconset/doever-ipad-40@1x.png",
+    "bytes": 1199,
+    "width": 40,
+    "height": 40,
+    "mode": "RGB"
+  },
+  {
+    "path": "ios/AppIcon.appiconset/doever-ipad-40@2x.png",
+    "bytes": 2340,
+    "width": 80,
+    "height": 80,
+    "mode": "RGB"
+  },
+  {
+    "path": "ios/AppIcon.appiconset/doever-ipad-76@1x.png",
+    "bytes": 2060,
+    "width": 76,
+    "height": 76,
+    "mode": "RGB"
+  },
+  {
+    "path": "ios/AppIcon.appiconset/doever-ipad-76@2x.png",
+    "bytes": 4205,
+    "width": 152,
+    "height": 152,
+    "mode": "RGB"
+  },
+  {
+    "path": "ios/AppIcon.appiconset/doever-ipad-83.5@2x.png",
+    "bytes": 4582,
+    "width": 167,
+    "height": 167,
+    "mode": "RGB"
+  },
+  {
+    "path": "ios/AppIcon.appiconset/doever-iphone-20@2x.png",
+    "bytes": 1199,
+    "width": 40,
+    "height": 40,
+    "mode": "RGB"
+  },
+  {
+    "path": "ios/AppIcon.appiconset/doever-iphone-20@3x.png",
+    "bytes": 1697,
+    "width": 60,
+    "height": 60,
+    "mode": "RGB"
+  },
+  {
+    "path": "ios/AppIcon.appiconset/doever-iphone-29@2x.png",
+    "bytes": 1733,
+    "width": 58,
+    "height": 58,
+    "mode": "RGB"
+  },
+  {
+    "path": "ios/AppIcon.appiconset/doever-iphone-29@3x.png",
+    "bytes": 2437,
+    "width": 87,
+    "height": 87,
+    "mode": "RGB"
+  },
+  {
+    "path": "ios/AppIcon.appiconset/doever-iphone-40@2x.png",
+    "bytes": 2340,
+    "width": 80,
+    "height": 80,
+    "mode": "RGB"
+  },
+  {
+    "path": "ios/AppIcon.appiconset/doever-iphone-40@3x.png",
+    "bytes": 3315,
+    "width": 120,
+    "height": 120,
+    "mode": "RGB"
+  },
+  {
+    "path": "ios/AppIcon.appiconset/doever-iphone-60@2x.png",
+    "bytes": 3315,
+    "width": 120,
+    "height": 120,
+    "mode": "RGB"
+  },
+  {
+    "path": "ios/AppIcon.appiconset/doever-iphone-60@3x.png",
+    "bytes": 4903,
+    "width": 180,
+    "height": 180,
+    "mode": "RGB"
+  },
+  {
+    "path": "miniprogram/doever-avatar-color-1024.png",
+    "bytes": 14094,
+    "width": 1024,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  {
+    "path": "miniprogram/doever-avatar-color-144.png",
+    "bytes": 3932,
+    "width": 144,
+    "height": 144,
+    "mode": "RGB"
+  },
+  {
+    "path": "miniprogram/doever-avatar-color-200.png",
+    "bytes": 5416,
+    "width": 200,
+    "height": 200,
+    "mode": "RGB"
+  },
+  {
+    "path": "miniprogram/doever-avatar-color-240.png",
+    "bytes": 6428,
+    "width": 240,
+    "height": 240,
+    "mode": "RGB"
+  },
+  {
+    "path": "miniprogram/doever-avatar-color-300.png",
+    "bytes": 8213,
+    "width": 300,
+    "height": 300,
+    "mode": "RGB"
+  },
+  {
+    "path": "miniprogram/doever-avatar-color-512.png",
+    "bytes": 14246,
+    "width": 512,
+    "height": 512,
+    "mode": "RGB"
+  },
+  {
+    "path": "miniprogram/doever-avatar-reverse-1024.png",
+    "bytes": 14259,
+    "width": 1024,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  {
+    "path": "miniprogram/doever-avatar-reverse-144.png",
+    "bytes": 3979,
+    "width": 144,
+    "height": 144,
+    "mode": "RGB"
+  },
+  {
+    "path": "miniprogram/doever-avatar-reverse-200.png",
+    "bytes": 5475,
+    "width": 200,
+    "height": 200,
+    "mode": "RGB"
+  },
+  {
+    "path": "miniprogram/doever-avatar-reverse-240.png",
+    "bytes": 6554,
+    "width": 240,
+    "height": 240,
+    "mode": "RGB"
+  },
+  {
+    "path": "miniprogram/doever-avatar-reverse-300.png",
+    "bytes": 8341,
+    "width": 300,
+    "height": 300,
+    "mode": "RGB"
+  },
+  {
+    "path": "miniprogram/doever-avatar-reverse-512.png",
+    "bytes": 14671,
+    "width": 512,
+    "height": 512,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/avatar/doever-avatar-color-1024.png",
+    "bytes": 14094,
+    "width": 1024,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/avatar/doever-avatar-color-200.png",
+    "bytes": 5416,
+    "width": 200,
+    "height": 200,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/avatar/doever-avatar-color-400.png",
+    "bytes": 11000,
+    "width": 400,
+    "height": 400,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/avatar/doever-avatar-color-512.png",
+    "bytes": 14246,
+    "width": 512,
+    "height": 512,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/avatar/doever-avatar-color-640.png",
+    "bytes": 8022,
+    "width": 640,
+    "height": 640,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/avatar/doever-avatar-color-800.png",
+    "bytes": 10541,
+    "width": 800,
+    "height": 800,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/avatar/doever-avatar-reverse-1024.png",
+    "bytes": 14259,
+    "width": 1024,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/avatar/doever-avatar-reverse-200.png",
+    "bytes": 5475,
+    "width": 200,
+    "height": 200,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/avatar/doever-avatar-reverse-400.png",
+    "bytes": 11270,
+    "width": 400,
+    "height": 400,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/avatar/doever-avatar-reverse-512.png",
+    "bytes": 14671,
+    "width": 512,
+    "height": 512,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/avatar/doever-avatar-reverse-640.png",
+    "bytes": 8176,
+    "width": 640,
+    "height": 640,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/avatar/doever-avatar-reverse-800.png",
+    "bytes": 10671,
+    "width": 800,
+    "height": 800,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/oauth/doever-avatar-color-100.png",
+    "bytes": 2766,
+    "width": 100,
+    "height": 100,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/oauth/doever-avatar-color-120.png",
+    "bytes": 3315,
+    "width": 120,
+    "height": 120,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/oauth/doever-avatar-color-128.png",
+    "bytes": 3386,
+    "width": 128,
+    "height": 128,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/oauth/doever-avatar-color-256.png",
+    "bytes": 6968,
+    "width": 256,
+    "height": 256,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/oauth/doever-avatar-color-512.png",
+    "bytes": 14246,
+    "width": 512,
+    "height": 512,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/oauth/doever-avatar-color-64.png",
+    "bytes": 1846,
+    "width": 64,
+    "height": 64,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/oauth/doever-avatar-reverse-100.png",
+    "bytes": 2863,
+    "width": 100,
+    "height": 100,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/oauth/doever-avatar-reverse-120.png",
+    "bytes": 3407,
+    "width": 120,
+    "height": 120,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/oauth/doever-avatar-reverse-128.png",
+    "bytes": 3527,
+    "width": 128,
+    "height": 128,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/oauth/doever-avatar-reverse-256.png",
+    "bytes": 7161,
+    "width": 256,
+    "height": 256,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/oauth/doever-avatar-reverse-512.png",
+    "bytes": 14671,
+    "width": 512,
+    "height": 512,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/oauth/doever-avatar-reverse-64.png",
+    "bytes": 1881,
+    "width": 64,
+    "height": 64,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/share/doever-color-1000x800.png",
+    "bytes": 12444,
+    "width": 1000,
+    "height": 800,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/share/doever-color-1200x1200.png",
+    "bytes": 19074,
+    "width": 1200,
+    "height": 1200,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/share/doever-color-1200x630.png",
+    "bytes": 13379,
+    "width": 1200,
+    "height": 630,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/share/doever-reverse-1000x800.png",
+    "bytes": 12508,
+    "width": 1000,
+    "height": 800,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/share/doever-reverse-1200x1200.png",
+    "bytes": 19198,
+    "width": 1200,
+    "height": 1200,
+    "mode": "RGB"
+  },
+  {
+    "path": "social/share/doever-reverse-1200x630.png",
+    "bytes": 13436,
+    "width": 1200,
+    "height": 630,
+    "mode": "RGB"
+  },
+  {
+    "path": "web/apple-touch-icon-120.png",
+    "bytes": 3315,
+    "width": 120,
+    "height": 120,
+    "mode": "RGB"
+  },
+  {
+    "path": "web/apple-touch-icon-152.png",
+    "bytes": 4205,
+    "width": 152,
+    "height": 152,
+    "mode": "RGB"
+  },
+  {
+    "path": "web/apple-touch-icon-167.png",
+    "bytes": 4582,
+    "width": 167,
+    "height": 167,
+    "mode": "RGB"
+  },
+  {
+    "path": "web/apple-touch-icon-180.png",
+    "bytes": 4903,
+    "width": 180,
+    "height": 180,
+    "mode": "RGB"
+  },
+  {
+    "path": "web/favicon-16.png",
+    "bytes": 590,
+    "width": 16,
+    "height": 16,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/favicon-24.png",
+    "bytes": 874,
+    "width": 24,
+    "height": 24,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/favicon-32.png",
+    "bytes": 1246,
+    "width": 32,
+    "height": 32,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/favicon-48.png",
+    "bytes": 1767,
+    "width": 48,
+    "height": 48,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/favicon-64.png",
+    "bytes": 2253,
+    "width": 64,
+    "height": 64,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/favicon.ico",
+    "bytes": 6816
+  },
+  {
+    "path": "web/favicon.svg",
+    "bytes": 351
+  },
+  {
+    "path": "web/logos/doever-horizontal-black.svg",
+    "bytes": 979
+  },
+  {
+    "path": "web/logos/doever-horizontal-black@1x.png",
+    "bytes": 4060,
+    "width": 212,
+    "height": 40,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-horizontal-black@2x.png",
+    "bytes": 8667,
+    "width": 424,
+    "height": 80,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-horizontal-black@3x.png",
+    "bytes": 5613,
+    "width": 636,
+    "height": 120,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-horizontal-color.svg",
+    "bytes": 979
+  },
+  {
+    "path": "web/logos/doever-horizontal-color@1x.png",
+    "bytes": 6271,
+    "width": 212,
+    "height": 40,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-horizontal-color@2x.png",
+    "bytes": 12242,
+    "width": 424,
+    "height": 80,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-horizontal-color@3x.png",
+    "bytes": 6546,
+    "width": 636,
+    "height": 120,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-horizontal-reverse.svg",
+    "bytes": 979
+  },
+  {
+    "path": "web/logos/doever-horizontal-reverse@1x.png",
+    "bytes": 5136,
+    "width": 212,
+    "height": 40,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-horizontal-reverse@2x.png",
+    "bytes": 10430,
+    "width": 424,
+    "height": 80,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-horizontal-reverse@3x.png",
+    "bytes": 6514,
+    "width": 636,
+    "height": 120,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-horizontal-white.svg",
+    "bytes": 979
+  },
+  {
+    "path": "web/logos/doever-horizontal-white@1x.png",
+    "bytes": 4802,
+    "width": 212,
+    "height": 40,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-horizontal-white@2x.png",
+    "bytes": 9864,
+    "width": 424,
+    "height": 80,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-horizontal-white@3x.png",
+    "bytes": 6312,
+    "width": 636,
+    "height": 120,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-wordmark-black.svg",
+    "bytes": 794
+  },
+  {
+    "path": "web/logos/doever-wordmark-black@1x.png",
+    "bytes": 3795,
+    "width": 188,
+    "height": 40,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-wordmark-black@2x.png",
+    "bytes": 7837,
+    "width": 376,
+    "height": 80,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-wordmark-black@3x.png",
+    "bytes": 5105,
+    "width": 564,
+    "height": 120,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-wordmark-color.svg",
+    "bytes": 794
+  },
+  {
+    "path": "web/logos/doever-wordmark-color@1x.png",
+    "bytes": 5632,
+    "width": 188,
+    "height": 40,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-wordmark-color@2x.png",
+    "bytes": 10903,
+    "width": 376,
+    "height": 80,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-wordmark-color@3x.png",
+    "bytes": 5887,
+    "width": 564,
+    "height": 120,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-wordmark-reverse.svg",
+    "bytes": 794
+  },
+  {
+    "path": "web/logos/doever-wordmark-reverse@1x.png",
+    "bytes": 4579,
+    "width": 188,
+    "height": 40,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-wordmark-reverse@2x.png",
+    "bytes": 9300,
+    "width": 376,
+    "height": 80,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-wordmark-reverse@3x.png",
+    "bytes": 5853,
+    "width": 564,
+    "height": 120,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-wordmark-white.svg",
+    "bytes": 794
+  },
+  {
+    "path": "web/logos/doever-wordmark-white@1x.png",
+    "bytes": 4366,
+    "width": 188,
+    "height": 40,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-wordmark-white@2x.png",
+    "bytes": 9005,
+    "width": 376,
+    "height": 80,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/logos/doever-wordmark-white@3x.png",
+    "bytes": 5721,
+    "width": 564,
+    "height": 120,
+    "mode": "RGBA"
+  },
+  {
+    "path": "web/manifest.webmanifest",
+    "bytes": 1218
+  },
+  {
+    "path": "web/pwa/doever-any-128.png",
+    "bytes": 3386,
+    "width": 128,
+    "height": 128,
+    "mode": "RGB"
+  },
+  {
+    "path": "web/pwa/doever-any-192.png",
+    "bytes": 5198,
+    "width": 192,
+    "height": 192,
+    "mode": "RGB"
+  },
+  {
+    "path": "web/pwa/doever-any-256.png",
+    "bytes": 6968,
+    "width": 256,
+    "height": 256,
+    "mode": "RGB"
+  },
+  {
+    "path": "web/pwa/doever-any-384.png",
+    "bytes": 10625,
+    "width": 384,
+    "height": 384,
+    "mode": "RGB"
+  },
+  {
+    "path": "web/pwa/doever-any-512.png",
+    "bytes": 14246,
+    "width": 512,
+    "height": 512,
+    "mode": "RGB"
+  },
+  {
+    "path": "web/pwa/doever-any-96.png",
+    "bytes": 2709,
+    "width": 96,
+    "height": 96,
+    "mode": "RGB"
+  },
+  {
+    "path": "web/pwa/doever-maskable-192.png",
+    "bytes": 4720,
+    "width": 192,
+    "height": 192,
+    "mode": "RGB"
+  },
+  {
+    "path": "web/pwa/doever-maskable-512.png",
+    "bytes": 13159,
+    "width": 512,
+    "height": 512,
+    "mode": "RGB"
+  }
+]

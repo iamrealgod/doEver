@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="489" height="104" viewBox="0 0 489 104"><title>DoEver.</title><g transform="translate(0 0) scale(1)"><g transform="translate(0 0) scale(1)" fill="#FFFFFF"><path fill-rule="evenodd" d="M0 0H37C101 0 101 100 37 100H0ZM22 20V80H36C72 80 72 20 36 20Z
+M132 24A39 39 0 1 0 132 102A39 39 0 1 0 132 24M132 43A18 20 0 1 1 132 83A18 20 0 1 1 132 43"/>
+<path d="M184 0H251V20H206V40H246V59H206V80H252V100H184Z
+M256 26H279L296 77L313 26H335L307 100H284Z"/>
+<path fill-rule="evenodd" d="M411 69H359C361 86 382 90 391 78L409 84C402 97 390 102 375 102C324 102 324 24 375 24C399 24 414 42 411 69ZM359 55H391C389 36 362 36 359 55Z"/>
+<path d="M422 26H442V39Q449 23 469 25V46Q443 43 443 68V100H422Z"/>
+<circle cx="477" cy="89" r="12" fill="#FF5C00"/></g>
+</g></svg>
