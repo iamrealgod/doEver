@@ -1,0 +1,28 @@
+.de-btn,.de-input,.de-card,.de-tag {box-sizing:border-box;font-family:var(--de-font-sans)}
+.de-btn,.de-input {min-height:var(--de-size-regular);padding:0 var(--de-space-4);border:1px solid transparent;border-radius:var(--de-radius-md);font-size:var(--de-type-label-size);line-height:var(--de-type-label-line);color:var(--de-text);background:var(--de-surface)}
+.de-btn {display:inline-flex;align-items:center;justify-content:center;gap:var(--de-space-2);font-weight:600;color:var(--de-on-primary);background:var(--de-primary);cursor:pointer;transition:background var(--de-duration-fast)}
+.de-btn:hover {background:var(--de-hover)}
+.de-btn:active {background:var(--de-pressed)}
+.de-btn.de-outline {border-color:var(--de-border);color:var(--de-text);background:var(--de-surface)}
+.de-btn.de-ghost {color:var(--de-accent);background:transparent}
+.de-outline:hover,.de-ghost:hover {background:var(--de-subtle)}
+.de-outline:active,.de-ghost:active {background:var(--de-line)}
+.de-btn.de-danger {background:var(--de-danger);color:var(--de-surface)}
+.de-danger:hover {filter:brightness(.92)}
+.de-danger:active {filter:brightness(.84)}
+.de-btn:disabled,.de-input:disabled {background:var(--de-disabled);color:var(--de-on-disabled);border-color:transparent;cursor:not-allowed;filter:none}
+.de-input {width:100%;border-color:var(--de-border);font-size:16px}
+.de-input::placeholder {color:var(--de-muted)}
+.de-input[aria-invalid=true] {border-color:var(--de-danger)}
+.de-lg {min-height:var(--de-size-large);font-size:16px;padding:0 20px}
+.de-sm {min-height:var(--de-size-compact);padding:0 12px}
+.de-btn:focus-visible,.de-input:focus {outline:var(--de-size-ring) solid var(--de-focus);outline-offset:2px}
+.de-card {padding:var(--de-space-6);background:var(--de-surface);border-radius:var(--de-radius-lg);border:1px solid var(--de-line);color:var(--de-text)}
+.de-tag {display:inline-flex;align-items:center;padding:3px 10px;border-radius:var(--de-radius-pill);font-size:12px;line-height:18px;font-weight:600;color:var(--de-accent);background:var(--de-accent-soft)}
+.de-success {color:var(--de-success);background:var(--de-success-soft)}
+.de-warning {color:var(--de-warning);background:var(--de-warning-soft)}
+.de-error {color:var(--de-danger);background:var(--de-danger-soft)}
+.de-info {color:var(--de-info);background:var(--de-info-soft)}
+@media(pointer:coarse){.de-btn,.de-input{min-height:var(--de-size-touch)}}
+@media(prefers-reduced-motion:reduce){.de-btn{transition:none}}
+@media(max-width:599px){.de-card{padding:var(--de-space-4)}}

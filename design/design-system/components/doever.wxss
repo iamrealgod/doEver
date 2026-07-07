@@ -1,0 +1,18 @@
+.de-btn,.de-input,.de-card,.de-tag {box-sizing:border-box;}
+.de-btn,.de-input {min-height:var(--de-size-touch);padding:0 var(--de-space-4);border:1px solid transparent;border-radius:var(--de-radius-md);font-size:16px;line-height:24px;}
+.de-btn {display:flex;align-items:center;justify-content:center;margin:0;color:var(--de-on-primary);background:var(--de-primary);font-weight:600;}
+.de-btn::after {border:0;}
+.de-btn.de-outline {background:var(--de-surface);color:var(--de-text);border-color:var(--de-border);}
+.de-btn.de-ghost {background:transparent;color:var(--de-accent);}
+.de-btn.de-danger {background:var(--de-danger);color:var(--de-surface);}
+.de-btn.de-pressed {opacity:.8;}
+.de-btn[disabled],.de-input[disabled] {color:var(--de-on-disabled);background:var(--de-disabled);border-color:transparent;}
+.de-input {height:48px;border-color:var(--de-border);color:var(--de-text);background:var(--de-surface);}
+.de-input.de-focus {border:2px solid var(--de-focus);}
+.de-input.de-invalid {border-color:var(--de-danger);}
+.de-card {padding:var(--de-space-4);background:var(--de-surface);border-radius:var(--de-radius-lg);border:1px solid var(--de-line);color:var(--de-text);}
+.de-tag {display:inline-block;padding:3px 10px;border-radius:var(--de-radius-pill);font-size:12px;line-height:18px;font-weight:600;color:var(--de-accent);background:var(--de-accent-soft);}
+.de-success {color:var(--de-success);background:var(--de-success-soft);}
+.de-warning {color:var(--de-warning);background:var(--de-warning-soft);}
+.de-error {color:var(--de-danger);background:var(--de-danger-soft);}
+.de-info {color:var(--de-info);background:var(--de-info-soft);}
