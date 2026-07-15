@@ -1,0 +1,85 @@
+body {
+  margin: 0;
+  background: var(--de-canvas);
+  color: var(--de-text);
+  font:
+    16px/1.6 system-ui,
+    sans-serif;
+}
+.legacy {
+  header,
+  main {
+    width: min(760px, 100% - 32px);
+    margin: auto;
+  }
+  header,
+  nav {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  header {
+    justify-content: space-between;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--de-line);
+    color: var(--de-muted);
+    font-size: 14px;
+  }
+  img {
+    display: block;
+  }
+  main {
+    padding: 32px 0;
+  }
+  section {
+    background: var(--de-surface);
+    padding: clamp(16px, 4vw, 32px);
+    border-radius: 16px;
+    border: 1px solid var(--de-line);
+    overflow-wrap: anywhere;
+  }
+  b,
+  a,
+  [role="status"] {
+    color: var(--de-accent);
+  }
+  nav {
+    margin: 24px 0 32px;
+  }
+  button {
+    background: var(--de-surface);
+    border: 1px solid var(--de-border);
+    border-radius: 8px;
+    color: inherit;
+    min-height: 48px;
+    padding: 0 20px;
+    font: inherit;
+    cursor: pointer;
+  }
+  button:first-child {
+    background: var(--de-primary);
+    color: var(--de-on-primary);
+    border-color: transparent;
+  }
+  button:hover {
+    box-shadow: 0 0 0 2px var(--de-accent);
+  }
+  button:disabled {
+    opacity: 0.6;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  pre {
+    margin: 0;
+    white-space: pre-wrap;
+    background: var(--de-canvas);
+    padding: 16px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  [role="status"] {
+    margin-top: 16px;
+  }
+}
