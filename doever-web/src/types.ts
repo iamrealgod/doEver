@@ -8,3 +8,13 @@ export interface TestResult {
   name: string;
   time: string;
 }
+export interface GalleryProps {
+  search: boolean;
+  q: string;
+  setQ: (q: string) => void;
+  category: string;
+  setCategory: (v: string) => void;
+  list: boolean;
+  setList: (v: boolean) => void;
+  close: () => void;
+}

@@ -6,17 +6,26 @@ import { useFeedback } from "@/hooks/useFeedback";
 import "./tokens.css";
 import "./style.css";
 const Test = lazy(() => import("@/pages/Test"));
+const Portfolio = lazy(() => import("@/pages/Portfolio"));
 function Layout() {
   const { pending, message } = useFeedback();
   return (
     <>
       <Routes>
         <Route
-          path="*"
+          path="/test"
           element={
             <Legacy>
               <Test />
             </Legacy>
+          }
+        />
+        <Route
+          path="*"
+          element={
+            <Suspense fallback={null}>
+              <Portfolio />
+            </Suspense>
           }
         />
       </Routes>
