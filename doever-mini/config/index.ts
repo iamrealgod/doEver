@@ -1,0 +1,19 @@
+import { defineConfig } from "@tarojs/cli";
+export default defineConfig({
+  projectName: "doever-mini",
+  defineConstants: {
+    API_BASE_URL: JSON.stringify(
+      process.env.TARO_APP_API_URL ||
+        (process.env.NODE_ENV === "production"
+          ? "https://example.com/api"
+          : "http://127.0.0.1:18080/api"),
+    ),
+  },
+  designWidth: 750,
+  sourceRoot: "src",
+  outputRoot: "dist",
+  framework: "react",
+  compiler: { type: "webpack5", prebundle: { enable: false } },
+  mini: {},
+  plugins: ["@tarojs/plugin-platform-weapp"],
+});

@@ -1,0 +1,50 @@
+page {
+  --de-primary: #101010;
+  --de-surface: #fff;
+  --de-canvas: #f6f6f4;
+  --de-accent: #ad3900;
+  background: #fafaf9;
+  color: var(--de-primary);
+  padding: 24px 32px;
+  box-sizing: border-box;
+  font:
+    30px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    "PingFang SC",
+    sans-serif;
+}
+button {
+  margin: 24px 0;
+  background: #fff;
+  font-size: 32px;
+  border-radius: 18px;
+  line-height: 96px;
+}
+button.primary {
+  background: #101010;
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  font-weight: 600;
+}
+button.primary[disabled] {
+  opacity: 0.55;
+  color: white;
+  background: #101010;
+}
+.logo {
+  width: 250px;
+  display: block;
+}
+.strong,
+.title {
+  font-weight: 600;
+  font-size: 32px;
+}
+.result {
+  display: block;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
