@@ -1,3 +1,10 @@
+export interface ToolSelectOption {
+  value: string;
+  label: string;
+  description?: string;
+  swatch?: string;
+}
+
 export interface ApiResponse<T> {
   code: number;
   message: string;

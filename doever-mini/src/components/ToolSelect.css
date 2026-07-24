@@ -1,0 +1,91 @@
+.tool-select-brand {
+  --choice-color: var(--de-accent);
+  --choice-bg: #fff2e8;
+}
+.tool-select-mint {
+  --choice-color: #286344;
+  --choice-bg: #dfeddf;
+}
+.tool-select-blue {
+  --choice-color: #214e73;
+  --choice-bg: #e4f1fe;
+}
+/* Taro 中大写 PX 保持文字和触控目标的逻辑像素。 */
+/* prettier-ignore */
+button.tool-select-trigger,
+.tool-select-sheet button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+  width: auto;
+  padding: 12px 24px;
+  margin: 0;
+  min-height: 48PX;
+  line-height: 1.4;
+  font-size: 16PX;
+  font-weight: 500;
+  border-radius: 20px;
+  background: var(--de-surface);
+  color: var(--de-primary);
+}
+button.tool-select-trigger {
+  max-width: 100%;
+  border: 2px solid #10101020;
+  justify-content: center;
+}
+button.tool-select-trigger::after,
+.tool-select-sheet button::after {
+  border: 0;
+}
+button.tool-select-trigger.de-pressed,
+.tool-select-sheet button.de-pressed {
+  background: var(--choice-bg);
+  color: var(--choice-color);
+}
+button.tool-select-trigger[disabled] {
+  opacity: 0.5;
+}
+/* prettier-ignore */
+.tool-select-arrow {
+  flex: none;
+  width: 16PX;
+  height: 16PX;
+  transform: rotate(90deg);
+}
+.tool-select-sheet {
+  padding: 16px 24px calc(24px + env(safe-area-inset-bottom));
+  background: var(--de-surface);
+}
+/* prettier-ignore */
+.tool-select-head {
+  padding-left: 24px;
+  margin-bottom: 8px;
+  font-weight: 600;
+  font-size: 20PX;
+}
+.tool-select-head button {
+  color: #656562;
+}
+/* prettier-ignore */
+.tool-select-sheet scroll-view button {
+  text-align: left;
+  width: 100%;
+  min-height: 56PX;
+  word-break: break-all;
+}
+/* prettier-ignore */
+.tool-select-detail {
+  font-weight: 400;
+  font-size: 14PX;
+  color: #565653;
+}
+.tool-select-sheet button.is-current {
+  background: var(--choice-bg);
+  color: var(--choice-color);
+  font-weight: 600;
+}
+.tool-select-sheet icon {
+  flex: none;
+  margin-left: auto;
+}

@@ -10,6 +10,13 @@ export default [
       ...js.configs.recommended.rules,
       "no-undef": "off",
       "no-unused-vars": "off",
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXOpeningElement[name.name=/^(select|datalist)$/]",
+          message: "工具下拉请使用 @/components/ToolSelect，并适配页面主题。",
+        },
+      ],
       ...hooks.configs.recommended.rules,
     },
   },
