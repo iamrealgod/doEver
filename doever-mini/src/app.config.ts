@@ -1,5 +1,8 @@
 export default defineAppConfig({
-  pages: ["check/test/index"],
+  pages: ["pages/home/index", "pages/profile/index"],
+  subPackages: [
+    { root: "check", pages: ["test/index"] },
+  ],
   window: {
     navigationBarTitleText: "DoEver",
     navigationBarTextStyle: "black",
