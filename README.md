@@ -2,6 +2,13 @@
 
 三端独立安装、启动和发布。
 
+| 目录 | 技术栈 | 入口与职责 |
+| --- | --- | --- |
+| doever-server | JDK 21、Spring Boot 3.5.16、Maven、springdoc 2.8.16 | com.doever 下的 controller、common、exception、config 分别负责接口、协议、异常和基础配置 |
+| doever-web | React 18、TypeScript 5、Vite 7、React Router 7、Axios | src/main.tsx 管理布局、路由、懒加载、404 和错误边界。请求拦截器与 useFeedback 统一管理提示和并发加载状态 |
+| doever-mini | Taro 4.3.3、React 18、TypeScript 5、Webpack 5 | src/app.config.ts 注册首页、我的和按需加载的工具分包。开发联调页保留在 check/test/index |
+| design | 已有品牌资产和设计规范 | 两端保留所用资源副本，构建不依赖其他目录 |
+
 ## 本地运行
 
 使用 JDK 21、Maven 3.6.3 或更高版本、Node.js 22.12+ 和 npm 10。以下命令分别从根目录在三个终端执行。首次安装前确认 npm 和 Maven 仓库可用。
@@ -58,3 +65,21 @@ curl -i 'http://localhost:18080/api/test?mode=invalid'
 | invalid | 400 | 40000 | null |
 
 响应固定包含 code、message、data、traceId。先检查 HTTP 状态，再判断 code。系统异常返回 50000，堆栈只写入服务端日志。X-Trace-Id 接受 1 至 64 位字母、数字、下划线或短横线，缺失或非法时自动生成。响应头、响应体、访问耗时日志和注入的 RestClient 沿用同一 ID。Long 以字符串传输，LocalDateTime 格式为 yyyy-MM-dd HH:mm:ss。
+
+## 检查与生产构建
+
+分别在各目录运行。前端先执行 npm ci。不要同时运行小程序 watch 和生产构建，两者写入同一 dist。
+
+```sh
+# doever-server
+mvn clean package
+SPRING_PROFILES_ACTIVE=prod "$JAVA_HOME/bin/java" -jar target/doever-server-0.0.1-SNAPSHOT.jar
+
+# doever-web
+npm run lint && npm run typecheck && npm run build
+# 将 dist 作为静态站点发布
+
+# doever-mini
+npm run typecheck && npm run build
+# 使用微信开发者工具检查、预览并上传 dist
+```
