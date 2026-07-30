@@ -1,5 +1,8 @@
 package com.doever;
 
+import com.doever.common.ErrorCode;
+import com.doever.exception.BusinessException;
+import com.doever.service.AiService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -10,15 +13,22 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
+@SpringBootTest(properties = "ai.deepseek.api-key=")
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 class ApiTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper mapper;
+
+    @Test
+    void runsWithoutKey(@Autowired AiService ai) {
+        var error = assertThrows(BusinessException.class, () -> ai.chat("hello"));
+        assertEquals(ErrorCode.AI_UNAVAILABLE, error.error);
+    }
 
     @Test
     void contract() throws Exception {

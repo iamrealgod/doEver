@@ -30,6 +30,38 @@ mvn -gs central-settings.xml -s central-settings.xml package
 
 默认 dev 端口 18080。[接口文档](http://localhost:18080/swagger-ui/index.html) 和 [OpenAPI JSON](http://localhost:18080/v3/api-docs) 可直接访问。通过环境变量切换 SPRING_PROFILES_ACTIVE，test 默认 8081，prod 关闭文档。PORT 可覆盖端口，CORS_ORIGINS 为逗号分隔的完整来源，仅 dev 默认允许本地 5173。后端 .env.example 供 shell 或 IDE 配置参考，Spring Boot 不自动读取 .env。
 
+### 语音工具的后端 AI 对话
+
+后端使用 Spring AI 1.1.8。在对应环境配置中修改 `ai.provider`，重启后端即可切换。也可用环境变量 `AI_PROVIDER` 覆盖，已打包的 JAR 无需重新构建。
+
+| 配置 | 模型 | 对话端点 | 读取超时 |
+| --- | --- | --- | --- |
+| `ai.provider=deepseek` | `deepseek-flash` | `https://api.deepseek.com/chat/completions` | 10 秒 |
+| `ai.provider=ollama`（旧方案） | `qwen3.5:9b-q4_K_M` | `http://127.0.0.1:11434/v1/chat/completions` | 180 秒 |
+
+两个提供商分别使用 `ai.deepseek.*` 和 `ai.ollama.*` 下的 `base-url`、`completions-path`、`model`、`api-key`、`read-timeout`。启动时只初始化选中的模型，不自动切换到其他服务。
+
+**DeepSeek** 从 `doever-server` 目录启动时，dev 读取该目录下的 `application-local.properties`。文件已加入忽略规则，不放进源码资源目录。示例如下。
+
+```properties
+ai.deepseek.api-key=<你的 API Key>
+```
+
+test 和 prod 可通过 `DEEPSEEK_API_KEY` 配置，兼容原有的 `SPRING_AI_OPENAI_API_KEY`。缺少 DeepSeek 密钥时仍可启动，选用 DeepSeek 后调用返回业务错误 11001。密钥只放在服务端。不要启用 HTTP 报文或提示词日志。
+
+**Ollama** 首次使用前，在后端所在机器上启动 Ollama 并执行 `ollama pull qwen3.5:9b-q4_K_M`。本地请求使用占位密钥 `ollama`，无需修改或删除 DeepSeek 密钥。容器或远程部署时请将 `ai.ollama.base-url` 改为后端可达的 Ollama 地址。
+
+在业务类中通过构造器注入 `com.doever.service.AiService`。每次调用独立，不保存历史。
+
+```java
+String answer = aiService.chat("你好，请介绍一下自己");
+String summary = aiService.chat("用一句话概括输入", text);
+```
+
+空白消息对应 40000，超时、上游失败和空回复分别对应 11002、11003、11004。默认连接超时 3 秒，读取超时按上表配置，不自动重试。
+
+日常 `mvn test` 和 `mvn clean package` 不调用真实模型。在后端目录执行 `mvn -Dtest=DeepSeekIT test` 会向 DeepSeek 发送一次固定短句，可能产生费用。该测试始终选择 DeepSeek，即使日常配置为 Ollama 也会访问云端。
+
 ### Web
 
 ```sh
