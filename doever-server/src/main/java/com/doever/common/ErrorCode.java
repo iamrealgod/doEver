@@ -1,6 +1,14 @@
 package com.doever.common;
 
 public enum ErrorCode {
+    CLOUD_SPEECH(12024, "语音合成失败，请检查百炼服务或额度"),
+    ASR_FORMAT(12019, "音频无法读取，请使用 8 MB 以内的 MP3、WAV 或 M4A"),
+    ASR_LONG(12020, "音频超过 5 分钟，请分段转写"),
+    ASR_EMPTY(12021, "未听清人声，请靠近麦克风重录"),
+    ASR_FAILED(12022, "转写服务暂不可用，请稍后重试"),
+    IMAGE_EMPTY(12016, "未识别到文字，请靠近拍摄或换一张图"),
+    IMAGE_LONG(12017, "内容太长，请分段拍摄，每次不超过 2000 字"),
+    IMAGE_FAILED(12018, "图片识别失败，请检查视觉模型后重试"),
     WEB_DENIED(12014, "网站拒绝服务器访问，请在浏览器打开文章，复制正文后使用文字转语音"),
     WEB_VERIFY(12013, "网站要求安全验证，请在浏览器打开文章，复制正文后使用文字转语音"),
     WEB_URL(12008, "请使用公开网页的 HTTP 或 HTTPS 域名链接"),
@@ -8,6 +16,8 @@ public enum ErrorCode {
     WEB_EMPTY(12010, "未找到足够的公开正文，请改用文字输入"),
     WEB_LONG(12011, "正文超过 24000 字，请分段使用文字输入"),
     INVALID_INPUT(40000, "请求参数不合法"),
+    TTS_STORAGE(12005, "音频存储不可用，请检查 OSS 配置或权限"),
+    TTS_MISSING(12003, "任务或音频不存在或已过期"),
     SYSTEM(50000, "服务暂时不可用"),
     AI_UNAVAILABLE(11001, "AI 模型未配置"),
     AI_TIMEOUT(11002, "AI 请求超时"),
