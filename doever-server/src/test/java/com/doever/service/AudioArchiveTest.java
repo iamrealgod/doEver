@@ -1,0 +1,98 @@
+package com.doever.service;
+
+import com.aliyun.oss.OSS;
+import com.aliyun.oss.model.GetObjectRequest;
+import com.aliyun.oss.model.ObjectMetadata;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.DriverManager;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class AudioArchiveTest {
+    @TempDir Path temp;
+
+    @Test
+    void shanghaiDayBoundary() {
+        assertEquals("tts/2026/12/31/a.mp3",
+                SpeechRepository.newAudioKey("a", Instant.parse("2026-12-31T15:59:59Z")));
+        assertEquals("tts/2027/01/01/a.mp3",
+                SpeechRepository.newAudioKey("a", Instant.parse("2026-12-31T16:00:00Z")));
+    }
+
+    @Test
+    void upgradeAndRestartPreserveBothLayouts() throws Exception {
+        var json = new ObjectMapper();
+        String path = temp.resolve("speech.db").toString();
+        var initial = new SpeechRepository(path, json);
+        initial.create("old", "旧", "旧", "male_calm", false, "old");
+        initial.complete("old", List.of(), 5, List.of());
+        initial.close();
+        try (var db = DriverManager.getConnection("jdbc:sqlite:" + path); var sql = db.createStatement()) {
+            sql.execute("ALTER TABLE speech DROP COLUMN oss_key");
+        }
+
+        var upgraded = new SpeechRepository(path, json);
+        assertEquals("tts/old.mp3", upgraded.audioKey("old"));
+        upgraded.createWeb("web", "https://example.org", "male_calm", false);
+        String webKey = upgraded.audioKey("web");
+        assertTrue(webKey.matches("tts/[0-9]{4}/[0-9]{2}/[0-9]{2}/web.mp3"));
+        upgraded.complete("web", List.of(), 5, List.of());
+        upgraded.close();
+
+        var repo = new SpeechRepository(path, json);
+        var oss = mock(OSS.class);
+        var store = new AudioStore("bucket", "cn-hangzhou", "", "", false);
+        ReflectionTestUtils.setField(store, "client", oss);
+        var breeze = mock(BreezeClient.class);
+        when(breeze.cfg()).thenReturn("1");
+        var service = new TtsService(null, null, breeze, repo, store, temp, json, "test", mock(DashScopeClient.class), "");
+        try {
+            assertEquals(webKey, repo.audioKey("web"));
+            Path voice = Files.writeString(temp.resolve("male_calm.wav"), "voice");
+            String fingerprint = ReflectionTestUtils.invokeMethod(service, "fingerprint",
+                    "新", "male_calm", voice, false, Map.of());
+            repo.create("new", "新", "新", "male_calm", false, fingerprint);
+            assertTrue(repo.audioKey("new").matches("tts/[0-9]{4}/[0-9]{2}/[0-9]{2}/new.mp3"));
+            repo.complete("new", List.of(), 5, List.of());
+            String key = "tts/2020/01/02/new.mp3";
+            try (var db = DriverManager.getConnection("jdbc:sqlite:" + path); var sql = db.createStatement()) {
+                sql.executeUpdate("UPDATE speech SET oss_key='tts/2020/01/02/new.mp3', created=0 WHERE id='new'");
+            }
+            Path mp3 = Files.writeString(temp.resolve("new.mp3"), "audio");
+            store.upload(mp3, repo.audioKey("new"));
+            verify(oss).putObject(eq("bucket"), eq(key), eq(mp3.toFile()), any(ObjectMetadata.class));
+            when(oss.doesObjectExist("bucket", key)).thenReturn(true);
+            assertEquals("new", service.submit("新", "male_calm", false, Map.of()).id());
+            verify(oss).doesObjectExist("bucket", key);
+            assertEquals(key, repo.audioKey("new"));
+
+            when(oss.getObject(any(GetObjectRequest.class), any(File.class))).thenAnswer(call -> {
+                var request = call.getArgument(0, GetObjectRequest.class);
+                Files.writeString(call.getArgument(1, File.class).toPath(), request.getKey());
+                return new ObjectMetadata();
+            });
+            for (String id : List.of("new", "old")) {
+                String token = service.status(id).audioUrl().substring("/tts/audio/".length());
+                String expected = id.equals("old") ? "tts/old.mp3" : key;
+                assertEquals(expected, Files.readString(service.audio(token).getFile().toPath()));
+                service.remove(id);
+                verify(oss).deleteObject("bucket", expected);
+            }
+            verify(oss, times(2)).deleteObject(anyString(), anyString());
+            assertEquals(webKey, repo.audioKey("web"));
+        } finally {
+            service.close();
+            repo.close();
+        }
+    }
+}

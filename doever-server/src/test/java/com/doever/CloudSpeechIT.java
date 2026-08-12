@@ -1,0 +1,52 @@
+package com.doever;
+
+import com.doever.service.SpeechAnalysis;
+import com.doever.service.TranscriptionService;
+import com.doever.service.TtsService;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.util.Base64;
+import java.util.Map;
+import javax.imageio.ImageIO;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+// Explicit opt-in only. Uses a synthetic sample and paid cloud calls, never uploads to OSS.
+@ActiveProfiles("dev")
+@SpringBootTest(properties = {"tts.database=:memory:", "tts.local-dir=", "oss.local=true",
+        "dashscope.enabled=true", "ai.provider=deepseek"})
+class CloudSpeechIT {
+    @Test
+    void roundTrip(@Autowired SpeechAnalysis analysis, @Autowired TtsService speech,
+                   @Autowired TranscriptionService transcription) throws Exception {
+        var image = new BufferedImage(900, 160, BufferedImage.TYPE_INT_RGB);
+        var graphics = image.createGraphics();
+        graphics.setColor(Color.WHITE);
+        graphics.fillRect(0, 0, 900, 160);
+        graphics.setColor(Color.BLACK);
+        graphics.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 50));
+        graphics.drawString("今天读书，让我们一起学习。", 32, 95);
+        graphics.dispose();
+        var bytes = new ByteArrayOutputStream();
+        ImageIO.write(image, "png", bytes);
+        String text = analysis.recognize(Base64.getEncoder().encodeToString(bytes.toByteArray()));
+        assertTrue(text.contains("一起学习"));
+        var task = speech.submit(text, "male_calm", true, Map.of());
+        for (int i = 0; i < 180 && !"COMPLETED".equals(task.status()); i++) {
+            assertNotEquals("FAILED", task.status(), task.error());
+            Thread.sleep(1000);
+            task = speech.status(task.id());
+        }
+        assertEquals("COMPLETED", task.status());
+        assertFalse(task.fallback());
+        var mp3 = speech.audio(task.audioUrl().substring("/tts/audio/".length())).getContentAsByteArray();
+        assertTrue(transcription.transcribe(Base64.getEncoder().encodeToString(mp3)).contains("一起学习"));
+        assertEquals(task.id(), speech.submit(text, "male_calm", true, Map.of()).id());
+    }
+}
