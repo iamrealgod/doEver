@@ -110,6 +110,27 @@ Web 在朗读页选择「网页链接」，小程序在朗读页点「网页转�
 - 新成品以私有 MP3 保存到 `tts/yyyy/MM/dd/{任务ID}.mp3`。按任务创建时的北京时间归档，例如 `tts/2026/12/16/{任务ID}.mp3`。启动时自动给 SQLite 的 speech 表增加可空 oss_key 列，跨日合成和重复使用不会改变路径。旧记录的 oss_key 为空，仍从 `tts/{任务ID}.mp3` 读取和删除，无需迁移。应用不自动清理 OSS 成品。原文、章节、语气降级标记、进度和收藏保存在 SQLite。后端通过随机播放地址代理 OSS，首次读取缓存到临时目录，支持 Range。原文和音频长期保留，注意存储费用、备份和桶生命周期。不要将该单用户服务用于多人隔离。
 - Mac 开发时可从后端目录执行 `HF_HUB_OFFLINE=1 ../../breezeTTS2/.venv/bin/python breeze_mac.py`，依赖相邻的 Apple Silicon MLX 工程与已下载的 4bit 权重。可通过 `BREEZE_MLX_HOME` 和 `BREEZE_MLX_MODEL` 覆盖路径和模型。另一个终端执行 `./breeze.sh voices`。Mac 适配器只用于开发。服务器运行独立 Q8 进程，默认 `TTS_URL=http://127.0.0.1:8137`，需支持 multipart POST `/v1/audio/speech` 的 text、instruction、ref_audio、ref_text、cfg_scale 字段，返回 24 kHz 单声道 s16le PCM 和 X-Sample-Rate、X-Sample-Format。
 
+#### CPU 部署
+
+以下脚本针对带 AVX2 的 Linux x86_64，使用 [Breeze-TTS-2.cpp](https://github.com/HoppouAI/Breeze-TTS-2.cpp) 和固定版本的 [Q8_0 权重](https://huggingface.co/HoppouAI/Breeze-TTS-2.cpp)。自托管模型和输出限研究、非商业用途，部署前阅读[模型许可](https://huggingface.co/BreezeBlue/Breeze-TTS-2/blob/main/LICENSE)。仅供本人访问。使用非特权用户，在 doever-server 下运行。需要 Git、CMake 3.19+、C++17 编译器、Make、curl、sha256sum 和带 MP3 编码器的 FFmpeg。预留权重、编译和音频临时空间。已安装 Q8 服务时无需重新安装，确认兼容下方协议即可。
+
+```sh
+# 终端一，首次编译并校验模型。默认安装至 ~/.doever/breeze
+./breeze.sh install
+./breeze.sh start
+# 终端二，等待预热完成
+curl --noproxy '*' -fsS http://127.0.0.1:8137/health
+./breeze.sh voices
+# 在 Bash 中从终端读取个人访问码，建议使用密码管理器生成高强度随机值
+read -rs -p '个人访问码 ' TTS_ACCESS_CODE
+export TTS_ACCESS_CODE
+mvn spring-boot:run
+```
+
+`start` 前台运行，Ctrl+C 停止。长期运行由进程管理器以同一用户启动该命令。默认只监听 127.0.0.1:8137，关闭 WebSocket。不要将模型端口暴露到公网。BREEZE_HOME 可覆盖安装目录。TTS_URL 可覆盖 Java 和音色脚本访问的推理地址。TTS_VOICE_DIR 默认 ~/.doever/voices，脚本和 Java 需指向同一目录。四个参考 WAV 依次为 male_calm、female_clear、male_young、female_soft。请试听确认音色及转写一致性，脚本会保留已有文件。若需重做，移走对应 WAV 并修改脚本中该音色的种子后重新生成。参考句为“你好，欢迎来到今天的学习时间。让我们一起梳理思路，找到问题的答案。”
+
+公网只开放 HTTPS，反向代理保留 Range 请求头，不记录访问码、请求体或音频 URL，限制请求频率和正文大小。微信小程序配置对应 HTTPS 合法域名。未设置 TTS_ACCESS_CODE 时拒绝访问。Web 访问码仅在页面内存中，小程序保存在本机缓存，退出连接时清除。所有持码设备共享任务、进度和收藏。通过同一用户在空闲服务器执行 `python3 benchmark-tts.py`，需设置相同访问码、PORT（默认 18080），依次测试 100、500、2000 字和进程累计峰值内存，不调用云端模型。正式联调再打开 AI 对比同题语气及多段音色一致性。
+
 #### 接口与生命周期
 
 JSON 接口使用 X-TTS-Code 请求头，沿用 code、message、data、traceId。地址相对于两端 API 基址（默认 /api）。

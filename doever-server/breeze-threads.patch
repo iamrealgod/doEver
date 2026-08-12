@@ -1,0 +1,24 @@
+--- a/src/common.cpp
++++ b/src/common.cpp
+@@ -2,6 +2,7 @@
+ #include "ggml-cpu.h"
+ 
+ #include <cmath>
++#include <cstdlib>
+ #include <cstring>
+ #include <stdexcept>
+ 
+@@ -15,6 +16,13 @@
+     }
+     if (!backend) {
+         backend = ggml_backend_cpu_init();
++        if (const char * value = std::getenv("BREEZE_CPU_THREADS")) {
++            char * end = nullptr;
++            const long threads = std::strtol(value, &end, 10);
++            if (*end || threads < 1 || threads > 256)
++                throw std::invalid_argument("Invalid BREEZE_CPU_THREADS");
++            ggml_backend_cpu_set_n_threads(backend, static_cast<int>(threads));
++        }
+         is_gpu = false;
+     }
+     alloc = ggml_gallocr_new(ggml_backend_get_default_buffer_type(backend));
