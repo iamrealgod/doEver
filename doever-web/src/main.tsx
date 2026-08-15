@@ -5,6 +5,7 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import { useFeedback } from "@/hooks/useFeedback";
 import "./tokens.css";
 import "./style.css";
+const Reader = lazy(() => import("@/pages/Reader"));
 const Test = lazy(() => import("@/pages/Test"));
 const Portfolio = lazy(() => import("@/pages/Portfolio"));
 function Layout() {
@@ -12,6 +13,14 @@ function Layout() {
   return (
     <>
       <Routes>
+        <Route
+          path="/tts"
+          element={
+            <Legacy>
+              <Reader />
+            </Legacy>
+          }
+        />
         <Route
           path="/test"
           element={
@@ -40,6 +49,7 @@ function Legacy({ children }: { children: React.ReactNode }) {
         <Link to="/">
           <img src="/logo.svg" height="36" alt="DoEver" />
         </Link>
+        <Link to="/tts">文字转语音</Link>
       </header>
       <main>
         <Suspense fallback="加载中…">{children}</Suspense>
