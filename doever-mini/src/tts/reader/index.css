@@ -1,0 +1,153 @@
+.reader {
+  padding-bottom: 160px;
+}
+.source {
+  margin: 20px 0;
+  height: clamp(210px, 24vh, 370px);
+  width: 100%;
+  font-size: 32px;
+  line-height: 1.65;
+}
+.actions {
+  font-size: 28px;
+  gap: 36px;
+}
+.actions .inline {
+  height: 76px;
+}
+.upload {
+  transform: rotate(180deg);
+  display: flex;
+}
+.count {
+  margin-left: auto;
+  color: #696965;
+  font-size: 26px;
+}
+.voice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  height: 104px;
+  border-radius: 20px;
+  background: #fff;
+  border: 2px solid #dededb;
+}
+.voice.picked {
+  border-color: #ff5c00;
+  background: #fff5ed;
+}
+.voice:not(.picked) .bars view {
+  background: #101010;
+}
+.settings {
+  margin-top: 32px;
+}
+.settings .task {
+  padding: 14px 0;
+}
+.settings .hint {
+  margin-top: 6px;
+}
+.phones {
+  width: 28px;
+  height: 26px;
+  border: 4px solid;
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  position: relative;
+}
+.phones:before,
+.phones:after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  width: 7px;
+  height: 14px;
+  border-radius: 4px;
+  background: currentColor;
+}
+.phones:after {
+  right: 0;
+}
+.reader .url-source {
+  height: 150px;
+  overflow-wrap: anywhere;
+}
+.photo {
+  position: relative;
+  overflow: hidden;
+  margin: 24px 0;
+  border-radius: 20px;
+  background: #f6f6f4;
+}
+.photo image {
+  display: block;
+  width: 100%;
+  height: 288px;
+}
+.photo:not(.guide) text {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  border-radius: 32px;
+  background: #101010bf;
+  color: white;
+  font-size: 24px;
+  padding: 8px 16px;
+}
+.guide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  height: 224px;
+  background: #fff7ef;
+  border: 2px dashed #efb58c;
+  font-size: 26px;
+  color: #695345;
+}
+.guide .scan {
+  color: #101010;
+}
+.scanning:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: #ff5c00;
+  box-shadow: 0 -12px 30px #ff5c00;
+  animation: sweep 1.6s ease-in-out infinite alternate;
+}
+@keyframes sweep {
+  from {
+    top: 0;
+  }
+  to {
+    top: 99%;
+  }
+}
+.picks button {
+  margin: 0;
+  width: 100%;
+  font-size: 28px;
+  background: #f6f6f4;
+}
+.picks button:first-child {
+  background: #fff0e4;
+  color: #a23a00;
+}
+.review {
+  margin: 24px 0 12px;
+}
+.ocr-error {
+  margin-top: 20px;
+  color: #a22f20;
+}
+.locked {
+  pointer-events: none;
+  opacity: 0.65;
+}

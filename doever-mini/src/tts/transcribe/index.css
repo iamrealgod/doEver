@@ -1,0 +1,106 @@
+.asr {
+  padding-bottom: calc(60px + env(safe-area-inset-bottom));
+}
+.studio {
+  background: #141414;
+  color: white;
+  border-radius: 36px;
+  padding: 36px 36px 44px;
+  text-align: center;
+  margin-bottom: 28px;
+  font-size: 26px;
+}
+.studio .row {
+  color: #bbb;
+}
+.asr-status {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  color: #fff;
+}
+.asr-status:before {
+  content: "";
+  background: #ff6821;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+.timer {
+  font-size: 84px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  margin-top: 28px;
+}
+.meter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 128px;
+  margin: 0 8px 30px;
+}
+.meter view {
+  width: 8px;
+  background: #ff7736;
+  border-radius: 8px;
+}
+.meter.moving view {
+  animation: pulse 0.64s ease-in-out infinite alternate;
+}
+@keyframes pulse {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1.25);
+  }
+}
+.studio button {
+  background: #333;
+  color: white;
+  width: 100%;
+  margin: 24px 0 0;
+}
+.studio button.finish,
+.studio button.record {
+  background: #ff6821;
+  color: #101010;
+}
+.studio button.record {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 132px;
+  height: 132px;
+  margin: 16px auto 28px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 12px #ffffff12;
+}
+.record .mic {
+  transform: scale(1.2);
+}
+.asr .import-audio {
+  border: 2px solid #dededb;
+}
+.asr .hint {
+  line-height: 1.65;
+}
+.asr-error {
+  margin-top: 24px;
+  color: #aa3200;
+}
+.transcript {
+  width: 100%;
+  height: 36vh;
+  margin: 32px 0;
+  font-size: 34px;
+  line-height: 1.8;
+}
+.asr .panel button {
+  margin: 0;
+  flex: 1;
+  padding: 0;
+  font-size: 26px;
+  background: #f6f6f4;
+  line-height: 84px;
+}

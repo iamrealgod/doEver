@@ -1,0 +1,120 @@
+.player {
+  padding-bottom: 160px;
+}
+.player .heading {
+  font-size: 46px;
+  margin: 10px 0;
+  word-break: break-all;
+}
+.player .note {
+  margin-top: 0;
+}
+.timeline {
+  position: relative;
+  margin: 56px 0 16px;
+}
+.timeline slider {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  height: 100%;
+}
+.controls {
+  margin: 34px 0;
+}
+/* prettier-ignore */
+.controls .speed {
+  flex: none;
+  width: 84PX;
+  padding: 0;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  font-size: 15PX;
+}
+.player .dock .sleep {
+  flex: 1;
+  gap: 8px;
+  padding: 0;
+  border-color: #e3e3de;
+}
+.jump {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 22px;
+}
+.jump:before {
+  content: "";
+  position: absolute;
+  width: 47px;
+  height: 47px;
+  border: 4px solid;
+  border-top-color: transparent;
+  border-radius: 50%;
+  transform: rotate(32deg);
+}
+.jump:after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 28px;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-right: 12px solid;
+}
+.forward,
+.forward text {
+  transform: scaleX(-1);
+}
+.controls .circle {
+  background: #101010;
+  color: #fff;
+  width: 120px;
+  height: 120px;
+}
+.pause {
+  width: 15px;
+  height: 41px;
+  border-left: 11px solid;
+  border-right: 11px solid;
+}
+.saved {
+  background: #ffdfc5;
+  border-radius: 50%;
+}
+.chapter {
+  height: 88px;
+  border-bottom: 1px solid #eee;
+  font-size: 28px;
+}
+.chapter:last-child {
+  border: 0;
+}
+.chapter.now {
+  margin: 0 -24px;
+  padding: 0 24px;
+  background: #fff2e8;
+  color: #ad3900;
+  font-weight: 600;
+}
+.original {
+  display: block;
+  padding: 28px 0;
+  white-space: pre-wrap;
+  line-height: 1.85;
+  word-break: break-word;
+}
+.player .dock .inline {
+  flex: 1;
+  border: 2px solid #e3e3de;
+  /* prettier-ignore */
+  min-height: 48PX;
+  box-sizing: border-box;
+  border-radius: 18px;
+  justify-content: center;
+}
