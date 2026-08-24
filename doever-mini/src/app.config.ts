@@ -1,5 +1,5 @@
 export default defineAppConfig({
-  pages: ["pages/home/index", "pages/tools/index", "pages/profile/index"],
+  pages: ["pages/home/index", "pages/profile/index"],
   subPackages: [
     {
       root: "tts",

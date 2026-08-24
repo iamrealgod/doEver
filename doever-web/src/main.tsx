@@ -4,6 +4,30 @@ import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { useFeedback } from "@/hooks/useFeedback";
 import "./tokens.css";
+import { projects } from "@/projects";
+import Studio from "@/components/Studio";
+const pages = import.meta.glob<{ default: React.ComponentType }>(
+  "./pages/tools/*.tsx",
+);
+const routes = projects
+  .filter((p) => p.published)
+  .map((p) => {
+    const Page = lazy(pages["./pages/tools/" + p.slug + ".tsx"]);
+
+    return (
+      <Route
+        key={p.slug}
+        path={p.path}
+        element={
+          <Studio key={p.slug} project={p}>
+            <Suspense fallback="加载中…">
+              <Page />
+            </Suspense>
+          </Studio>
+        }
+      />
+    );
+  });
 import "./style.css";
 const Reader = lazy(() => import("@/pages/Reader"));
 const Test = lazy(() => import("@/pages/Test"));
@@ -13,6 +37,7 @@ function Layout() {
   return (
     <>
       <Routes>
+        {routes}
         <Route
           path="/tts"
           element={

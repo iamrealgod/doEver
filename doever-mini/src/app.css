@@ -434,3 +434,18 @@ button.primary[disabled] {
   white-space: pre-wrap;
   word-break: break-all;
 }
+.tab.on::after {
+  content: "";
+  height: 5px;
+  width: 32px;
+  border-radius: 6px;
+  background: #ff5c00;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bars view,
+  .bar,
+  .needle {
+    animation: none;
+    transition: none;
+  }
+}

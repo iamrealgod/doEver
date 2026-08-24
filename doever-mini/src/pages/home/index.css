@@ -1,0 +1,42 @@
+.directory .finder {
+  background: #efefeb;
+  padding: 0 28px;
+  height: 96px;
+  border-radius: 24px;
+}
+.directory .choices {
+  display: flex;
+  overflow-x: auto;
+  margin: 24px 0;
+}
+.choices text {
+  flex: none;
+  padding: 0 22px;
+  line-height: 96px;
+  color: #565653;
+}
+.choices .chosen {
+  font-weight: bold;
+  color: #101010;
+  box-shadow: inset 0 -6px #ff5c00;
+}
+.entry {
+  padding: 32px 0;
+  border-top: 1px solid #e3e3de;
+}
+.entry .thumb {
+  width: 156px;
+  height: 132px;
+  flex: none;
+  border-radius: 20px;
+}
+.entry .hint {
+  margin-top: 8px;
+  font-size: 26px;
+}
+.mark {
+  font-size: 48px;
+  width: 96px;
+  line-height: 96px;
+  text-align: center;
+}

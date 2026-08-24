@@ -41,7 +41,7 @@ export function Top() {
 export function Tabs({ current }: { current: string }) {
   return (
     <View className="tabs">
-      {["home", "tools", "profile"].map((key, i) => (
+      {["home", "profile"].map((key, i) => (
         <View
           key={key}
           className={current === key ? "tab on" : "tab"}
@@ -50,12 +50,8 @@ export function Tabs({ current }: { current: string }) {
               void Taro.reLaunch({ url: "/pages/" + key + "/index" });
           }}
         >
-          {i === 1 ? (
-            <View className="case" />
-          ) : (
-            <Icon name={i === 0 ? "home" : "user"} />
-          )}
-          <Text>{["工作台", "工具箱", "我的"][i]}</Text>
+          <Icon name={i === 0 ? "home" : "user"} />{" "}
+          <Text>{["首页", "我的"][i]}</Text>
         </View>
       ))}
     </View>

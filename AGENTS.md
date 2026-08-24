@@ -8,3 +8,4 @@
 - 请求走各自 utils/request，保持两端 code、message、data、traceId 和空值语义一致。Long 使用字符串，避免转换为 JS number。修改协议时同步两端、测试和 README。
 - API 地址由环境配置提供。禁止提交密钥、本地环境文件、依赖目录和构建产物。依赖变更同步 package-lock.json。
 - 提交前按影响范围执行后端 mvn test 或 package、Web lint 和 build、小程序 typecheck 和 build。接口变更验证正常、业务异常、参数错误及 traceId。说明真实运行结果和未验证项。
+- 工具清单和共享计算以 Web 为源，维护范围见根目录 sync-tools.mjs。改动后运行 node sync-tools.mjs，提交前执行 node sync-tools.mjs --check 和 Web 的 npm test。保持各端独立安装与构建。分享参数不含朗读原文、访问码或二维码内容。

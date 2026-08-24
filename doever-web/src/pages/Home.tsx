@@ -24,8 +24,9 @@ export default function Home({
     .filter(
       (p) =>
         (category === "全部" || category === p.category) &&
-        [p.title, p.path, p.id, p.category]
+        [p.title, p.path, p.id, p.category, p.keywords, p.description]
           .join(" ")
+          .toLowerCase()
           .includes(q.trim().toLowerCase()),
     );
   return (
@@ -45,7 +46,7 @@ export default function Home({
       <section id="works">
         <div className="toolbar">
           <div id="filters">
-            {["全部", "效率", "设计", "生活", "创意"].map((c) => (
+            {["全部", ...new Set(projects.map((p) => p.category))].map((c) => (
               <button
                 key={c}
                 aria-pressed={c === category}
@@ -88,7 +89,10 @@ export default function Home({
                   src={"/portfolio/" + p.cover + ".svg"}
                   alt=""
                 />
-                <b>/ {p.id}</b>
+                <b>
+                  / {p.id}
+                  {!p.published && " · 筹备中"}
+                </b>
               </div>
               <div className="copy">
                 <h2>
