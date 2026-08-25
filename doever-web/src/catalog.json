@@ -12,7 +12,7 @@
     "color": "#ff5c00",
     "icon": "voice",
     "order": 1,
-    "platforms": ["mini"],
+    "platforms": ["web", "mini"],
     "recommended": true,
     "isNew": true
   },

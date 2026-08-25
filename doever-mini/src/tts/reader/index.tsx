@@ -1,3 +1,4 @@
+import { useToolShare } from "../../hooks/useToolShare";
 import Taro from "@tarojs/taro";
 import {
   Button,
@@ -12,6 +13,7 @@ import { useReader } from "../../hooks/useReader";
 import { toast } from "../../utils/speech";
 import "./index.css";
 export default function Reader() {
+  useToolShare("voice");
   const r = useReader();
   async function importFile() {
     try {
@@ -114,9 +116,11 @@ export default function Reader() {
             <Text className="strong">
               {r.web ? "公开文章链接" : "朗读原文"}
             </Text>
-            <Text className="link" onClick={() => r.setWeb(!r.web)}>
-              {r.web ? "切换到文字" : "网页转语音"}
-            </Text>
+            {r.web && (
+              <Text className="link" onClick={() => r.setWeb(!r.web)}>
+                {r.web ? "切换到文字" : "网页转语音"}
+              </Text>
+            )}
           </View>
           {r.web && (
             <View className="hint">
@@ -136,6 +140,17 @@ export default function Reader() {
               r.web ? r.setUrl(e.detail.value) : r.change(e.detail.value)
             }
           />
+          {!r.web && !r.text && (
+            <Button
+              onClick={() =>
+                r.change(
+                  "风吹过山谷，带来松针的清香。沿着小路再走一会儿，就能看到海。",
+                )
+              }
+            >
+              填入示例
+            </Button>
+          )}
           <View className="row actions">
             <View
               className="inline"
@@ -167,10 +182,12 @@ export default function Reader() {
       <View className={r.recognizing || r.busy ? "locked" : ""}>
         <View className="row section">
           <Text>选择音色</Text>
-          <View className="inline link" onClick={r.preview}>
-            <View className="phones" />
-            {r.playing ? "停止" : "试听"}
-          </View>
+          {r.voices.length > 0 && (
+            <View className="inline link" onClick={r.preview}>
+              <View className="phones" />
+              {r.playing ? "停止" : "试听"}
+            </View>
+          )}
         </View>
         {r.error ? (
           <View

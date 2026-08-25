@@ -9,6 +9,12 @@
 | doever-mini | Taro 4.3.3、React 18、TypeScript 5、Webpack 5 | src/app.config.ts 注册首页、我的和按需加载的工具分包。开发联调页保留在 check/test/index |
 | design | 已有品牌资产和设计规范 | 两端保留所用资源副本，构建不依赖其他目录 |
 
+## 工具清单
+
+| 工具 | Web 路径 | 微信小程序 | 使用提示 |
+| --- | --- | --- | --- |
+| 文字转语音 | `/voice/` | `tts/reader/index` | Web 可直接选系统声音、调速、点句起播。系统音色可能联网，声波表示播放状态。小程序和 Web 的 `/tts` 使用原有服务，需访问码 |
+
 ## 本地运行
 
 使用 JDK 21、Maven 3.6.3 或更高版本、Node.js 22.12+ 和 npm 10。以下命令分别从根目录在三个终端执行。首次安装前确认 npm 和 Maven 仓库可用。

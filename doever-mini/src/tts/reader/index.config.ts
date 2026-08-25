@@ -1,1 +1,5 @@
-export default definePageConfig({ navigationBarTitleText: "文字转语音" });
+export default definePageConfig({
+  enableShareAppMessage: true,
+  enableShareTimeline: true,
+  navigationBarTitleText: "文字转语音",
+});
