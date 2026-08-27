@@ -1,0 +1,36 @@
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.swatches > div {
+  height: clamp(164px, 18vw, 248px);
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: space-between;
+  padding: 14px;
+  transition: background 0.2s;
+}
+.studio .swatches button {
+  background: none;
+  color: inherit;
+}
+.studio .swatches button:last-child {
+  font: bold clamp(16px, 2vw, 30px) var(--de-font-mono);
+}
+.palette canvas {
+  width: 100%;
+  border-radius: 16px;
+}
+@media (max-width: 760px) {
+  .swatches {
+    display: block;
+  }
+  .swatches > div {
+    height: auto;
+    flex-direction: row-reverse;
+    padding: 4px 12px;
+  }
+}

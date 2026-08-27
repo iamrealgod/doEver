@@ -34,6 +34,23 @@
     "isNew": false
   },
   {
+    "slug": "palette",
+    "title": "灵感配色",
+    "category": "设计",
+    "description": "从图片中提取一组好看的颜色。",
+    "published": true,
+    "cover": "palette",
+    "path": "/palette/",
+    "mini": "",
+    "keywords": "颜色 色卡 图片 调色",
+    "color": "#78583c",
+    "icon": "palette",
+    "order": 3,
+    "platforms": ["web"],
+    "recommended": false,
+    "isNew": true
+  },
+  {
     "slug": "reader",
     "title": "轻阅读",
     "category": "效率",
