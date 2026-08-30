@@ -68,6 +68,23 @@
     "isNew": false
   },
   {
+    "slug": "qr",
+    "title": "二维码生成器",
+    "category": "效率",
+    "description": "把链接变成可分享的二维码。",
+    "published": true,
+    "cover": "qr",
+    "path": "/qr/",
+    "mini": "/qr/create/index",
+    "keywords": "wifi 网址 扫码 qr",
+    "color": "#ffcf54",
+    "icon": "qr",
+    "order": 5,
+    "platforms": ["web", "mini"],
+    "recommended": false,
+    "isNew": true
+  },
+  {
     "slug": "weather",
     "title": "天气明信片",
     "category": "生活",

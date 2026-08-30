@@ -1,6 +1,7 @@
 export default defineAppConfig({
   pages: ["pages/home/index", "pages/profile/index"],
   subPackages: [
+    { root: "qr", pages: ["create/index"] },
     {
       root: "tts",
       pages: [
