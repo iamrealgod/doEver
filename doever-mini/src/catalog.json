@@ -136,6 +136,23 @@
     "isNew": false
   },
   {
+    "slug": "convert",
+    "title": "单位换算",
+    "category": "效率",
+    "description": "快速换算长度、重量和温度。",
+    "published": true,
+    "cover": "convert",
+    "path": "/convert/",
+    "mini": "/convert/units/index",
+    "keywords": "长度 重量 温度 面积 存储",
+    "color": "#99cdbb",
+    "icon": "convert",
+    "order": 9,
+    "platforms": ["web", "mini"],
+    "recommended": false,
+    "isNew": true
+  },
+  {
     "slug": "pixel",
     "title": "像素画板",
     "category": "设计",
