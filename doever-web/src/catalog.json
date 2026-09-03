@@ -153,6 +153,23 @@
     "isNew": true
   },
   {
+    "slug": "time",
+    "title": "世界时间",
+    "category": "生活",
+    "description": "对照不同城市的当地时间。",
+    "published": true,
+    "cover": "time",
+    "path": "/time/",
+    "mini": "/time/world/index",
+    "keywords": "时区 城市 会议 时差",
+    "color": "#ffdcca",
+    "icon": "time",
+    "order": 10,
+    "platforms": ["web", "mini"],
+    "recommended": false,
+    "isNew": true
+  },
+  {
     "slug": "pixel",
     "title": "像素画板",
     "category": "设计",

@@ -3,6 +3,7 @@ export default defineAppConfig({
   subPackages: [
     { root: "qr", pages: ["create/index"] },
     { root: "convert", pages: ["units/index"] },
+    { root: "time", pages: ["world/index"] },
     {
       root: "tts",
       pages: [

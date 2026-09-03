@@ -1,3 +1,4 @@
+import { IgnorePlugin } from "webpack";
 import { defineConfig } from "@tarojs/cli";
 export default defineConfig({
   projectName: "doever-mini",
@@ -14,6 +15,14 @@ export default defineConfig({
   outputRoot: "dist",
   framework: "react",
   compiler: { type: "webpack5", prebundle: { enable: false } },
-  mini: {},
+  mini: {
+    webpackChain(chain) {
+      chain
+        .plugin("skip-moment-locales")
+        .use(IgnorePlugin, [
+          { resourceRegExp: /^\.\/locale$/, contextRegExp: /moment/ },
+        ]);
+    },
+  },
   plugins: ["@tarojs/plugin-platform-weapp"],
 });
