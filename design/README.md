@@ -29,3 +29,7 @@
 | pages/{miniprogram,web,app,admin} | 各端页面 |
 | illustrations、marketing | 插画与营销物料 |
 | scripts | 生成与校验工具 |
+
+## 工具页面
+
+[首期产品取舍](pages/tools/README.md) · [作品封面母版](pages/web/portfolio/README.md)。Web 工具沿用作品编号和品牌导航，主操作放在内容区。小程序列表缩略图与分享图复用对应封面，保留中心主体，检查方形和横向裁切。处理个人内容的页面需指定静态分享图，避免分享时截取输入。

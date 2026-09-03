@@ -19,6 +19,16 @@
 | 单位换算 | `/convert/` | `convert/units/index` | 长度、质量、温度、面积、体积、速度、时间、存储、带宽。输入 180cm、32°F 或 100Mbps，点结果反算。Decimal.js 以 60 位精度运算，结果取 15 位有效数字，反算使用显示值。斤为中国市斤，gal 为美制液体加仑 |
 | 世界时间 | `/time/` | `time/world/index` | 最多 8 城，以首城为基准。以 15 分钟步长预览过去 12 至未来 24 小时。按当地工作日 09–18 时提示，不计算假期。天空按当地钟点切换。城市记在本机，小程序仅分享城市列表 |
 
+小程序底栏保留首页和我的。收藏、最近 12 个工具仅保存标识。旧工作台和工具箱保留在 `pages/home/Workbench.tsx` 与 `pages/tools`。二维码使用 qrcode-generator，世界时间使用 moment-timezone 的十年范围 IANA 数据，发布前定期更新版本和锁文件，重测夏令时。仅支持当前时间附近的规划。
+
+### 接入工具
+
+1. 在 [工具清单](doever-web/src/catalog.json) 添加记录。slug 使用唯一小写英文、数字与短横线，path 固定为 `/slug/`。填写 title、category、description、keywords、order、color、cover、icon、platforms、mini、published、recommended、isNew。后两项预留给推荐位和新品标识。
+2. Web 页面放入 `doever-web/src/pages/tools/<slug>.tsx`，默认导出函数组件，自动懒加载。封面放在 public/portfolio，文件名为 cover 加 .svg。小程序在 src/app.config.ts 注册分包，mini 填完整路径，src/icons 放 icon 对应的 PNG。仅对实现的平台设置 web 或 mini，确认上线后设置 published。
+3. 在仓库根执行 `node sync-tools.mjs`，再执行 `node sync-tools.mjs --check`。清单与共享纯函数以 Web 为源，同步到小程序后两端独立构建。新增共享文件须在脚本登记，两端独立安装实际使用的依赖。运行下文检查，复核入口、分享及窄屏表现。
+
+[产品取舍](design/pages/tools/README.md) · [验收记录](design-qa.md)
+
 ## 本地运行
 
 使用 JDK 21、Maven 3.6.3 或更高版本、Node.js 22.12+ 和 npm 10。以下命令分别从根目录在三个终端执行。首次安装前确认 npm 和 Maven 仓库可用。
@@ -218,7 +228,7 @@ mvn clean package
 SPRING_PROFILES_ACTIVE=prod "$JAVA_HOME/bin/java" -jar target/doever-server-0.0.1-SNAPSHOT.jar
 
 # doever-web
-npm run lint && npm run typecheck && npm run build
+npm run lint && npm run typecheck && npm test && npm run build
 # 将 dist 作为静态站点发布
 
 # doever-mini
