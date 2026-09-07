@@ -1,6 +1,11 @@
 package com.doever.common;
 
 public enum ErrorCode {
+    AGENT_DENIED(13001, "凭证无效、已停用或服务未配置"),
+    AGENT_LIMIT(13002, "访问码已过期、模型未授权或今日额度已用完"),
+    AGENT_STORAGE(13003, "作品存储未配置或文件不可用"),
+    AGENT_MODEL(13004, "模型暂不可用，请检查配置或稍后重试"),
+    AGENT_DATABASE(13005, "智能助手数据暂不可用"),
     CLOUD_SPEECH(12024, "语音合成失败，请检查百炼服务或额度"),
     ASR_FORMAT(12019, "音频无法读取，请使用 8 MB 以内的 MP3、WAV 或 M4A"),
     ASR_LONG(12020, "音频超过 5 分钟，请分段转写"),
