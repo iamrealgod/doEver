@@ -1,7 +1,7 @@
 import axios from "axios";
 import { API_URL } from "@/constants";
 import { feedback } from "@/hooks/useFeedback";
-import type { ApiResponse } from "@/types";
+import type { AgentStreamOptions, ApiResponse } from "@/types";
 
 export class RequestError extends Error {
   constructor(
@@ -54,4 +54,110 @@ client.interceptors.response.use(
 );
 export async function request<T>(config: import("axios").AxiosRequestConfig) {
   return (await client.request<ApiResponse<T>>(config)).data;
+}
+
+export async function agentRequest<T>(
+  path: string,
+  token: string,
+  data?: unknown,
+  method?: string,
+) {
+  return (
+    await request<T>({
+      url: "/agent" + path,
+      headers: { [path.startsWith("/admin") ? "X-Admin" : "X-Agent"]: token },
+      method: method ?? (data === undefined ? "GET" : "POST"),
+      data,
+      timeout: 195000,
+      silent: true,
+    })
+  ).data as T;
+}
+
+export async function ollamaRequest<T>(
+  address: string,
+  path: "/api/tags" | "/api/chat" | "/api/show",
+  body?: unknown,
+) {
+  const url = localURL(address);
+  try {
+    const res = await fetch(url.origin + path, {
+      method: body ? "POST" : "GET",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      credentials: "omit",
+      redirect: "error",
+      signal: AbortSignal.timeout(body ? 180000 : 5000),
+    });
+    if (!res.ok) throw Error();
+    return (await res.json()) as T;
+  } catch {
+    throw Error(
+      "本机 Ollama 暂不可用，请检查服务、浏览器权限和 OLLAMA_ORIGINS",
+    );
+  }
+}
+
+function localURL(address: string) {
+  const url = new URL(address);
+  if (
+    !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ||
+    !["http:", "https:"].includes(url.protocol) ||
+    url.username ||
+    url.password
+  )
+    throw Error("请使用本机回环地址");
+  return url;
+}
+
+import { readAgentStream } from "@/utils/agentStream";
+export async function streamAgent({
+  code,
+  model,
+  messages,
+  thinking,
+  signal,
+  local,
+  onChunk,
+}: AgentStreamOptions) {
+  const abort = AbortSignal.any([signal, AbortSignal.timeout(190000)]);
+  const url = local
+    ? localURL(local.address).origin + "/api/chat"
+    : API_URL.replace(/\/$/, "") + "/agent/chat/stream";
+  const payload = local
+    ? {
+        messages,
+        model: local.tag,
+        stream: true,
+        think: !local.supports
+          ? undefined
+          : local.tag.startsWith("gpt-oss")
+            ? thinking
+              ? "high"
+              : "low"
+            : thinking,
+      }
+    : { model, messages, thinking };
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (!local) headers["X-Agent"] = code;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      body: JSON.stringify(payload),
+      headers,
+      signal: abort,
+      redirect: "error",
+      credentials: "omit",
+    });
+    if (!res.ok || !res.body) throw Error("服务暂不可用，请稍后重试");
+    return await readAgentStream(res.body, !!local, onChunk);
+  } catch (e) {
+    if (signal.aborted) throw Error("已停止生成");
+    if (abort.aborted) throw Error("模型响应超时");
+    if (local) throw Error("本机 Ollama 暂不可用，请检查模型和连接");
+    if (e instanceof TypeError) throw Error("连接中断，请检查网络后重试");
+    throw e;
+  }
 }

@@ -57,3 +57,108 @@ export interface GalleryProps {
   setList: (v: boolean) => void;
   close: () => void;
 }
+
+export type AgentKind = "chat" | "image" | "video";
+export interface AgentModel {
+  id: string;
+  name: string;
+  kind: AgentKind;
+  ready: boolean;
+}
+export interface AgentAccount {
+  id: string;
+  name: string;
+  enabled: boolean;
+  expires: string | null;
+  expired?: boolean;
+  models: string[];
+  chat: number;
+  image: number;
+  video: number;
+  usage?: Record<string, number>;
+}
+export interface AgentCustom {
+  id: string;
+  name: string;
+  url: string;
+  secret: string;
+  model: string;
+  enabled: boolean;
+}
+export interface AgentAdmin {
+  accounts: AgentAccount[];
+  custom: AgentCustom[];
+  models: AgentModel[];
+  retention: { image: number; video: number };
+}
+export interface AgentRole {
+  id: string;
+  name: string;
+  prompt: string;
+  avatar: string;
+  model: string;
+}
+export interface AgentWork {
+  started?: string;
+  archiving?: boolean;
+  id: string;
+  thread: string;
+  kind: "image" | "video";
+  prompt: string;
+  model: string;
+  ratio: string;
+  status: string;
+  expires?: string;
+  created: string;
+}
+export interface AgentState {
+  deepSeekThinking: boolean;
+  user: AgentAccount;
+  models: AgentModel[];
+  roles: { content: string }[];
+  threads: { content: string }[];
+  works: AgentWork[];
+  usage: Record<string, number>;
+}
+export interface AgentMessage {
+  interrupted?: boolean;
+  thinking?: boolean;
+  role: "user" | "assistant" | "system";
+  content: string;
+  model?: string;
+}
+export interface AgentThread {
+  id: string;
+  title: string;
+  messages: AgentMessage[];
+  local: boolean;
+  sync: boolean;
+  model: string;
+  role: string;
+}
+
+export interface AgentStreamEvent {
+  phase: "connected" | "thinking" | "answer" | "done";
+  text: string;
+}
+export interface AgentStreamOptions {
+  code: string;
+  model: string;
+  messages: AgentMessage[];
+  thinking: boolean;
+  signal: AbortSignal;
+  local?: { address: string; tag: string; supports: boolean };
+  onChunk: (event: AgentStreamEvent) => void;
+}
+export interface AgentPickerProps {
+  models: AgentModel[];
+  value: string;
+  disabled?: boolean;
+  label: string;
+  thinking?: boolean;
+  toggle?: () => void;
+  onSelect: (id: string) => void;
+  localName?: string;
+  hostName?: string;
+  configure?: () => void;
+}
