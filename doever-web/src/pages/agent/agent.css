@@ -1,0 +1,240 @@
+.agent {
+  color: var(--de-text);
+  background: var(--de-surface);
+  font: 15px/1.6 var(--de-font-sans);
+  overflow-wrap: anywhere;
+  &,
+  * {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+    border: 0;
+    background: none;
+    text-decoration: none;
+  }
+  button,
+  a,
+  select {
+    cursor: pointer;
+  }
+  button,
+  header,
+  footer,
+  header > div,
+  footer > div,
+  .row,
+  .shortcuts,
+  .greeting {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  button,
+  select {
+    border-radius: var(--de-radius-md);
+    min-height: 40px;
+    padding: 8px 12px;
+    font-weight: 500;
+    font-size: 14px;
+  }
+  button:hover:not(:disabled),
+  button[aria-pressed="true"] {
+    background: var(--de-subtle);
+  }
+  button:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+  button.solid,
+  button.solid:hover:not(:disabled) {
+    background: var(--de-primary);
+    color: var(--de-on-primary);
+    justify-content: center;
+    padding: 12px 16px;
+    font-weight: 600;
+  }
+  button.solid:hover:not(:disabled) {
+    opacity: 0.85;
+  }
+  button svg {
+    flex: none;
+  }
+  button i {
+    font: 600 15px/1 var(--de-font-sans);
+    color: var(--de-accent);
+  }
+  header,
+  footer,
+  .row {
+    justify-content: space-between;
+  }
+  header {
+    height: 76px;
+    flex-shrink: 0;
+  }
+  header button {
+    padding: 10px;
+  }
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+  h2 {
+    font-size: 20px;
+  }
+  small,
+  .recent p,
+  dialog p,
+  form p {
+    color: var(--de-muted);
+    font-size: 14px;
+  }
+  [role="alert"] {
+    padding: 10px 14px;
+    background: var(--de-accent-soft);
+    color: var(--de-accent);
+    border-radius: 10px;
+    margin: 8px 0;
+  }
+  :focus-visible {
+    outline: 2px solid var(--de-focus);
+    outline-offset: 2px;
+  }
+  dialog {
+    width: min(92%, 540px);
+    padding: 0 24px 28px;
+    max-height: 86dvh;
+    background: var(--de-surface);
+    color: inherit;
+    border: 1px solid var(--de-line);
+    border-radius: 24px;
+    box-shadow: 0 24px 72px #0002;
+  }
+  dialog::backdrop {
+    background: #14110f55;
+    backdrop-filter: blur(4px);
+  }
+  dialog > header {
+    position: sticky;
+    top: 0;
+    background: var(--de-surface);
+    z-index: 1;
+  }
+  dialog > * + *,
+  dialog form > * + * {
+    margin-top: 12px;
+  }
+  dialog > button.solid,
+  dialog form > button {
+    width: 100%;
+  }
+  dialog img,
+  video {
+    width: 100%;
+    border-radius: 12px;
+  }
+  .sample {
+    display: grid;
+    width: 100%;
+    text-align: left;
+  }
+  .roles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  dialog label {
+    display: block;
+  }
+  input:not([type="checkbox"]),
+  dialog select,
+  dialog textarea,
+  form select {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--de-line);
+    border-radius: 10px;
+    background: var(--de-canvas);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 120px;
+  }
+  input[type="checkbox"] {
+    accent-color: var(--de-brand);
+    margin-right: 8px;
+  }
+  option {
+    color: var(--de-text);
+    background: var(--de-surface);
+  }
+  .work {
+    border: 1px solid var(--de-line);
+    border-radius: 16px;
+    padding: 16px;
+    margin: 16px 0;
+  }
+  .work div {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .work button {
+    color: var(--de-accent);
+  }
+}
+.management {
+  max-width: 1000px;
+  margin: auto;
+  min-height: 100vh;
+  padding: 0 5% 60px;
+  h1,
+  h2 {
+    margin: 16px 0;
+    font-size: 22px;
+  }
+  form,
+  section,
+  .receipt {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 16px;
+    border-radius: 16px;
+    background: var(--de-canvas);
+    padding: 20px;
+    margin: 16px 0;
+  }
+  form h2,
+  form p,
+  fieldset {
+    width: 100%;
+  }
+  form label {
+    flex: 1 1 160px;
+    font-size: 14px;
+  }
+  fieldset {
+    border: 1px solid var(--de-line);
+    border-radius: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  section button {
+    text-align: left;
+  }
+  .receipt {
+    background: var(--de-accent-soft);
+  }
+}

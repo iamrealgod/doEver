@@ -1,0 +1,134 @@
+@keyframes agent-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.agent {
+  --ease: cubic-bezier(0.2, 0.76, 0.24, 1);
+  --wash: color-mix(in srgb, var(--de-brand) 8%, var(--de-surface));
+  --shadow: 0 12px 42px #1d160e12, 0 2px 8px #20150a08;
+  transition:
+    color 0.23s,
+    background-color 0.23s;
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    transition:
+      background-color 0.18s,
+      color 0.18s,
+      box-shadow 0.22s,
+      transform 0.22s var(--ease),
+      opacity 0.2s,
+      border-color 0.22s;
+  }
+  button:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+  button:focus-visible {
+    outline-offset: 0;
+  }
+  .panel-content > * + * {
+    margin-top: 16px;
+  }
+  .panel-content > .solid {
+    width: 100%;
+  }
+  dialog {
+    overscroll-behavior: contain;
+    box-shadow:
+      0 24px 96px #1d160e26,
+      0 4px 18px #100b070a;
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+    transition:
+      opacity 0.2s,
+      transform 0.28s var(--ease),
+      display 0.22s allow-discrete,
+      overlay 0.22s allow-discrete;
+    &[open] {
+      opacity: 1;
+      transform: none;
+    }
+    &::backdrop {
+      opacity: 0;
+      transition:
+        opacity 0.22s,
+        display 0.22s allow-discrete,
+        overlay 0.22s allow-discrete;
+    }
+    &[open]::backdrop {
+      opacity: 1;
+    }
+  }
+  .panel-content,
+  .greeting,
+  .scroll > .column,
+  .shortcuts,
+  .work,
+  .receipt {
+    animation: agent-in 0.36s var(--ease);
+  }
+  dialog header button {
+    border-radius: 50%;
+    background: var(--de-canvas);
+  }
+  dialog header h2 {
+    font-size: 18px;
+    letter-spacing: -0.02em;
+  }
+  .panel-content label {
+    color: var(--de-secondary);
+    font-size: 14px;
+  }
+  .panel-content :is(input, textarea, select) {
+    transition:
+      background 0.2s,
+      box-shadow 0.2s;
+  }
+  .panel-content :is(input:not([type="checkbox"]), textarea):focus {
+    background: var(--de-surface);
+    box-shadow: 0 0 0 4px var(--wash);
+  }
+}.agent.management {
+  header {
+    border-bottom: 1px solid var(--de-line);
+  }
+  form,
+  section,
+  .receipt,
+  [role="alert"] {
+    animation: agent-in 0.3s var(--ease);
+  }
+  form input:not([type="checkbox"]) {
+    background: var(--de-surface);
+    margin-top: 5px;
+  }
+  form:has([name="password"]) {
+    max-width: 408px;
+    margin: 14vh auto 0;
+    padding: 28px;
+    background: var(--de-surface);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--de-line);
+    border-radius: 22px;
+  }
+  form:has([name="password"]) button {
+    width: 100%;
+  }
+  section button {
+    width: 100%;
+    background: var(--de-surface);
+    padding: 14px;
+  }
+  section button:hover:not(:disabled) {
+    background: var(--de-accent-soft);
+  }
+}
