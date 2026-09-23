@@ -13,6 +13,7 @@
 
 | 工具 | Web 路径 | 微信小程序 | 使用提示 |
 | --- | --- | --- | --- |
+| AI 创作助手 | `/agent/` | 不提供 | 多模型对话、预设及自定义角色、文生图、文生视频、个人资产库 |
 | 文字转语音 | `/voice/` | `tts/reader/index` | Web 可直接选系统声音、调速、点句起播。系统音色可能联网，声波表示播放状态。小程序和 Web 的 `/tts` 使用原有服务，需访问码 |
 | 灵感配色 | `/palette/` | 不提供 | 空格换组、锁色、撤销、复制色值与 CSS、下载海报。拖入、选择或粘贴 JPG、PNG、WebP，本机取色，限 8 MiB |
 | 二维码生成器 | `/qr/` | `qr/create/index` | 文本、网址、电话、WiFi，Q 级纠错，四模块静区，编码后上限 600 字节。Web 导出 1200 像素 PNG 和 SVG，小程序保存相册。内容不上传、不写历史，分享入口不传码值 |
@@ -49,6 +50,40 @@ mvn -gs central-settings.xml -s central-settings.xml package
 ```
 
 默认 dev 端口 18080。[接口文档](http://localhost:18080/swagger-ui/index.html) 和 [OpenAPI JSON](http://localhost:18080/v3/api-docs) 可直接访问。通过环境变量切换 SPRING_PROFILES_ACTIVE，test 默认 8081，prod 关闭文档。PORT 可覆盖端口，CORS_ORIGINS 为逗号分隔的完整来源，仅 dev 默认允许本地 5173。后端 .env.example 供 shell 或 IDE 配置参考，Spring Boot 不自动读取 .env。
+
+### AI 创作助手（仅 Web）
+
+从首页打开 [AI 创作助手](http://localhost:5173/agent/)。访客可浏览角色和资产库里的原创示例。要实际使用，站主先登录 [管理后台](http://localhost:5173/agent/admin)，勾选授权模型、设置每日次数和有效期，生成并保存只显示一次的访问码。访问码是个人凭证，遗失后停用旧码并重新发放。不同访问码的账号、角色、对话和作品互相隔离。页面刷新后重新输入凭证。
+
+**后端环境配置**
+
+| 变量 | 作用 |
+| --- | --- |
+| `AGENT_ADMIN_PASSWORD` | 独立管理员强密码，留空禁用登录。管理员令牌一小时有效，服务重启后失效。 |
+| `AGENT_DATABASE` | SQLite 文件，缺省沿用当前环境的 `tts.database`，使用独立表 `agent_docs`。应用只运行一个实例。 |
+| `DEEPSEEK_API_KEY`、`DASHSCOPE_API_KEY` | 复用现有 DeepSeek 和百炼配置。对话可选 DeepSeek、qwen-plus、qwen-flash。按实际地域和工作空间配置 `AGENT_DASH_URL`，默认 `https://dashscope.aliyuncs.com`，不带尾斜杠。 |
+| `AI_OLLAMA_BASE_URL`、`AI_OLLAMA_MODEL` | 站主的 Ollama 地址和模型名，沿用下表配置。 |
+| `AGENT_BUCKET`、`OSS_REGION`、`OSS_ACCESS_KEY_ID`、`OSS_ACCESS_KEY_SECRET` | 媒体生成需显式启用私有 OSS 桶。凭证需具备 `agent/` 前缀读、写、设置私有 ACL 和删除权限，原有 `tts/` 权限不足。开发环境使用隔离桶，语音的 `oss.local` 开关不影响 Agent。 |
+| `AGENT_CUSTOM_HOSTS`、`AGENT_ENCRYPTION_KEY` | 可选。前者列出信任的 HTTPS 域名，逗号分隔，不带端口或协议。后者使用独立随机 32 字节的 Base64 值，可在部署环境用 `openssl rand -base64 32` 生成并妥善备份。更换后需重新录入供应商密钥。 |
+
+所有密钥只在服务端配置。自定义对话模型通过管理页填写显示名、模型名、根地址（例如 `https://example.org/v1`）和密钥，保存后再向指定用户授权。仅兼容 Chat Completions，密钥以 AES-GCM 加密保存。生产环境使用 HTTPS，限制管理入口和登录尝试频率，反向代理的读取超时要覆盖 180 秒的模型调用。
+
+**对话与隐私**
+
+- 选择八个预设角色或创建个人角色，设置头像符号、提示词和默认模型。对话逐段显示，支持停止、复制、Markdown 和代码块。向上翻阅时暂停自动滚动。上下文保留最近 28 条消息。单次输入最多 16000 字符，单个云端会话序列化上限 500000 字符，长会话可另开新对话。
+- 在输入框的模型菜单中切换深度思考。默认关闭，各模型独立记忆当前页面的选择。DeepSeek Flash 使用 [thinking.type](https://api-docs.deepseek.com/guides/thinking_mode)，千问 Plus 和 Flash 使用 [enable_thinking](https://help.aliyun.com/zh/model-studio/deep-thinking)。两种 Ollama 连接依据 [模型能力](https://docs.ollama.com/api/show) 使用 [think 参数](https://docs.ollama.com/capabilities/thinking)。只显示思考状态，不展示或保存推理原文。自定义兼容接口需支持 SSE 流式回答，未声明思考协议时不显示开关。
+- 用户电脑上的 Ollama 从网页直接连接回环地址。允许浏览器访问本地网络，按需将作品集源加入 Ollama 的 `OLLAMA_ORIGINS`，在设置中获取模型列表。离线时保留输入。选择本机模型时，服务器只收到额度检查占位消息，对话内容默认留在当前浏览器的 IndexedDB。清除站点数据会清除未同步的记录。
+- 用户可将当前本机会话及后续消息主动同步到服务器。切换到站主或云端模型时，确认角色指令、本次输入和勾选的历史消息后另开会话。同步与发送历史分别授权。自定义角色由服务端保存。
+- 创作入口支持文生图（Qwen Image 2.0 Pro、万相 2.6）和文生视频（万相 2.6，5 秒 720P）。根据输入关键词推荐模式，在浏览器整理提示词，可另选对话模型进一步优化。逐次确认提示词、模型和比例后才提交，不支持参考图或图生视频。使用计费服务前确认供应商授权与预算。对话和资产库每 3 秒查询进行中的任务。按排队、生成和归档阶段及经过时间估算进度，非供应商实时百分比，只有保存成功才显示完成。
+
+**接口与生命周期**
+
+- `/api/agent` 沿用 `code/message/data/traceId`。个人请求带 `X-Agent`，管理请求带 `X-Admin`，凭证不放入 URL。管理员通过 `POST /admin/login` 获取令牌，`GET /admin` 查看用量，`POST /admin/account|model|retention` 管理访问码、模型和期限。
+- `GET /state` 加载工作空间，`GET /usage` 查看当日用量，`POST /entry` 保存角色和会话，`DELETE /entry/{kind}/{id}` 删除，`POST /chat/stream` 流式对话，`POST /chat` 保留原接口和本机额度检查，`GET /ollama` 查询站主模型能力，`POST /generate` 按用户及请求 UUID 去重，`GET /works` 查询任务，`GET /works/{id}` 获取最长 10 分钟的私有签名地址。下载时带 `download=true`。签名链接有效期内可直接读取，请勿分享。
+- 流式请求与原对话请求共用 model、messages，可附加布尔值 thinking。服务端按行输出 `application/x-ndjson`，每行使用标准响应，data 含 phase（connected、thinking、answer、done）和 text。仅 answer 追加正文，非零 code 或缺少 done 表示中断。反向代理应关闭此路由的响应缓冲，超时设置超过 195 秒。停止后保留已收到的部分正文，已经发出的请求可能仍会计费。
+- 按北京时间每日重置额度。次数在请求通过校验并提交时计入，供应商失败也会占用次数。后台串行处理媒体，重启后恢复已记录任务号的视频查询，提交阶段中断的任务标记失败，避免重复计费。
+- 会话长期保存。图片默认 90 天、视频 30 天，从成功时计算。管理页修改期限会影响现有文件。最后 7 天作品卡片提示到期，过期停止签发链接，后台每小时检查清理 OSS，保留提示词和参数。访问码自然到期后可读历史和下载有效作品，停用后禁止新的服务端访问。
+- 普通 Maven 测试使用隔离数据库及模拟模型和 OSS。上线前用测试访问码分别验证对话、两种文生图、视频轮询、私有下载和短期清理。实际调用可能产生费用。
 
 ### 语音工具的后端 AI 对话
 

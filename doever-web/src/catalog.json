@@ -1,5 +1,22 @@
 [
   {
+    "slug": "agent",
+    "title": "AI 创作助手",
+    "category": "创意",
+    "description": "从一句话开始，对话、画图或创作视频。",
+    "published": true,
+    "cover": "agent",
+    "path": "/agent/",
+    "mini": "",
+    "keywords": "Agent 对话 AI 聊天 图片 视频 千问 万相",
+    "color": "#ff5c00",
+    "icon": "agent",
+    "order": 0,
+    "platforms": ["web"],
+    "recommended": true,
+    "isNew": true
+  },
+  {
     "slug": "voice",
     "title": "文字转语音",
     "category": "创意",

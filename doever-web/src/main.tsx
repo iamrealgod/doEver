@@ -13,7 +13,18 @@ const routes = projects
   .filter((p) => p.published)
   .map((p) => {
     const Page = lazy(pages["./pages/tools/" + p.slug + ".tsx"]);
-
+    if (p.slug === "agent")
+      return (
+        <Route
+          key={p.slug}
+          path={p.path}
+          element={
+            <Suspense fallback="加载中…">
+              <Page />
+            </Suspense>
+          }
+        />
+      );
     return (
       <Route
         key={p.slug}
@@ -29,6 +40,7 @@ const routes = projects
     );
   });
 import "./style.css";
+const AgentAdmin = lazy(() => import("@/pages/agent/Admin"));
 const Reader = lazy(() => import("@/pages/Reader"));
 const Test = lazy(() => import("@/pages/Test"));
 const Portfolio = lazy(() => import("@/pages/Portfolio"));
@@ -38,6 +50,14 @@ function Layout() {
     <>
       <Routes>
         {routes}
+        <Route
+          path="/agent/admin"
+          element={
+            <Suspense fallback="加载中…">
+              <AgentAdmin />
+            </Suspense>
+          }
+        />
         <Route
           path="/tts"
           element={

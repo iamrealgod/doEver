@@ -41,3 +41,8 @@ for (const p of catalog.filter(
   mkdirSync("dist/" + p.slug, { recursive: true });
   writeFileSync("dist/" + p.slug + "/index.html", page);
 }
+mkdirSync("dist/agent/admin", { recursive: true });
+writeFileSync(
+  "dist/agent/admin/index.html",
+  html.replace("</head>", '<meta name="robots" content="noindex"></head>'),
+);
