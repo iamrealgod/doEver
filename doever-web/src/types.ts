@@ -66,6 +66,7 @@ export interface AgentModel {
   ready: boolean;
 }
 export interface AgentAccount {
+  unlimited?: boolean;
   id: string;
   name: string;
   enabled: boolean;

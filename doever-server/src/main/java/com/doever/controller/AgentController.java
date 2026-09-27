@@ -34,7 +34,7 @@ public class AgentController {
 
     record Login(@NotBlank @Size(max = 512) String password) {}
     record Account(@NotNull @Pattern(regexp = "[a-f0-9-]{36}|") String id, @NotBlank @Size(max = 60) String name,
-                   boolean enabled, LocalDate expires, @Min(0) int chat, @Min(0) int image, @Min(0) int video,
+                   boolean unlimited, boolean enabled, LocalDate expires, @Min(0) int chat, @Min(0) int image, @Min(0) int video,
                    @NotNull @Size(max = 100) List<@NotBlank @Size(max = 80) String> models) {}
     record Retention(@Min(1) @Max(3650) int image, @Min(1) @Max(3650) int video) {}
     record Custom(@NotNull @Pattern(regexp = "custom-[a-f0-9-]{36}|") String id,
@@ -89,7 +89,12 @@ public class AgentController {
             hash = db.list("", "account").stream().filter(a -> form.id.equals(a.path("id").asText()))
                     .findFirst().orElseThrow(() -> new BusinessException(INVALID_INPUT)).path("hash").asText();
         }
-        db.put("", "account", hash, item.put("hash", hash));
+        synchronized (access) {
+            if (form.unlimited && db.list("", "account").stream().anyMatch(a ->
+                    a.path("unlimited").asBoolean() && !form.id.equals(a.path("id").asText())))
+                throw new BusinessException(INVALID_INPUT);
+            db.put("", "account", hash, item.put("hash", hash));
+        }
         return ApiResponse.ok(code);
     }
 

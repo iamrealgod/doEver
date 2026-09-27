@@ -81,7 +81,7 @@ public class AgentAccess {
         String today = day();
         var usage = db.get(owner, "usage", today);
         int n = usage.path(type).asInt();
-        if (n >= user.path(type).asInt() || StreamSupport.stream(user.path("models").spliterator(), false)
+        if ((n >= user.path(type).asInt() && !user.path("unlimited").asBoolean()) || StreamSupport.stream(user.path("models").spliterator(), false)
                 .noneMatch(value -> model.equals(value.asText())))
             throw new BusinessException(AGENT_LIMIT);
         usage.put(type, n + 1);

@@ -104,7 +104,11 @@ export default function Admin() {
                 {Object.entries(kinds)
                   .map(
                     ([k, n]) =>
-                      n + " " + (a.usage?.[k] ?? 0) + "/" + a[k as AgentKind],
+                      n +
+                      " " +
+                      (a.usage?.[k] ?? 0) +
+                      "/" +
+                      (a.unlimited ? "∞" : a[k as AgentKind]),
                   )
                   .join(" ")}
                 编辑
@@ -184,6 +188,16 @@ export default function Admin() {
                 }
               />
               启用访问码
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={!!account.unlimited}
+                onChange={(e) =>
+                  setAccount({ ...account, unlimited: e.target.checked })
+                }
+              />
+              站主不限额（仅一个访问码）
             </label>
             <button className="solid" disabled={busy || !account.models.length}>
               {account.id ? "保存修改" : "生成访问码"}

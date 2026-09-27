@@ -57,6 +57,16 @@ class AgentTest {
     }
 
     @Test
+    void ownerQuotaIsExclusive() throws Exception {
+        String owner = save(account("", "owner").put("chat", 0).put("unlimited", true));
+        String body = "{\"model\":\"local\",\"messages\":[{\"role\":\"user\",\"content\":\"local\"}]}";
+        request(post("/api/agent/chat").header("X-Agent", owner).content(body), 0);
+        request(post("/api/agent/admin/account").header("X-Admin", admin)
+                .content(account("", "second").put("unlimited", true).toString()), 40000);
+        request(post("/api/agent/chat/stream").header("X-Agent", owner).content(body), 40000);
+    }
+
+    @Test
     void accessAndIsolation() throws Exception {
         request(get("/api/agent/admin").header("X-Admin", code), 13001);
         request(get("/api/agent/state").header("X-Agent", "invalid"), 13001);
