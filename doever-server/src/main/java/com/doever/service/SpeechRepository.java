@@ -4,52 +4,27 @@ import com.doever.common.ErrorCode;
 import com.doever.exception.BusinessException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.annotation.PreDestroy;
-import java.io.IOException;
-import java.nio.file.*;
-import java.sql.*;
+import java.sql.SQLException;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import org.springframework.beans.factory.annotation.Value;
+import javax.sql.DataSource;
+import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
 import org.springframework.stereotype.Repository;
 
+@DependsOnDatabaseInitialization
 @Repository
 class SpeechRepository {
     private static final DateTimeFormatter AUDIO_DATE = DateTimeFormatter.ofPattern("uuuu/MM/dd", Locale.ROOT)
             .withZone(ZoneId.of("Asia/Shanghai"));
-    private final Connection db;
+    private final DataSource dataSource;
     private final ObjectMapper json;
 
-    SpeechRepository(@Value("${tts.database}") String database, ObjectMapper json) throws SQLException, IOException {
+    SpeechRepository(DataSource dataSource, ObjectMapper json) throws SQLException {
+        this.dataSource = dataSource;
         this.json = json;
-        if (!database.equals(":memory:")) Files.createDirectories(Path.of(database).toAbsolutePath().getParent());
-        db = DriverManager.getConnection("jdbc:sqlite:" + database);
-        try (var sql = db.createStatement()) {
-            sql.execute("PRAGMA busy_timeout=5000");
-            sql.execute("PRAGMA journal_mode=WAL");
-            sql.execute("""
-                    CREATE TABLE IF NOT EXISTS speech (
-                      id TEXT PRIMARY KEY, title TEXT NOT NULL, source TEXT NOT NULL, voice TEXT NOT NULL,
-                      semantic INTEGER NOT NULL, status TEXT NOT NULL, progress INTEGER DEFAULT 0,
-                      fallback INTEGER DEFAULT 0, error TEXT, chapters TEXT DEFAULT '[]', duration REAL DEFAULT 0,
-                      position REAL DEFAULT 0, bookmarked INTEGER DEFAULT 0, played INTEGER DEFAULT 0,
-                      created INTEGER NOT NULL)
-                    """);
-            try (var columns = db.getMetaData().getColumns(null, null, "speech", "waveform")) {
-                if (!columns.next()) sql.execute("ALTER TABLE speech ADD COLUMN waveform TEXT DEFAULT '[]'");
-            }
-            try (var columns = db.getMetaData().getColumns(null, null, "speech", "fingerprint")) {
-                if (!columns.next()) sql.execute("ALTER TABLE speech ADD COLUMN fingerprint TEXT");
-            }
-            try (var columns = db.getMetaData().getColumns(null, null, "speech", "source_url")) {
-                if (!columns.next()) sql.execute("ALTER TABLE speech ADD COLUMN source_url TEXT");
-            }
-            try (var columns = db.getMetaData().getColumns(null, null, "speech", "oss_key")) {
-                if (!columns.next()) sql.execute("ALTER TABLE speech ADD COLUMN oss_key TEXT");
-            }
-            sql.execute("CREATE INDEX IF NOT EXISTS speech_fingerprint ON speech(fingerprint)");
+        try (var db = dataSource.getConnection(); var sql = db.createStatement()) {
             sql.executeUpdate("""
                     UPDATE speech SET status='FAILED',error='服务重启中断了合成，请重试'
                     WHERE status IN ('FETCHING','READING','WRITING','PENDING','ANALYZING','SYNTHESIZING')
@@ -57,8 +32,8 @@ class SpeechRepository {
         }
     }
 
-    private synchronized void update(String sql, Object... args) {
-        try (var stmt = db.prepareStatement(sql)) {
+    private void update(String sql, Object... args) {
+        try (var db = dataSource.getConnection(); var stmt = db.prepareStatement(sql)) {
             for (int i = 0; i < args.length; i++) stmt.setObject(i + 1, args[i]);
             if (stmt.executeUpdate() == 0) throw new BusinessException(ErrorCode.TTS_MISSING);
         } catch (SQLException ex) {
@@ -66,11 +41,11 @@ class SpeechRepository {
         }
     }
 
-    synchronized Optional<String> reusable(String fingerprint) {
-        try (var stmt = db.prepareStatement("""
+    Optional<String> reusable(String fingerprint) {
+        try (var db = dataSource.getConnection(); var stmt = db.prepareStatement("""
                 SELECT id FROM speech WHERE fingerprint=? AND
-                (status IN ('PENDING','ANALYZING','SYNTHESIZING') OR (status='COMPLETED' AND fallback=0))
-                ORDER BY created DESC, rowid DESC LIMIT 1
+                (status IN ('PENDING','ANALYZING','SYNTHESIZING') OR (status='COMPLETED' AND NOT fallback))
+                ORDER BY created DESC, insertion_order DESC LIMIT 1
                 """)) {
             stmt.setString(1, fingerprint);
             try (var row = stmt.executeQuery()) {
@@ -89,8 +64,8 @@ class SpeechRepository {
         return "tts/" + AUDIO_DATE.format(created) + "/" + id + ".mp3";
     }
 
-    synchronized String audioKey(String id) {
-        try (var stmt = db.prepareStatement("SELECT oss_key FROM speech WHERE id=?")) {
+    String audioKey(String id) {
+        try (var db = dataSource.getConnection(); var stmt = db.prepareStatement("SELECT oss_key FROM speech WHERE id=?")) {
             stmt.setString(1, id);
             try (var row = stmt.executeQuery()) {
                 if (!row.next()) throw new BusinessException(ErrorCode.TTS_MISSING);
@@ -138,16 +113,16 @@ class SpeechRepository {
 
     void playback(String id, double seconds, boolean bookmarked) {
         update("""
-                UPDATE speech SET position=min(duration,?),bookmarked=?,played=?
+                UPDATE speech SET position=LEAST(duration,?),bookmarked=?,played=?
                 WHERE id=? AND status='COMPLETED'
                 """, seconds, bookmarked, System.currentTimeMillis(), id);
     }
 
-    synchronized List<TtsService.State> query(String id, int offset, boolean resume) {
+    List<TtsService.State> query(String id, int offset, boolean resume) {
         String sql = "SELECT * FROM speech " + (id != null ? "WHERE id=? " : "")
                 + (resume ? "WHERE played>0 AND position<duration-1 ORDER BY played DESC LIMIT 1"
-                        : "ORDER BY created DESC, rowid DESC LIMIT 30 OFFSET ?");
-        try (var stmt = db.prepareStatement(sql)) {
+                        : "ORDER BY created DESC, insertion_order DESC LIMIT 30 OFFSET ?");
+        try (var db = dataSource.getConnection(); var stmt = db.prepareStatement(sql)) {
             if (id != null) stmt.setString(1, id);
             if (!resume) stmt.setInt(id == null ? 1 : 2, offset);
             List<TtsService.State> results = new ArrayList<>();
@@ -166,10 +141,5 @@ class SpeechRepository {
         } catch (SQLException | JsonProcessingException ex) {
             throw new BusinessException(ErrorCode.TTS_DATABASE);
         }
-    }
-
-    @PreDestroy
-    synchronized void close() throws SQLException {
-        db.close();
     }
 }

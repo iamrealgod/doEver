@@ -4,12 +4,14 @@ import com.doever.service.AiService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 // Explicitly run with -Dtest=DeepSeekIT. This request may incur a charge.
 @ActiveProfiles("dev")
+@Import(TestDatabase.class)
 @SpringBootTest(properties = {
         "ai.deepseek.base-url=https://api.deepseek.com",
         "ai.provider=deepseek",

@@ -13,13 +13,15 @@ import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 // Explicit opt-in only. Uses a synthetic sample and paid cloud calls, never uploads to OSS.
 @ActiveProfiles("dev")
-@SpringBootTest(properties = {"tts.database=:memory:", "tts.local-dir=", "oss.local=true",
+@Import(TestDatabase.class)
+@SpringBootTest(properties = {"tts.local-dir=", "oss.local=true",
         "dashscope.enabled=true", "ai.provider=deepseek"})
 class CloudSpeechIT {
     @Test

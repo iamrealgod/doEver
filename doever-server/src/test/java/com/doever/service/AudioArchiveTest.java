@@ -3,22 +3,35 @@ package com.doever.service;
 import com.aliyun.oss.OSS;
 import com.aliyun.oss.model.GetObjectRequest;
 import com.aliyun.oss.model.ObjectMetadata;
+import com.doever.TestDatabase;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.DriverManager;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@SpringBootTest
+@DirtiesContext
+@ActiveProfiles("test")
+@Import(TestDatabase.class)
 class AudioArchiveTest {
+    @Autowired
+    DataSource dataSource;
+
     @TempDir Path temp;
 
     @Test
@@ -30,26 +43,23 @@ class AudioArchiveTest {
     }
 
     @Test
-    void upgradeAndRestartPreserveBothLayouts() throws Exception {
+    void restartAndReusePreserveBothLayouts() throws Exception {
         var json = new ObjectMapper();
-        String path = temp.resolve("speech.db").toString();
-        var initial = new SpeechRepository(path, json);
+        var initial = new SpeechRepository(dataSource, json);
         initial.create("old", "旧", "旧", "male_calm", false, "old");
         initial.complete("old", List.of(), 5, List.of());
-        initial.close();
-        try (var db = DriverManager.getConnection("jdbc:sqlite:" + path); var sql = db.createStatement()) {
-            sql.execute("ALTER TABLE speech DROP COLUMN oss_key");
+        try (var db = dataSource.getConnection(); var sql = db.createStatement()) {
+            sql.execute("UPDATE speech SET oss_key=NULL WHERE id='old'");
         }
 
-        var upgraded = new SpeechRepository(path, json);
+        var upgraded = new SpeechRepository(dataSource, json);
         assertEquals("tts/old.mp3", upgraded.audioKey("old"));
         upgraded.createWeb("web", "https://example.org", "male_calm", false);
         String webKey = upgraded.audioKey("web");
         assertTrue(webKey.matches("tts/[0-9]{4}/[0-9]{2}/[0-9]{2}/web.mp3"));
         upgraded.complete("web", List.of(), 5, List.of());
-        upgraded.close();
 
-        var repo = new SpeechRepository(path, json);
+        var repo = new SpeechRepository(dataSource, json);
         var oss = mock(OSS.class);
         var store = new AudioStore("bucket", "cn-hangzhou", "", "", false);
         ReflectionTestUtils.setField(store, "client", oss);
@@ -65,7 +75,7 @@ class AudioArchiveTest {
             assertTrue(repo.audioKey("new").matches("tts/[0-9]{4}/[0-9]{2}/[0-9]{2}/new.mp3"));
             repo.complete("new", List.of(), 5, List.of());
             String key = "tts/2020/01/02/new.mp3";
-            try (var db = DriverManager.getConnection("jdbc:sqlite:" + path); var sql = db.createStatement()) {
+            try (var db = dataSource.getConnection(); var sql = db.createStatement()) {
                 sql.executeUpdate("UPDATE speech SET oss_key='tts/2020/01/02/new.mp3', created=0 WHERE id='new'");
             }
             Path mp3 = Files.writeString(temp.resolve("new.mp3"), "audio");
@@ -92,7 +102,6 @@ class AudioArchiveTest {
             assertEquals(webKey, repo.audioKey("web"));
         } finally {
             service.close();
-            repo.close();
         }
     }
 }

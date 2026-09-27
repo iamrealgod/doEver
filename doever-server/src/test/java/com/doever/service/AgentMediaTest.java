@@ -2,11 +2,18 @@ package com.doever.service;
 
 import com.aliyun.oss.OSS;
 import com.aliyun.oss.model.ObjectMetadata;
+import com.doever.TestDatabase;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.File;
 import java.util.UUID;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.mock.env.MockEnvironment;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 import static org.junit.jupiter.api.Assertions.*;
@@ -15,11 +22,18 @@ import static org.springframework.http.MediaType.*;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.*;
 
+@SpringBootTest
+@DirtiesContext
+@ActiveProfiles("test")
+@Import(TestDatabase.class)
 class AgentMediaTest {
+    @Autowired
+    DataSource dataSource;
+
     @Test
     void pollsWithoutResubmittingAndArchivesPrivateFiles() throws Exception {
         var json = new ObjectMapper();
-        var db = new AgentStore(":memory:", json);
+        var db = new AgentStore(dataSource, json);
         var access = new AgentAccess(db, "");
         var models = new AgentModels(new MockEnvironment().withProperty("dashscope.api-key", "demo"),
                 RestClient.create(), db);
@@ -58,6 +72,5 @@ class AgentMediaTest {
         assertTrue(media.works("owner").stream().allMatch(j -> "ready".equals(j.path("status").asText())));
         assertTrue(media.works("other").isEmpty());
         verify(oss, times(2)).putObject(eq("test"), startsWith("agent/owner/"), any(File.class), any(ObjectMetadata.class));
-        db.close();
     }
 }
