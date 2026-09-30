@@ -75,6 +75,13 @@ public class AgentAccess {
         return db.get(id, "usage", day());
     }
 
+    public synchronized void track(String code, String key) {
+        String owner = active(code).path("id").asText();
+        String today = day();
+        var usage = db.get(owner, "usage", today);
+        db.put(owner, "usage", today, usage.put(key, usage.path(key).asInt() + 1).put("date", today));
+    }
+
     public synchronized void charge(String code, String model, String type) {
         var user = active(code);
         String owner = user.path("id").asText();

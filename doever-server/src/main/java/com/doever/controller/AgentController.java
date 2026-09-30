@@ -21,10 +21,12 @@ public class AgentController {
     private final AgentAccess access;
     private final AgentStore db;
     private final AgentModels models;
+    private final AgentLoop loop;
     private final AgentMedia media;
     private final ObjectMapper json;
 
-    public AgentController(AgentAccess access, AgentStore db, AgentModels models, AgentMedia media, ObjectMapper json) {
+    public AgentController(AgentAccess access, AgentStore db, AgentModels models, AgentMedia media, ObjectMapper json, AgentLoop loop) {
+        this.loop = loop;
         this.access = access;
         this.db = db;
         this.models = models;
@@ -41,7 +43,7 @@ public class AgentController {
                   @NotBlank @Size(max = 60) String name, @NotBlank @Size(max = 256) String url,
                   @NotBlank @Size(max = 120) String model, @NotNull @Size(max = 1024) String secret, boolean enabled) {}
     record Message(@NotNull @Pattern(regexp = "system|assistant|user") String role, @NotBlank @Size(max = 16000) String content) {}
-    record Chat(boolean thinking, @NotBlank @Size(max = 80) String model, @NotEmpty @Size(max = 32) List<@NotNull @Valid Message> messages) {}
+    record Chat(boolean tools, boolean thinking, @NotBlank @Size(max = 80) String model, @NotEmpty @Size(max = 32) List<@NotNull @Valid Message> messages) {}
     record Entry(@NotNull @Pattern(regexp = "role|thread") String kind, @NotBlank @Size(max = 64) String id,
                  @NotBlank @Size(max = 500000) String content) {}
     record Generation(@NotNull UUID id, @NotBlank @Size(max = 80) String model,
@@ -188,7 +190,12 @@ public class AgentController {
         String trace = MDC.get("traceId");
         return ResponseEntity.ok().header("Content-Type", "application/x-ndjson;charset=UTF-8")
                 .header("Cache-Control", "no-store, no-transform").header("X-Accel-Buffering", "no")
-                .body(out -> models.stream(data.model, data.messages, data.thinking, out, json, trace));
+                .body(out -> {
+                    List<?> messages = data.tools
+                            ? loop.run(code, data.model, json.valueToTree(data.messages), out, trace)
+                            : data.messages;
+                    models.stream(data.model, messages, data.thinking, out, json, trace);
+                });
     }
 
     @PostMapping("/generate")

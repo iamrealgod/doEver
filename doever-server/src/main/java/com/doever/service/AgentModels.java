@@ -130,6 +130,19 @@ public class AgentModels {
         return http.post().uri(URI.create(target.endpoint)).header("Authorization", "Bearer " + target.token);
     }
 
+    JsonNode plan(String id, List<?> messages) {
+        var target = target(id);
+        Map<String, Object> body = new HashMap<>();
+        body.put("model", target.model);
+        body.put("messages", messages);
+        body.put("stream", false);
+        body.put("max_tokens", 600);
+        body.put("response_format", Map.of("type", "json_object"));
+        if (id.startsWith("qwen-")) body.put("enable_thinking", false);
+        if (id.equals("deepseek") && deepSeekThinking()) body.put("thinking", Map.of("type", "disabled"));
+        return post(target).body(body).retrieve().body(JsonNode.class);
+    }
+
     public String chat(String id, List<?> messages) {
         var target = target(id);
         try {
@@ -163,7 +176,7 @@ public class AgentModels {
         }
     }
 
-    private static void frame(OutputStream out, ObjectMapper json, String trace, Chunk data) throws IOException {
+    static void frame(OutputStream out, ObjectMapper json, String trace, Chunk data) throws IOException {
         ApiResponse<Chunk> response = data == null
                 ? new ApiResponse<>(AGENT_MODEL.code, AGENT_MODEL.message, null, trace)
                 : new ApiResponse<>(0, "成功", data, trace);
