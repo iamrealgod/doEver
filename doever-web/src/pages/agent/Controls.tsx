@@ -266,7 +266,11 @@ export function Space({ data }: { data: AgentState }) {
               <Icon name={k} />
               {kinds[k]}
               <small>
-                {total ? (
+                {user.unlimited ? (
+                  <>
+                    <b>{used}</b> / 不限额
+                  </>
+                ) : total ? (
                   <>
                     <b>{used}</b> / {total}{" "}
                     {k === "chat" ? "次" : k === "image" ? "张" : "条"}
@@ -276,7 +280,9 @@ export function Space({ data }: { data: AgentState }) {
                 )}
               </small>
             </div>
-            <progress aria-label={kinds[k]} max={total || 1} value={used} />
+            {!user.unlimited && (
+              <progress aria-label={kinds[k]} max={total || 1} value={used} />
+            )}
           </section>
         );
       })}

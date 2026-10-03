@@ -1,0 +1,58 @@
+.agent .tool-switch,
+.agent .agent-steps {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--de-text);
+  margin: 8px 0;
+}
+.agent .tool-switch {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+}
+.agent .tool-switch input {
+  width: 14px;
+  height: 14px;
+  accent-color: currentColor;
+}
+.agent .agent-steps summary {
+  cursor: pointer;
+  opacity: 0.72;
+}
+.agent .agent-steps a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-right: 12px;
+}
+.agent .agent-steps [role="alert"] {
+  color: #ad5124;
+}
+.agent .action-card {
+  padding: 16px;
+  border: 1px solid #8884;
+  border-radius: 16px;
+  margin: 12px 0;
+}
+.agent .action-card input {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #8884;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+.agent .action-card span {
+  display: inline-block;
+  width: 19%;
+  height: 52px;
+  border-radius: 6px;
+}
+.agent .action-card canvas {
+  display: block;
+  width: min(100%, 220px);
+}
+.agent .action-card button {
+  margin: 8px 12px 0 0;
+  text-decoration: underline;
+}

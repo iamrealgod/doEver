@@ -98,7 +98,10 @@ mvn -gs central-settings.xml -s central-settings.xml package
 
 - `/api/agent` 沿用 `code/message/data/traceId`。个人请求带 `X-Agent`，管理请求带 `X-Admin`，凭证不放入 URL。管理员通过 `POST /admin/login` 获取令牌，`GET /admin` 查看用量，`POST /admin/account|model|retention` 管理访问码、模型和期限。
 - `GET /state` 加载工作空间，`GET /usage` 查看当日用量，`POST /entry` 保存角色和会话，`DELETE /entry/{kind}/{id}` 删除，`POST /chat/stream` 流式对话，`POST /chat` 保留原接口和本机额度检查，`GET /ollama` 查询站主模型能力，`POST /generate` 按用户及请求 UUID 去重，`GET /works` 查询任务，`GET /works/{id}` 获取最长 10 分钟的私有签名地址。下载时带 `download=true`。签名链接有效期内可直接读取，请勿分享。
-- 流式请求与原对话请求共用 model、messages，可附加布尔值 thinking。服务端按行输出 `application/x-ndjson`，每行使用标准响应，data 含 phase（connected、thinking、answer、done）和 text。仅 answer 追加正文，非零 code 或缺少 done 表示中断。反向代理应关闭此路由的响应缓冲，超时设置超过 195 秒。停止后保留已收到的部分正文，已经发出的请求可能仍会计费。
+- 流式请求与原对话请求共用 model、messages，可附加布尔值 thinking。服务端按行输出 `application/x-ndjson`，每行使用标准响应，data 含 phase（connected、step、thinking、answer、done）和 text。仅 answer 追加正文，非零 code 或缺少 done 表示中断。反向代理应关闭此路由的响应缓冲，超时设置超过 195 秒。停止后保留已收到的部分正文，已经发出的请求可能仍会计费。
+- Web 对话默认传 `tools: true`，关闭或省略时沿用普通对话。step 的 text 为 JSON 字符串，包含 kind、label、value，供折叠记录、来源及工具卡片使用。当前问题会交由获授权且已配置的 DeepSeek 或千问 Plus / Flash 调度，优先当前模型。调度最多 8 轮、3 次搜索，150 秒后不再启动新一轮。没有可用调度模型时保留普通对话。用户本机 Ollama 默认不发出对话，开启云端协助并逐次确认后只发送本次输入。
+- 搜索和天气需给访问码授权千问 Plus，通过百炼联网，复用 DASHSCOPE_API_KEY，可能产生额外费用。网页仅支持公开静态正文。二维码、配色、换算、系统朗读在浏览器执行，朗读需点击确认。聊天内容和卡片随会话保存，请勿输入密码或其他隐私信息。独立工具的本地处理规则不变。
+- 站主在管理页为自己的访问码勾选“站主不限额”（unlimited），只允许一个，换码时先取消旧码标记。仍校验启用状态、期限和授权模型。每次对话计一次，调度和工具尝试按 planner-模型名、tool-工具名另行记录。
 - 按北京时间每日重置额度。次数在请求通过校验并提交时计入，供应商失败也会占用次数。后台串行处理媒体，重启后恢复已记录任务号的视频查询，提交阶段中断的任务标记失败，避免重复计费。
 - 会话长期保存。图片默认 90 天、视频 30 天，从成功时计算。管理页修改期限会影响现有文件。最后 7 天作品卡片提示到期，过期停止签发链接，后台每小时检查清理 OSS，保留提示词和参数。访问码自然到期后可读历史和下载有效作品，停用后禁止新的服务端访问。
 - 普通 Maven 测试使用隔离数据库及模拟模型和 OSS。上线前用测试访问码分别验证对话、两种文生图、视频轮询、私有下载和短期清理。实际调用可能产生费用。

@@ -106,3 +106,20 @@ test("创作进度与阶段一致，估算不会提前显示完成", () => {
     assert.equal(workProgress({ ...work, status: "ready" }, 50000), 100);
   }
 });
+
+test("工具事件按序展示且不混入回答", async () => {
+  const events = [];
+  const body = ["step", "answer", "done"]
+    .map((phase) =>
+      JSON.stringify({
+        code: 0,
+        data: { phase, text: phase === "step" ? "查询天气" : "晴" },
+      }),
+    )
+    .join("\n");
+  const answer = await readAgentStream(fragmented(body), false, (e) =>
+    events.push(e.phase),
+  );
+  assert.equal(answer, "晴");
+  assert.deepEqual(events, ["step", "answer", "done"]);
+});

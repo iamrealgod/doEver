@@ -121,7 +121,13 @@ export interface AgentState {
   works: AgentWork[];
   usage: Record<string, number>;
 }
+export interface AgentStep {
+  label: string;
+  kind: string;
+  value: string;
+}
 export interface AgentMessage {
+  steps?: AgentStep[];
   interrupted?: boolean;
   thinking?: boolean;
   role: "user" | "assistant" | "system";
@@ -139,10 +145,11 @@ export interface AgentThread {
 }
 
 export interface AgentStreamEvent {
-  phase: "connected" | "thinking" | "answer" | "done";
+  phase: "step" | "connected" | "thinking" | "answer" | "done";
   text: string;
 }
 export interface AgentStreamOptions {
+  tools?: boolean;
   code: string;
   model: string;
   messages: AgentMessage[];

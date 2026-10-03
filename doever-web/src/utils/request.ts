@@ -112,6 +112,7 @@ function localURL(address: string) {
 
 import { readAgentStream } from "@/utils/agentStream";
 export async function streamAgent({
+  tools,
   code,
   model,
   messages,
@@ -137,7 +138,7 @@ export async function streamAgent({
               : "low"
             : thinking,
       }
-    : { model, messages, thinking };
+    : { model, messages, thinking, tools };
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
   };
