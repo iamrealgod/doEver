@@ -16,8 +16,10 @@ import {
   streamAgent,
 } from "@/utils/request";
 import { Steps } from "@/pages/agent/Steps";
-import { Answer } from "@/pages/agent/Answer";
-import { Icon, Mark } from "@/pages/agent/Art";
+import { Answer } from "@/components/Answer";
+import { Copy } from "@/components/Copy";
+import { Icon } from "@/components/Icon";
+import { Mark } from "@/pages/agent/Art";
 import {
   catalog,
   contextFor,
@@ -29,12 +31,7 @@ import {
   localThreads,
   presets,
 } from "@/pages/agent/data";
-import {
-  ModelPicker,
-  GenerationProgress,
-  Copy,
-  Space,
-} from "@/pages/agent/Controls";
+import { ModelPicker, GenerationProgress, Space } from "@/pages/agent/Controls";
 import "@/pages/agent/agent.css";
 import "@/pages/agent/motion.css";
 

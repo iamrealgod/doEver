@@ -1,6 +1,6 @@
 import { Fragment, memo, type ReactNode } from "react";
 import { Lexer, type Tokens } from "marked";
-import { Copy } from "./Controls";
+import { Copy } from "@/components/Copy";
 
 // Build React nodes directly, without interpreting model HTML or fetching remote images.
 function render(token: Tokens.Generic): ReactNode {

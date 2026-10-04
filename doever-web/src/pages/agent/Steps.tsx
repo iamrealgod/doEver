@@ -3,7 +3,7 @@ import type { AgentStep } from "@/types";
 import { encode, paint } from "@/utils/qr";
 import { remix } from "@/utils/color";
 import { convert } from "@/utils/units";
-import { Copy } from "./Controls";
+import { Copy } from "@/components/Copy";
 import "./steps.css";
 
 const paths: Record<string, string> = {

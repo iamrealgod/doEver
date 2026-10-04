@@ -5,7 +5,7 @@ import type {
   AgentState,
   AgentWork,
 } from "@/types";
-import { Icon } from "./Art";
+import { Icon } from "@/components/Icon";
 import { kinds, workProgress } from "./data";
 
 const hints: Record<string, string> = {
@@ -314,28 +314,5 @@ export function GenerationProgress({ work }: { work: AgentWork }) {
       <progress value={percent} max={100} aria-label={title} />
       <small>可离开此页，稍后在资产库查看</small>
     </div>
-  );
-}
-
-export function Copy({ text }: { text: string }) {
-  const [label, setLabel] = useState("复制");
-  useEffect(() => {
-    if (label === "复制") return;
-    const t = setTimeout(() => setLabel("复制"), 1600);
-    return () => clearTimeout(t);
-  }, [label]);
-  return (
-    <button
-      className="copy-answer"
-      onClick={() =>
-        navigator.clipboard.writeText(text).then(
-          () => setLabel("已复制"),
-          () => setLabel("复制失败"),
-        )
-      }
-    >
-      <Icon name={label === "已复制" ? "check" : "copy"} />
-      {label}
-    </button>
   );
 }
