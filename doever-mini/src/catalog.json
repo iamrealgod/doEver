@@ -191,17 +191,17 @@
     "title": "像素画板",
     "category": "设计",
     "description": "用小方块拼出自己的图案。",
-    "published": false,
+    "published": true,
     "cover": "pixel",
     "path": "/pixel/",
     "mini": "",
-    "keywords": "",
-    "color": "#101010",
+    "keywords": "像素画 绘画 涂鸦 像素图 PNG",
+    "color": "#b9afff",
     "icon": "pixel",
     "order": 11,
     "platforms": ["web"],
     "recommended": false,
-    "isNew": false
+    "isNew": true
   },
   {
     "slug": "random",
