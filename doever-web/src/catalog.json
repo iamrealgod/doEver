@@ -38,17 +38,17 @@
     "title": "专注时钟",
     "category": "效率",
     "description": "留出 25 分钟，只做一件事。",
-    "published": false,
+    "published": true,
     "cover": "focus",
     "path": "/focus/",
     "mini": "",
-    "keywords": "",
-    "color": "#101010",
+    "keywords": "番茄钟 倒计时 Pomodoro 计时 学习 休息",
+    "color": "#ff5c00",
     "icon": "focus",
     "order": 2,
     "platforms": ["web"],
     "recommended": false,
-    "isNew": false
+    "isNew": true
   },
   {
     "slug": "palette",

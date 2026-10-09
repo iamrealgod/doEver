@@ -1,0 +1,164 @@
+.studio .focus-tool {
+  --dial: #ff7639;
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: 5%;
+  align-items: center;
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .focus-console {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    background: #222323;
+    color: white;
+    padding: 24px 12px 32px;
+    border-radius: 16px;
+    p {
+      color: #eee;
+    }
+  }
+  .focus-face {
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    width: min(100%, 380px);
+    position: relative;
+    container-type: inline-size;
+    user-select: none;
+    svg {
+      width: 100%;
+      display: block;
+    }
+    .adjustable {
+      touch-action: none;
+      cursor: grab;
+    }
+    .adjustable:active {
+      cursor: grabbing;
+    }
+  }
+  .focus-readout {
+    position: absolute;
+    display: grid;
+    text-align: center;
+    gap: 8px;
+    pointer-events: none;
+    strong {
+      color: var(--dial);
+    }
+    time {
+      font: 600 76px/1.1 var(--de-font-mono);
+    }
+    span {
+      font-size: 14px;
+      color: #c2c5c5;
+      font-variant-numeric: tabular-nums;
+    }
+    @container (width < 356px) {
+      time {
+        font-size: 60px;
+      }
+    }
+    @container (width < 297px) {
+      time {
+        font-size: 48px;
+      }
+    }
+  }
+  .focus-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    button {
+      border-radius: 999px;
+      color: white;
+      background: #393b3b;
+      width: 48px;
+      padding: 0;
+    }
+    button[aria-pressed="true"] {
+      color: var(--dial);
+    }
+    .focus-start {
+      width: 152px;
+      background: var(--dial);
+      color: #101010;
+      font-size: 16px;
+    }
+  }
+  .focus-settings {
+    display: grid;
+    gap: 28px;
+    padding-right: 8%;
+  }
+  .focus-switch,
+  .focus-presets {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 8px;
+    button {
+      padding: 0;
+    }
+  }
+  .focus-switch {
+    background: var(--de-subtle);
+    border-radius: 12px;
+    padding: 4px;
+    button {
+      font-size: 16px;
+    }
+  }
+  .focus-step {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    b {
+      width: 76px;
+    }
+  }
+  .focus-presets {
+    margin-top: 12px;
+  }
+  .focus-stats {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-top: 1px solid var(--de-line);
+    padding-top: 20px;
+    font-size: 14px;
+    strong {
+      font-size: 16px;
+    }
+    b {
+      font: 600 28px var(--de-font-mono);
+      margin-left: 12px;
+    }
+  }
+  @media (max-width: 960px) {
+    .focus-settings {
+      padding: 0;
+      gap: 20px;
+    }
+  }
+  @media (max-width: 760px) {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    .focus-console {
+      padding: 12px 8px 20px;
+    }
+  }
+  @media (max-width: 360px) {
+    .focus-actions {
+      gap: 8px;
+    }
+    .focus-actions .focus-start {
+      width: 132px;
+    }
+  }
+}
