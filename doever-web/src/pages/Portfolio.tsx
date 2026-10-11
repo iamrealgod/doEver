@@ -53,6 +53,7 @@ export default function Portfolio() {
         </Link>
         <nav>
           <NavLink to="/">作品</NavLink>
+          <Link to="/kids/">儿童乐园</Link>
           <NavLink to="/about">关于我</NavLink>
           <Link
             to="/"

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280">
+<defs>
+ <linearGradient id="soil" x2="0" y2="1"><stop stop-color="#eea343"/><stop offset=".8" stop-color="#c97635"/><stop offset="1" stop-color="#ffa945"/></linearGradient>
+ <linearGradient id="lawn" x2=".18" y2="1"><stop stop-color="#65c549"/><stop offset=".68" stop-color="#bafa56"/><stop offset="1" stop-color="#ede969"/></linearGradient>
+ <pattern id="beads" width="14" height="14" patternUnits="userSpaceOnUse">
+   <path d="M0 0H14V14H0Z" fill="none" stroke="#012e2c" stroke-opacity=".18" stroke-width="1.4"/>
+   <path d="M1 12V1H12" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1.6"/>
+   <circle cx="7" cy="7" r="3.6" fill="#1b3f4b" opacity=".24"/><circle cx="7" cy="8.5" r="2.6" fill="#001f30" opacity=".15"/>
+ </pattern>
+ <g id="frog">
+ <path d="M28 0H70V14H84V28H112V14H126V0H168V14H182V84H196V154H182V168H154V154H140V168H56V154H42V168H14V154H0V84H14V14H28Z" fill="#174847"/>
+ <path d="M28 14H70V28H84V42H112V28H126V14H168V84H182V140H168V154H154V140H140V126H126V140H70V126H56V140H42V154H28V140H14V84H28Z" fill="#92e33c"/>
+ <path d="M28 14H70V28H42V42H28ZM126 14H168V28H126ZM14 84H28V98H14Z" fill="#e1ff77"/>
+ <path d="M28 42H42V28H56V42H70V70H28ZM126 42H140V28H154V42H168V70H126Z" fill="#fffdf0"/>
+ <path d="M42 42H70V70H42ZM126 42H154V70H126ZM70 84H84V98H112V84H126V98H112V112H84V98H70Z" fill="#123239"/>
+ <path d="M42 42H56V56H42ZM126 42H140V56H126Z" fill="white"/>
+ <path d="M28 84H56V98H28ZM140 84H168V98H140Z" fill="#ff7e8b"/>
+ <path d="M70 126H126V140H140V154H56V140H70Z" fill="#ffe27e"/>
+ <path d="M14 112H28V126H42V140H28V154H14ZM168 112H182V154H168V140H154V126H168Z" fill="#2ab36c"/>
+ <path d="M28 0H70V14H84V28H112V14H126V0H168V14H182V84H196V154H182V168H154V154H140V168H56V154H42V168H14V154H0V84H14V14H28Z" fill="url(#beads)"/>
+ </g>
+ <g id="sprout">
+   <path fill="#126653" d="M0 0Q-45 -4 -34 -31Q-17 -32 -12 -15Q-24 -64 -3 -65Q12 -61 6 -26Q14 -44 29 -40Q35 -8 0 0Z"/>
+   <path fill="#26b76c" d="M0 0Q-44 -13 -43 -38Q-19 -42 -5 -16Q-24 -57 -4 -61Q6 -56 0 -24Q8 -31 21 -28Q12 -11 0 0Z"/>
+   <path fill="#abef45" d="M-10 -9Q-18 -31 -34 -30Q-33 -17 -10 -9ZM-2 -36Q-14 -56 -7 -58Q1 -57 -2 -36Z"/>
+ </g>
+ <g id="flower">
+  <path d="M0 0V46H-15V31H-30V16H-15V31H0V16H15V1H30V16H15V31H0" fill="#0b9952"/>
+  <path fill="currentColor" d="M-24 -12H-12V-24H12V-12H24V12H12V24H-12V12H-24Z"/>
+  <path d="M-12 -12H12V12H-12Z" fill="#ffda3d"/><path d="M-10 -10H10M-22 -9H-14" stroke="#fff7bb" stroke-width="4"/>
+  <path d="M-12 16H12M12 6H24M-24 6H-12" stroke="#cc305d" stroke-width="7" opacity=".4"/>
+ </g>
+ <g id="bead">
+   <ellipse cy="14" rx="14" ry="6" fill="#993e49" opacity=".32"/>
+   <path fill="currentColor" d="M-13 0H13V13A13 7 0 0 1 -13 13Z"/>
+   <ellipse rx="13" ry="7" fill="currentColor"/>
+   <ellipse rx="13" ry="7" fill="#fff" opacity=".36"/>
+   <ellipse rx="6" ry="3.5" fill="#301322" opacity=".55"/>
+   <path d="M-8 7v8" stroke="#fff" stroke-width="4" opacity=".5"/>
+ </g>
+</defs>
+<ellipse cx="180" cy="211" rx="164" ry="65" fill="#94fff9" stroke="white" stroke-width="3"/>
+<path d="M19 231Q11 226 10 212 M52 252Q90 272 135 272M313 251Q347 235 350 221" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="180" cy="211" rx="153" ry="56" fill="url(#soil)"/>
+<ellipse cx="180" cy="203" rx="154" ry="54" fill="#38b051"/>
+<ellipse cx="180" cy="194" rx="153" ry="53" fill="url(#lawn)" stroke="#ccff72" stroke-width="3"/>
+<path d="M52 216l14 6 10 -2 17 8M287 216l12 -4 4 2 14 -9" stroke="#6dce3c" stroke-width="4" fill="none"/>
+<use href="#sprout" transform="translate(75 183) scale(.95)"/><use href="#sprout" transform="translate(296 176) scale(-1 1.15)"/>
+<use href="#flower" transform="translate(288 124) rotate(14) scale(1.1)" color="#ff4280"/>
+<use href="#flower" transform="translate(54 157) rotate(-14) scale(.85)" color="#ff7341"/>
+<ellipse cx="176" cy="201" rx="112" ry="21" fill="#217b36" opacity=".38"/>
+<g transform="translate(64 43) rotate(-6 98 84)">
+  <use href="#frog" y="10"/><use href="#frog" x="5" y="5"/><use href="#frog" x="9"/>
+</g>
+<use href="#flower" transform="translate(211 30) rotate(7) scale(.9)" color="#ff4174"/>
+<use href="#bead" transform="translate(260 193) rotate(15)" color="#fa6171"/>
+<use href="#bead" transform="translate(284 198) rotate(-29)" color="#8656fd"/>
+<use href="#bead" transform="translate(269 213) rotate(23)" color="#08bedd"/>
+<use href="#bead" transform="translate(100 211) rotate(-15)" color="#ffab11"/>
+<use href="#bead" transform="translate(127 219) rotate(11)" color="#f4507a"/>
+<path d="M45 59l5 16 15 4-15 6-5 17-5-17-15-5 15-5ZM297 24l4 11 13 5-13 4-4 13-4-13-11-4 11-5Z" fill="#fff"/>
+<path d="M70 21v23M59 32h22M307 68v13M300 74h14" stroke="#ffee6a" stroke-width="7" stroke-linecap="round"/>
+</svg>

@@ -3,10 +3,20 @@ const html = readFileSync("dist/index.html", "utf8");
 const catalog = JSON.parse(readFileSync("src/catalog.json", "utf8"));
 const escape = (s) =>
   s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
-for (const p of catalog.filter(
-  (p) => p.published && p.platforms.includes("web"),
-)) {
+const games = JSON.parse(readFileSync("src/pages/kids/games.json", "utf8"));
+const web = catalog.filter((p) => p.published && p.platforms.includes("web"));
+for (const p of web) {
   if (!/^[a-z0-9-]+$/.test(p.slug)) throw Error("工具路径无效");
+  writePage(p, p.slug);
+  if (p.slug === "kids") {
+    for (const game of games) {
+      if (!/^[a-z0-9-]+$/.test(game.slug)) throw Error("游戏路径无效");
+      writePage({ ...p, ...game }, "kids/" + game.slug);
+      if (game.slug === "pixel") writePage({ ...p, ...game }, "pixel");
+    }
+  }
+}
+function writePage(p, dir) {
   const title = escape(p.title) + " · DoEver.",
     desc = escape(p.description);
   const data = {
@@ -14,7 +24,10 @@ for (const p of catalog.filter(
     "@type": "WebApplication",
     name: p.title,
     description: p.description,
-    applicationCategory: "UtilitiesApplication",
+    applicationCategory:
+      dir.startsWith("kids") || dir === "pixel"
+        ? "GameApplication"
+        : "UtilitiesApplication",
     operatingSystem: "Any",
     inLanguage: "zh-CN",
   };
@@ -38,8 +51,8 @@ for (const p of catalog.filter(
       '<div id="root"></div>',
       `<div id="root"><h1>${escape(p.title)}</h1><p>${desc}</p></div>`,
     );
-  mkdirSync("dist/" + p.slug, { recursive: true });
-  writeFileSync("dist/" + p.slug + "/index.html", page);
+  mkdirSync("dist/" + dir, { recursive: true });
+  writeFileSync("dist/" + dir + "/index.html", page);
 }
 mkdirSync("dist/agent/admin", { recursive: true });
 writeFileSync(

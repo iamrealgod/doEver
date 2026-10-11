@@ -1,0 +1,27 @@
+<svg viewBox="0 0 1440 260" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <g id="cloud">
+   <path d="M0 60Q-5 39 26 40Q29 19 65 29C84 -17 150 -8 148 34Q183 22 189 48Q209 43 220 60Z" fill="#fdfefa"/>
+   <path d="M6 60Q34 52 80 56Q134 38 220 60Z" fill="#e7fbfa"/>
+  </g>
+  <path id="gull" d="M0 0Q15 -2 21 10Q25 -4 40 -5" fill="none" stroke="#409bc2" stroke-width="4" stroke-linecap="round"/>
+ </defs>
+ <use href="#cloud" transform="translate(-60 99) scale(1.23)"/>
+ <use href="#cloud" transform="translate(335 145) scale(.62)"/>
+ <use href="#cloud" transform="translate(965 135) scale(.7)"/>
+ <use href="#cloud" transform="translate(1250 57) scale(1.24)"/>
+ <use href="#gull" transform="translate(244 78) rotate(6)"/>
+ <use href="#gull" transform="translate(282 56) scale(.64)"/>
+ <use href="#gull" transform="translate(1165 114) scale(-1 1)"/>
+ <use href="#gull" transform="translate(1188 95) scale(.6)"/>
+ <g fill="#fffbe4">
+  <path d="M341 114l7 15 15 7-15 6-7 19-7-18-15-7 15-7ZM1082 46l6 16 14 5-14 6-6 17-6-16-14-7 14-5Z"/>
+  <circle cx="388" cy="68" r="5"/><circle cx="1124" cy="146" r="5"/>
+ </g>
+ <path d="M0 191Q40 169 80 203Q163 148 231 227Q294 186 343 222Q380 218 410 229Q435 206 476 221Q512 162 581 218Q632 198 668 228Q740 182 787 226Q812 212 856 218Q920 174 975 225Q1011 206 1039 228Q1120 179 1210 214Q1334 123 1394 198Q1400 183 1440 167V248H0Z" fill="#f1fdf7"/>
+ <path d="M0 209Q76 176 149 242Q221 203 335 232Q377 207 441 238Q514 229 549 244Q576 234 614 240Q711 211 781 239Q857 216 914 242Q945 233 987 241Q1069 207 1140 230Q1265 170 1306 229Q1379 189 1440 210V255H0Z" fill="#a1e1db"/>
+ <path d="M0 223Q63 133 154 228Q219 214 292 250H0ZM1130 250Q1191 206 1272 227Q1366 154 1440 226V250Z" fill="#6ed1bd"/>
+ <path d="M0 231Q49 196 125 240L183 249H0ZM1274 251Q1343 216 1400 227Q1413 202 1440 197V252Z" fill="#4abfb7"/>
+ <path d="M0 248Q202 256 418 247T831 247T1440 249V260H0Z" fill="#87f2de"/>
+ <path d="M0 249L309 252M470 248H525M741 246H897M1177 248L1440 253" stroke="white" stroke-width="4" stroke-linecap="round"/>
+</svg>

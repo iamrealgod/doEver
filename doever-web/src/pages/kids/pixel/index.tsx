@@ -174,7 +174,8 @@ export default function Pixel() {
   const size = art.size;
   const canMirror = tool === "画笔" || tool === "橡皮";
   return (
-    <section className="pixel-editor">
+    <main className="studio">
+      <section className="pixel-editor">
       <div className="pixel-stage">
         <div className="pixel-board">
           <canvas
@@ -323,6 +324,7 @@ export default function Pixel() {
         </div>
         <p role="status">{report || "草稿仅保存在此浏览器"}</p>
       </aside>
-    </section>
+      </section>
+    </main>
   );
 }

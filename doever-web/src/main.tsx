@@ -1,6 +1,12 @@
 import { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  Navigate,
+} from "react-router-dom";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { useFeedback } from "@/hooks/useFeedback";
 import "./tokens.css";
@@ -10,7 +16,7 @@ const pages = import.meta.glob<{ default: React.ComponentType }>(
   "./pages/tools/*.tsx",
 );
 const routes = projects
-  .filter((p) => p.published)
+  .filter((p) => p.published && p.slug !== "kids")
   .map((p) => {
     const Page = lazy(pages["./pages/tools/" + p.slug + ".tsx"]);
     if (p.slug === "agent")
@@ -44,12 +50,22 @@ const AgentAdmin = lazy(() => import("@/pages/agent/Admin"));
 const Reader = lazy(() => import("@/pages/Reader"));
 const Test = lazy(() => import("@/pages/Test"));
 const Portfolio = lazy(() => import("@/pages/Portfolio"));
+const Kids = lazy(() => import("@/pages/tools/kids"));
 function Layout() {
   const { pending, message } = useFeedback();
   return (
     <>
       <Routes>
         {routes}
+        <Route path="/pixel" element={<Navigate replace to="/kids/pixel/" />} />
+        <Route
+          path="/kids/*"
+          element={
+            <Suspense fallback="加载中…">
+              <Kids />
+            </Suspense>
+          }
+        />
         <Route
           path="/agent/admin"
           element={

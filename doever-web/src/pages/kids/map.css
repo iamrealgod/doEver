@@ -1,0 +1,364 @@
+.kids-map {
+  --kids-bar: transparent;
+  position: relative;
+  isolation: isolate;
+  background: #64d5ef;
+}
+.kids-map .kids-head {
+  position: absolute;
+  inset: 8px 0 auto;
+  z-index: 2;
+  pointer-events: none;
+}
+.kids-map .kids-head :is(a, button) {
+  pointer-events: auto;
+}
+.archipelago {
+  position: relative;
+  overflow: hidden;
+  height: max(580px, 100dvh);
+  background: linear-gradient(
+    #67ccff,
+    #c3f4fd 29%,
+    #87f2de 30%,
+    #46dddb 52%,
+    #32bfd6 88%,
+    #2aadd1
+  );
+  color: #11496d;
+  user-select: none;
+}
+.archipelago .island-horizon,
+.archipelago .island-swell {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 31%;
+  background: url("./horizon.svg") center bottom / 100% 100% no-repeat;
+}
+.archipelago .island-swell {
+  inset: 31% 0 0;
+  height: auto;
+  background: url("./sea.svg") repeat center / 360px 236px;
+}
+.archipelago h1 {
+  position: absolute;
+  left: 50%;
+  top: 16%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 6px;
+  line-height: 1.25;
+  font-size: 84px;
+  margin: 0;
+  font-family:
+    "Hiragino Maru Gothic ProN", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-weight: 1000;
+  color: #ff6636;
+  filter: drop-shadow(0 5px #1a89bd) drop-shadow(0 5px 0 #198abb32);
+}
+.archipelago h1 span {
+  position: relative;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.14em white;
+  text-shadow: 0 0.04em #d7442a;
+  transform: rotate(-9deg) translateY(10%);
+}
+.archipelago h1 span:nth-child(2) {
+  transform: rotate(-5deg);
+  color: #f7ad07;
+  text-shadow: 0 0.04em #e5800b;
+}
+.archipelago h1 span:nth-child(3) {
+  transform: rotate(-3deg) translateY(-8%);
+  color: #11b68d;
+  text-shadow: 0 0.04em #078569;
+}
+.archipelago h1 span:nth-child(4) {
+  transform: rotate(4deg) translateY(-7%);
+  color: #248ee9;
+  text-shadow: 0 0.04em #1164ac;
+}
+.archipelago h1 span:nth-child(5) {
+  transform: rotate(5deg);
+  color: #9662ea;
+  text-shadow: 0 0.04em #613ebd;
+}
+.archipelago h1 span:last-child {
+  transform: rotate(9deg) translateY(10%);
+  color: #fb5172;
+  text-shadow: 0 0.04em #d6345c;
+}
+
+.archipelago nav {
+  position: absolute;
+  inset: 20% max(env(safe-area-inset-left), 1%)
+    max(16%, env(safe-area-inset-bottom));
+  margin: auto;
+  max-width: min(1440px, 192dvh);
+}
+.archipelago nav a {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 30%;
+  max-width: min(48dvh, 445px);
+  left: 18%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  text-decoration: none;
+  touch-action: manipulation;
+  color: #105137;
+  --island-tone: #37bd7d;
+  transition: margin 0.22s ease-out;
+  outline-offset: 4px;
+}
+.archipelago nav a:nth-of-type(2) {
+  left: 50%;
+  top: 60%;
+  color: #8e4215;
+  --island-tone: #ff8e38;
+}
+.archipelago nav a:nth-of-type(3) {
+  left: 82%;
+  color: #5e368e;
+  --island-tone: #995cde;
+}
+.bay-switch {
+  position: absolute;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  background: #086584;
+  border: 2px solid #bcf4f9;
+  box-shadow: 0 5px #06557966;
+  border-radius: 40px;
+}
+.bay-switch a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  text-decoration: none;
+  color: white;
+  font-size: 18px;
+  font-weight: 900;
+  min-height: 48px;
+  padding: 0 25px;
+  border-radius: 30px;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.bay-switch a[aria-current] {
+  background: #ffdf6a;
+  color: #144162;
+  box-shadow: inset 0 -4px #ffae32;
+}
+.bay-switch a:hover {
+  text-decoration: underline;
+}
+.archipelago nav img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 9px #03487a27);
+  transition: transform 0.25s;
+}
+.archipelago nav strong {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: -3%;
+  padding: 8px 12px 8px 18px;
+  min-height: 52px;
+  white-space: nowrap;
+  background: #fffdf0;
+  font-size: 21px;
+  font-weight: 900;
+  border-radius: 30px;
+  border: 3px solid white;
+  box-shadow:
+    0 5px var(--island-tone),
+    0 10px #0b5b873d;
+}
+.archipelago strong svg {
+  background: var(--island-tone);
+  border-radius: 50%;
+  color: white;
+  padding: 2px;
+}
+@media (hover: hover) {
+  .archipelago nav a:hover {
+    margin-top: -6px;
+  }
+  .archipelago a:hover img {
+    transform: scale(1.04) rotate(2deg);
+  }
+}
+.archipelago nav a:active img {
+  transform: scale(0.96);
+}
+.archipelago nav a:active strong {
+  box-shadow: 0 3px var(--island-tone);
+  transform: translateY(3px);
+}
+.sea-route {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fffce6;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 8 18;
+  opacity: 0.82;
+}
+.island-sail {
+  position: absolute;
+  left: 47%;
+  top: 9%;
+  width: 6%;
+  animation: island-bob 3s ease-in-out infinite;
+  transform-origin: bottom center;
+  pointer-events: none;
+}
+@keyframes island-bob {
+  0%,
+  100% {
+    transform: translateY(3%) rotate(3deg);
+  }
+  50% {
+    transform: translateY(-3%) rotate(-3deg);
+  }
+}
+@media (max-width: 1199px), (max-height: 720px) {
+  .archipelago h1 {
+    font-size: 66px;
+  }
+  .archipelago nav strong {
+    font-size: 18px;
+    min-height: 48px;
+    padding: 6px 10px 6px 14px;
+  }
+}
+@media (max-width: 940px) {
+  .archipelago h1 {
+    font-size: 56px;
+  }
+  .archipelago nav strong {
+    font-size: 16px;
+  }
+}
+
+@media (max-aspect-ratio: 6/5), (max-width: 799px) {
+  .archipelago {
+    min-height: 650px;
+  }
+  .archipelago nav {
+    inset: 21% 0 max(13%, 100px);
+    max-width: min(980px, 83dvh);
+  }
+  .archipelago nav a {
+    width: 47%;
+    max-width: clamp(146px, 47dvh - 136px, 35dvh);
+  }
+  .archipelago nav a:nth-of-type(1) {
+    left: 25%;
+    top: 26%;
+  }
+  .archipelago nav a:nth-of-type(2) {
+    left: 75%;
+    top: 26%;
+  }
+  .archipelago nav a:nth-of-type(3) {
+    left: 50%;
+    top: 75%;
+  }
+  .island-sail {
+    width: 11%;
+    left: 10%;
+    top: 68%;
+  }
+  .sea-route path {
+    display: none;
+  }
+  .sea-route path:nth-child(2) {
+    display: block;
+  }
+  .archipelago h1 {
+    top: 14%;
+  }
+  .archipelago .island-horizon {
+    height: 26%;
+    background-size: 150% 100%;
+  }
+  .archipelago .island-swell {
+    top: 26%;
+  }
+  .archipelago {
+    background: linear-gradient(
+      #67ccff,
+      #c3f4fd 24%,
+      #87f2de 25%,
+      #46dddb 52%,
+      #32bfd6 88%,
+      #2aadd1
+    );
+  }
+}
+@media (min-aspect-ratio: 6/5) and (min-width: 800px) {
+  .sea-route path:nth-child(2) {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .archipelago h1 {
+    font-size: 42px;
+    gap: 3px;
+    top: 18%;
+  }
+  .archipelago nav {
+    top: 26%;
+  }
+  .archipelago nav a {
+    width: 49%;
+  }
+  .archipelago nav a:nth-of-type(3) {
+    width: 54%;
+  }
+  .archipelago nav a {
+    max-width: clamp(146px, 41dvh - 117px, 35dvh);
+  }
+  .archipelago nav strong {
+    font-size: 15px;
+    gap: 4px;
+    padding: 5px 8px;
+  }
+  .archipelago strong svg {
+    width: 19px;
+    height: 19px;
+  }
+  .bay-switch a {
+    padding: 0 12px;
+    font-size: 16px;
+    gap: 5px;
+  }
+  .bay-switch a svg {
+    width: 18px;
+  }
+}
+@media (max-width: 360px) {
+  .archipelago nav strong {
+    font-size: 14px;
+  }
+  .archipelago h1 {
+    font-size: 36px;
+  }
+  .bay-switch a {
+    padding: 0 8px;
+  }
+}

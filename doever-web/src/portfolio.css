@@ -54,6 +54,15 @@
   nav a {
     font-weight: 600;
   }
+  @media (max-width: 370px) {
+    header nav {
+      gap: 8px;
+      font-size: 13px;
+    }
+    header a img[width="124"] {
+      width: 80px;
+    }
+  }
   #search {
     min-height: 44px;
     min-width: 44px;

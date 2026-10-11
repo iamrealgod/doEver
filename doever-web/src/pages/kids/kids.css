@@ -1,0 +1,166 @@
+.kids-app {
+  --kids-header: calc(72px + env(safe-area-inset-top, 0px));
+  font-family: var(--de-font-sans);
+  min-height: 100dvh;
+}
+.kids-app,
+.kids-app * {
+  box-sizing: border-box;
+}
+:where(.kids-app) button {
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.kids-head {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto 1fr;
+  height: var(--kids-header);
+  padding: env(safe-area-inset-top, 0px) max(env(safe-area-inset-right), 24px) 0
+    max(env(safe-area-inset-left), 24px);
+  color: #153f54;
+  background: var(--kids-bar, #fff);
+}
+.kids-head h1 {
+  font-size: 22px;
+  margin: 0;
+  font-weight: 900;
+}
+.kids-head a,
+.kids-head button,
+.kids-audio button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  min-height: 48px;
+  min-width: 48px;
+  color: inherit;
+  background: none;
+  border: none;
+  text-decoration: none;
+  font-weight: 800;
+  border-radius: 28px;
+  touch-action: manipulation;
+}
+.kids-head a {
+  justify-self: start;
+  padding: 0 16px 0 12px;
+}
+.kids-head button {
+  justify-self: end;
+  grid-column: 3;
+}
+.kids-head :is(a, button) {
+  background: #fffdf6;
+  box-shadow: 0 3px #103e5229;
+}
+.kids-head :is(a, button):active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.kids-robot {
+  --kids-bar: #99eee1;
+}
+.kids-treasure {
+  --kids-bar: #ffefcc;
+}
+.kids-pixel {
+  --kids-bar: #e3f7ed;
+}
+.kids-symmetry .kids-head {
+  background: #092f42;
+  color: white;
+}
+.kids-symmetry .kids-head :is(a, button) {
+  background: #163f53;
+  box-shadow: inset 0 0 0 1px #ffffff52;
+}
+.kids-loading {
+  text-align: center;
+  padding-top: 30vh;
+  font-weight: 700;
+}
+.kids-audio {
+  width: min(348px, 92%);
+  border: none;
+  border-radius: 28px;
+  padding: 0;
+  color: #18435f;
+  background: #fffdf5;
+  box-shadow:
+    0 6px #e8d6b6,
+    0 16px 48px #00324959;
+}
+.kids-audio::backdrop {
+  background: #052c4e77;
+}
+.kids-audio > div {
+  padding: 16px 20px 24px;
+}
+.kids-audio > div > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.kids-audio h2 {
+  font-size: 22px;
+  margin: 0;
+}
+.kids-audio button[role="switch"] {
+  justify-content: start;
+  width: 100%;
+  border-radius: 12px;
+  margin-top: 10px;
+  background: #f4eee0;
+  padding: 0 14px;
+  min-height: 60px;
+}
+.kids-audio button span {
+  margin-left: auto;
+  width: 48px;
+  padding: 4px;
+  background: #677b88;
+  border-radius: 20px;
+}
+.kids-audio button span:after {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 100%;
+  background: white;
+  transition: transform 0.2s;
+}
+.kids-audio [aria-checked="true"] span {
+  background: #068571;
+}
+.kids-audio [aria-checked="true"] span:after {
+  transform: translateX(20px);
+}
+@media (max-width: 600px) {
+  .kids-head {
+    padding-inline: 12px;
+  }
+  .kids-head a {
+    padding: 0 10px;
+  }
+  .kids-head a span {
+    display: none;
+  }
+  .kids-head h1 {
+    font-size: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* “转一转”是孩子主动开启且可随时停止的作品预览。 */
+  .kids-app *:not(.magic-wheel[data-spinning="true"] canvas),
+  .kids-app *::before,
+  .kids-app *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
