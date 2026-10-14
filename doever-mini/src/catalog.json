@@ -140,17 +140,17 @@
     "title": "白噪音",
     "category": "生活",
     "description": "混合雨声与风声，安静一会儿。",
-    "published": false,
+    "published": true,
     "cover": "sound",
     "path": "/sound/",
     "mini": "",
-    "keywords": "",
-    "color": "#101010",
+    "keywords": "雨声 风声 睡眠 助眠 自然 环境音 混音",
+    "color": "#284640",
     "icon": "sound",
     "order": 8,
     "platforms": ["web"],
     "recommended": false,
-    "isNew": false
+    "isNew": true
   },
   {
     "slug": "convert",
