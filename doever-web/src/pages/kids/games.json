@@ -4,5 +4,11 @@
     "bay": "art",
     "title": "像素拼豆画板",
     "description": "在方格里拼出小作品，带着图纸回家做拼豆。"
+  },
+  {
+    "slug": "robot",
+    "bay": "puzzle",
+    "title": "机器人指挥官",
+    "description": "排好指令，带机器人跳过海峡，收集星星。"
   }
 ]
