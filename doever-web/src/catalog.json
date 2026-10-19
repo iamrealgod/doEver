@@ -106,17 +106,17 @@
     "title": "天气明信片",
     "category": "生活",
     "description": "用一张卡片记录今天的天气。",
-    "published": false,
+    "published": true,
     "cover": "weather",
     "path": "/weather/",
     "mini": "",
-    "keywords": "",
-    "color": "#101010",
+    "keywords": "气温 晴雨 卡片 海报 日记 旅行",
+    "color": "#a7d9f0",
     "icon": "weather",
     "order": 6,
     "platforms": ["web"],
     "recommended": false,
-    "isNew": false
+    "isNew": true
   },
   {
     "slug": "notes",

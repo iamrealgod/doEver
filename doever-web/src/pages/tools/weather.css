@@ -1,0 +1,98 @@
+.studio .weather-post {
+  display: grid;
+  grid-template-columns: 1.9fr minmax(330px, 1fr);
+  align-items: center;
+  gap: 4%;
+  .weather-print {
+    padding: 5%;
+    background: #e2eef0;
+    display: grid;
+    align-items: center;
+    height: 100%;
+    border-radius: 8px;
+  }
+  canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    box-shadow: 0 12px 22px #18333f1c;
+    transform: rotate(-2deg);
+  }
+  aside {
+    display: grid;
+    gap: 16px;
+  }
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  label {
+    font-size: 14px;
+  }
+  input {
+    width: 100%;
+    font-size: 16px;
+    padding: 8px 12px;
+  }
+  .weather-options,
+  .weather-sky,
+  .weather-fields {
+    display: flex;
+    gap: 8px;
+  }
+  .weather-options button {
+    background: none;
+    flex: 1;
+    padding: 10px 0;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .weather-options [aria-pressed="true"] {
+    background: #14383d;
+    svg {
+      color: #ffcb51;
+    }
+  }
+  .weather-sky {
+    gap: 0;
+    background: var(--de-subtle);
+    border-radius: 8px;
+    padding: 4px;
+    button {
+      flex: 1;
+      padding: 6px;
+      min-height: 40px;
+    }
+    [aria-pressed="true"] {
+      color: var(--de-text);
+      background: white;
+      border-color: var(--de-line);
+    }
+  }
+  .weather-fields label {
+    flex: 2;
+  }
+  .weather-fields label + label {
+    flex: 1;
+  }
+  .weather-message {
+    display: grid;
+    grid-template-columns: 1fr 48px;
+    gap: 8px;
+    align-items: end;
+  }
+  p {
+    color: var(--de-accent);
+  }
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    max-width: 584px;
+    margin: auto;
+    .weather-options {
+      gap: 4px;
+    }
+  }
+}
