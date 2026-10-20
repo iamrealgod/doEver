@@ -10,5 +10,11 @@
     "bay": "puzzle",
     "title": "机器人指挥官",
     "description": "排好指令，带机器人跳过海峡，收集星星。"
+  },
+  {
+    "slug": "symmetry",
+    "bay": "art",
+    "title": "魔法对称画板",
+    "description": "一笔开出万花筒，收藏你的对称图案。"
   }
 ]
