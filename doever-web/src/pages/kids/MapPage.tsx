@@ -1,4 +1,4 @@
-import { ChevronRight, Palette, Puzzle } from "lucide-react";
+import { ChevronRight, Palette, Puzzle, Compass } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import games from "./games.json";
 import { usePlaySound } from "./sound";
@@ -11,6 +11,7 @@ const islands = import.meta.glob<string>("./*/island.svg", {
 const bays = [
   ["art", "创作", Palette],
   ["puzzle", "解谜", Puzzle],
+  ["explore", "探索", Compass],
 ] as const;
 export default function MapPage() {
   const { play } = usePlaySound();

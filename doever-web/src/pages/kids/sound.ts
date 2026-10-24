@@ -6,6 +6,8 @@ export const SoundContext = createContext<{
   play: (cue: Cue) => void;
   effects: boolean;
   enable: () => AudioContext | undefined;
+  voice: boolean;
+  setVoice: (on: boolean) => void;
 } | null>(null);
 
 export function usePlaySound() {

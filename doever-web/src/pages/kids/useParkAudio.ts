@@ -19,9 +19,10 @@ function preferences() {
     return {
       music: saved?.music === true,
       effects: saved?.effects !== false,
+      voice: saved?.voice !== false,
     };
   } catch {
-    return { music: false, effects: true };
+    return { music: false, effects: true, voice: true };
   }
 }
 function note(
@@ -116,12 +117,13 @@ export function useParkAudio() {
   const change = useCallback(
     (prop: keyof typeof prefs, on: boolean) => {
       setPrefs((prev) => ({ ...prev, [prop]: on }));
-      if (on) {
+      if (prop !== "voice" && on) {
         const ctx = enable();
         if (ctx && prop === "effects") note(ctx, 523, 0, 0.22, 0.07);
       }
     },
     [enable],
   );
-  return { ...prefs, play, change, unavailable, enable };
+  const setVoice = useCallback((on: boolean) => change("voice", on), [change]);
+  return { ...prefs, play, change, setVoice, unavailable, enable };
 }

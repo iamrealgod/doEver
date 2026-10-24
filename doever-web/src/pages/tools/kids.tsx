@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
-import { ArrowLeft, Music, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, Music, Speech, Volume2, VolumeX, X } from "lucide-react";
 import { projects } from "@/projects";
 import { Link, Navigate, useParams } from "react-router-dom";
 import games from "@/pages/kids/games.json";
@@ -19,6 +19,7 @@ const park = projects.find((project) => project.slug === "kids")!;
 const channels = [
   ["music", "背景音乐", Music],
   ["effects", "游戏音效", Volume2],
+  ["voice", "英语朗读", Speech],
 ] as const;
 
 export default function Kids() {
@@ -60,7 +61,7 @@ export default function Kids() {
             aria-label="声音设置"
             onClick={() => dialog.current?.showModal()}
           >
-            {audio.effects || audio.music ? (
+            {audio.effects || audio.music || audio.voice ? (
               <Volume2 />
             ) : (
               <VolumeX />

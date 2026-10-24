@@ -16,5 +16,11 @@
     "bay": "art",
     "title": "魔法对称画板",
     "description": "一笔开出万花筒，收藏你的对称图案。"
+  },
+  {
+    "slug": "treasure",
+    "bay": "explore",
+    "title": "英语寻宝记",
+    "description": "听英语，找出藏在风景里的宝物。"
   }
 ]
