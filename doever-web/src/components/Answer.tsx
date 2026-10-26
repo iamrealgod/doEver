@@ -3,7 +3,7 @@ import { Lexer, type Tokens } from "marked";
 import { Copy } from "@/components/Copy";
 
 // Build React nodes directly, without interpreting model HTML or fetching remote images.
-function render(token: Tokens.Generic): ReactNode {
+export function renderBlock(token: Tokens.Generic): ReactNode {
   const children = token.tokens ? nodes(token.tokens) : token.text;
   switch (token.type) {
     case "space":
@@ -84,7 +84,9 @@ function render(token: Tokens.Generic): ReactNode {
   }
 }
 function nodes(tokens: Tokens.Generic[]): ReactNode {
-  return tokens.map((token, i) => <Fragment key={i}>{render(token)}</Fragment>);
+  return tokens.map((token, i) => (
+    <Fragment key={i}>{renderBlock(token)}</Fragment>
+  ));
 }
 export const Answer = memo(function Answer({ text }: { text: string }) {
   let content: ReactNode;

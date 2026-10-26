@@ -72,17 +72,17 @@
     "title": "轻阅读",
     "category": "效率",
     "description": "把长文排成舒服的阅读版式。",
-    "published": false,
+    "published": true,
     "cover": "reader",
     "path": "/reader/",
     "mini": "",
-    "keywords": "",
-    "color": "#101010",
+    "keywords": "长文 排版 书签 TXT Markdown 读书 阅读器",
+    "color": "#dceadb",
     "icon": "reader",
     "order": 4,
     "platforms": ["web"],
     "recommended": false,
-    "isNew": false
+    "isNew": true
   },
   {
     "slug": "qr",
