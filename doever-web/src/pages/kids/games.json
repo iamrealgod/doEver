@@ -22,5 +22,11 @@
     "bay": "explore",
     "title": "英语寻宝记",
     "description": "听英语，找出藏在风景里的宝物。"
+  },
+  {
+    "slug": "color",
+    "bay": "explore",
+    "title": "色彩魔法实验室",
+    "description": "给颜料瓶加几滴颜色，收集自己的调色配方。"
   }
 ]

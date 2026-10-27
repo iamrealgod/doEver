@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 700" preserveAspectRatio="none"><defs>
+<g id="plant" fill="#57c4a0">
+<path d="M70 440Q140 300 10 133Q-35 222 45 266Q-52 198 -50 288Q-49 317 28 323Q-2 366 70 440"/>
+<path d="M26 430Q45 253 177 225Q186 270 137 285Q207 282 137 328Q101 349 26 430" fill="#99dc74"/>
+<path d="M61 405Q61 244 17 179M31 431Q65 332 147 255" stroke="#448e78" fill="none" stroke-width="6"/>
+</g></defs>
+<use href="#plant" transform="translate(-50 0)"/><use href="#plant" transform="translate(1365 105) scale(-1.2 .8)"/>
+</svg>

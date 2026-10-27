@@ -1,0 +1,51 @@
+.workshop-dialog {
+  width: min(430px, 94%);
+  max-height: 86dvh;
+  padding: 0;
+  border: none;
+  border-radius: 24px;
+  color: #163750;
+  background: #fffcf4;
+}
+.workshop-dialog::backdrop {
+  background: #06204088;
+}
+.workshop-dialog > div {
+  padding: 18px;
+}
+.workshop-dialog header,
+.workshop-dialog .workshop-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.workshop-dialog strong {
+  font-size: 20px;
+}
+.workshop-dialog button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  min-height: 48px;
+  min-width: 48px;
+  color: inherit;
+  font-weight: 800;
+  border: none;
+  background: #e2ecf2;
+  border-radius: 12px;
+}
+.workshop-dialog .workshop-entry button:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.workshop-dialog p {
+  margin: 4px 0;
+  font-weight: 700;
+}
+.workshop-dialog .workshop-entry button:last-child:not(:first-child) {
+  background: #ffdcc1;
+}

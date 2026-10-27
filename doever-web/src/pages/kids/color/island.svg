@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <linearGradient id="palette" x2=".3" y2="1">
+   <stop stop-color="#ffb65b"/><stop offset=".6" stop-color="#ffbe86"/><stop offset="1" stop-color="#f47f71"/>
+  </linearGradient>
+  <linearGradient id="orange" x2=".12" y2="1">
+   <stop stop-color="#ffda32"/><stop offset=".42" stop-color="#ff9e19"/><stop offset="1" stop-color="#ff4d39"/>
+  </linearGradient>
+  <linearGradient id="glass" x2=".8" y2="1">
+   <stop stop-color="white"/><stop offset=".6" stop-color="#bcf4ff"/><stop offset="1" stop-color="#48aecf"/>
+  </linearGradient>
+  <path id="flask" d="M153 51V79C53 110 76 214 180 214S307 110 207 79V51Z"/>
+  <clipPath id="cut"><use href="#flask"/></clipPath>
+  <g id="spark"><path d="M0-13Q1-2 12 0Q1 2 0 13Q-1 2-12 0Q-1-2 0-13" fill="#fffde3"/></g>
+  <g id="drop">
+   <path d="M0-24C-3-13-17-5-17 2A17 17 0 1 0 17 2C17-6 3-16 0-24" fill="currentColor" stroke="#70314d" stroke-opacity=".35" stroke-width="3"/>
+   <path d="M-6-4L-9 1" stroke="#fff" stroke-opacity=".9" stroke-width="5"/>
+  </g>
+  <g id="tube" stroke="#3d4061" stroke-width="4">
+   <path d="M-16-48H16V-22C16-12 29-13 29 2V32Q29 42 19 42H-19Q-29 42-29 32V2C-29-13-16-12-16-22Z" fill="url(#glass)"/>
+   <path d="M-26-1Q-12-6 0-1T26-1V32Q26 39 19 39H-19Q-26 39-26 32Z" fill="currentColor" stroke="none"/>
+   <path d="M-18 9V18M-8-30V-24" stroke="white" stroke-opacity=".9" stroke-width="6"/>
+   <rect x="-23" y="-54" width="46" height="16" rx="6" fill="currentColor"/>
+   <path d="M-13-48H2" stroke="#fff" opacity=".7"/>
+  </g>
+  <g id="wing" stroke="#543876" stroke-width="3">
+   <path d="M0 0Q42-19 36 13Q21 42 0 0" fill="#ff8fb6"/>
+   <path d="M0 0C-5-34 38-53 41-28Q49 3 0 0Z" fill="#f845a1"/>
+   <path d="M4-8Q2-20 11-26" fill="none"/>
+   <path d="M18-18L28-25M21 8L23 10" stroke="#fff8b5" stroke-width="6"/>
+  </g>
+ </defs>
+ <ellipse cx="180" cy="214" rx="167" ry="62" fill="#acffeb" opacity=".65"/>
+ <ellipse cx="180" cy="214" rx="155" ry="54" stroke="#fff" stroke-width="6"/>
+ <path d="M48 255Q90 275 132 277M246 273Q284 270 311 254M22 232Q10 220 10 209M351 224Q344 238 332 243" stroke="#fff" stroke-width="3"/>
+ <ellipse cx="180" cy="213" rx="152" ry="54" fill="url(#palette)"/>
+ <ellipse cx="180" cy="201" rx="152" ry="54" fill="#ee9e6f"/>
+ <ellipse cx="180" cy="196" rx="152" ry="54" fill="#fff5c0"/>
+ <ellipse cx="180" cy="195" rx="144" ry="48" stroke="white" stroke-width="3"/>
+ <ellipse cx="181" cy="198" rx="129" ry="22" fill="#8c345a" opacity=".22"/>
+ <g transform="translate(279 59) rotate(18)">
+  <use href="#wing"/><use href="#wing" transform="scale(-1 1)"/>
+  <rect x="-5" y="-10" width="10" height="30" rx="5" fill="#593955"/>
+ </g>
+ <use href="#tube" color="#8445ed" transform="translate(262 157) rotate(15)"/>
+ <use href="#tube" color="#f24397" transform="translate(104 135) rotate(-18)"/>
+ <use href="#flask" fill="url(#glass)"/>
+ <g clip-path="url(#cut)">
+  <path d="M83 110Q116 93 159 107T246 106T287 105V228H83Z" fill="url(#orange)"/>
+  <path d="M89 112Q117 96 160 109T246 106T287 105" stroke="#fff2ab" stroke-width="6"/>
+  <path d="M85 160Q175 239 284 155V238H85Z" fill="#dc1356" opacity=".25"/>
+  <path d="M118 124Q128 108 139 103M116 139v2M163 66v8" stroke="white" stroke-width="8"/>
+  <path d="M238 127h19M245 137h12M238 147h19M245 157h12" stroke="#7e3b38" stroke-width="3" opacity=".65"/>
+  <path d="M232 184Q225 193 209 198" stroke="white" stroke-opacity=".7" stroke-width="6"/>
+ </g>
+ <use href="#flask" stroke="#3d4061" stroke-width="5"/>
+ <rect x="139" y="39" width="82" height="20" rx="9" fill="#94e7eb" stroke="#3d4061" stroke-width="5"/>
+ <path d="M151 46H194" stroke="white" stroke-width="5"/>
+ <path d="M148 139v10M212 139v10M168 155q12 16 24 0" stroke="#332c45" stroke-width="7"/>
+ <path d="M135 157h11M214 157h11" stroke="#ffa99e" stroke-width="8"/>
+ <use href="#tube" color="#158dff" transform="translate(76 177) rotate(-12) scale(.88)"/>
+ <use href="#tube" color="#2bc673" transform="translate(292 186) rotate(10) scale(.74)"/>
+ <use href="#drop" color="#ff565d" transform="translate(180 20) scale(.76)"/>
+ <use href="#drop" color="#16c88d" transform="translate(116 48) rotate(-22) scale(.78)"/>
+ <use href="#drop" color="#ffcf14" transform="translate(49 86) rotate(-24)"/>
+ <use href="#drop" color="#36b3fc" transform="translate(321 104) rotate(27) scale(.59)"/>
+ <ellipse cx="117" cy="221" rx="16" ry="7" fill="#bd50fe"/>
+ <ellipse cx="152" cy="230" rx="14" ry="7" fill="#fa4880"/>
+ <ellipse cx="187" cy="232" rx="15" ry="7" fill="#ffb20f"/>
+ <ellipse cx="222" cy="229" rx="14" ry="7" fill="#5dce43"/>
+ <ellipse cx="255" cy="221" rx="15" ry="7" fill="#20a0f3"/>
+ <use href="#spark" x="84" y="23"/><use href="#spark" x="222" y="82"/>
+ <use href="#spark" x="326" y="38"/><use href="#spark" x="331" y="144"/>
+ <use href="#spark" x="23" y="126"/><use href="#spark" x="150" y="194"/>
+</svg>
