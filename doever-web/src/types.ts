@@ -5,6 +5,15 @@ export interface ToolSelectOption {
   swatch?: string;
 }
 
+export interface WritingEntry {
+  id: string;
+  text: string;
+  updated: number;
+  color: number;
+  pinned: boolean;
+  question: string;
+}
+
 export interface ApiResponse<T> {
   code: number;
   message: string;

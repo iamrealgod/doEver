@@ -123,17 +123,17 @@
     "title": "灵感便签",
     "category": "创意",
     "description": "随手记下转瞬即逝的想法。",
-    "published": false,
+    "published": true,
     "cover": "notes",
     "path": "/notes/",
     "mini": "",
-    "keywords": "",
-    "color": "#101010",
+    "keywords": "备忘录 笔记 灵感 记录 置顶",
+    "color": "#ffe287",
     "icon": "notes",
     "order": 7,
     "platforms": ["web"],
     "recommended": false,
-    "isNew": false
+    "isNew": true
   },
   {
     "slug": "sound",

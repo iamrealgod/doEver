@@ -1,0 +1,186 @@
+.studio .note-desk {
+  button,
+  strong {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .note-pad,
+  article {
+    padding: 24px 32px;
+    border-radius: var(--de-radius-lg) 0 var(--de-radius-lg) var(--de-radius-lg);
+    background-image: linear-gradient(
+      225deg,
+      #fcfcfa 17px,
+      #10101021 17px 34px,
+      transparent 34px
+    );
+  }
+  .note-pad {
+    font-size: 18px;
+    span {
+      font: 13px var(--de-font-mono);
+    }
+    textarea {
+      line-height: 36px;
+      font-size: 20px;
+      margin: 16px 0;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: repeating-linear-gradient(
+          transparent 0 35px,
+          #10101022 35px 36px
+        )
+        local;
+      &::placeholder {
+        color: #635a40;
+      }
+    }
+  }
+  .note-colors {
+    display: flex;
+    gap: 2px;
+    button {
+      background: none;
+      color: var(--de-ink);
+      width: 44px;
+      padding: 6px;
+      span {
+        width: 28px;
+        height: 28px;
+        border-radius: 100%;
+        border: 1px solid #10101044;
+        display: grid;
+        place-items: center;
+      }
+      &[aria-pressed="true"] span {
+        border: 2px solid;
+      }
+    }
+  }
+  .note-feedback {
+    margin: 4px 0 20px;
+    min-height: 48px;
+    button {
+      background: none;
+    }
+  }
+  .note-tools {
+    margin-bottom: 16px;
+    .tool-select {
+      width: 128px;
+      --select-mark: #863820;
+      --select-line: var(--de-border);
+      --select-active: #fff2ce;
+      --select-hover: #fff9ec;
+    }
+    strong {
+      font-size: 20px;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      padding-left: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--de-border);
+      background: white;
+      input {
+        border: 0;
+        padding: 8px 4px;
+        min-height: 46px;
+      }
+    }
+  }
+  .note-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  article {
+    padding: 8px 20px;
+    display: flex;
+    flex-direction: column;
+    time {
+      font: 13px var(--de-font-mono);
+    }
+    button {
+      background: none;
+      padding: 6px;
+      min-width: 44px;
+      overflow-wrap: anywhere;
+    }
+    .note-text {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 280px;
+      overflow: auto;
+      flex: 1 1 auto;
+      padding-block: 8px 16px;
+    }
+  }
+  .note-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    border-top: 1px solid #10101021;
+    div {
+      display: flex;
+      margin-left: auto;
+    }
+    b {
+      font-size: 13px;
+    }
+  }
+  .note-empty {
+    text-align: center;
+    color: var(--de-secondary);
+    margin: 52px auto;
+    div {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 28px;
+    }
+    i {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: #caeedc;
+      transform: translate(-28px, 4px) rotate(-20deg);
+      border-radius: 6px;
+      &:nth-child(2) {
+        background: #d3e8ff;
+        transform: translate(28px, 4px) rotate(20deg);
+      }
+      &:last-child {
+        background: #fff0b0;
+        color: #be3b22;
+        transform: rotate(-3deg);
+      }
+    }
+  }
+  @media (max-width: 620px) {
+    .note-pad {
+      padding: 16px;
+      .line:first-child span {
+        margin-right: 12px;
+      }
+      textarea {
+        font-size: 18px;
+      }
+      .actions {
+        margin-left: auto;
+      }
+    }
+    .note-tools label {
+      flex: 1 1 100%;
+      input {
+        width: 100%;
+      }
+    }
+  }
+}
