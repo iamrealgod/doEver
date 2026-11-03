@@ -17,7 +17,7 @@ import {
 } from "@/utils/request";
 import { Steps } from "@/pages/agent/Steps";
 import { Answer } from "@/components/Answer";
-import { Copy } from "@/components/Copy";
+import { ReplyTools } from "@/pages/agent/ReplyTools";
 import { Icon } from "@/components/Icon";
 import { Mark } from "@/pages/agent/Art";
 import {
@@ -752,7 +752,9 @@ export default function Agent() {
                     ) : (
                       <p>{m.content}</p>
                     )}
-                    {m.role === "assistant" && <Copy text={m.content} />}
+                    {m.role === "assistant" && m.content && (
+                      <ReplyTools key={thread.id} text={m.content} />
+                    )}
                   </article>
                 ))}
                 {mine.map(work)}

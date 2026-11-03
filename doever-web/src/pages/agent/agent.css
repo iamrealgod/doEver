@@ -381,6 +381,16 @@
     margin-bottom: 28px;
     line-height: 1.85;
   }
+  .reply-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 13px;
+    gap: 4px;
+    a {
+      color: var(--de-accent);
+    }
+  }
   .timeline textarea {
     height: 64px;
   }
