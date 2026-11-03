@@ -208,16 +208,16 @@
     "title": "随机提问",
     "category": "创意",
     "description": "抽一个问题，写下今天的答案。",
-    "published": false,
+    "published": true,
     "cover": "random",
     "path": "/random/",
     "mini": "",
-    "keywords": "",
-    "color": "#101010",
+    "keywords": "日记 写作 随机 问题 自省 抽卡",
+    "color": "#ffcf54",
     "icon": "random",
     "order": 12,
     "platforms": ["web"],
     "recommended": false,
-    "isNew": false
+    "isNew": true
   }
 ]
