@@ -1,0 +1,378 @@
+.kids-pipes {
+  --kids-bar: #98e4f5;
+}
+.wp-garden {
+  min-height: calc(100vh - var(--kids-header));
+  min-height: calc(100dvh - var(--kids-header));
+  background: #8dcc51 url("./meadow.svg") center center/100% 100% no-repeat;
+  color: #104b52;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 8px max(12px, env(safe-area-inset-left))
+    max(18px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-right));
+  gap: 20px;
+  font-weight: 800;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.wp-garden nav,
+.wp-garden footer,
+.wp-garden header {
+  width: min(940px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.wp-garden button,
+.wp-garden strong,
+.wp-message {
+  border: 0;
+  background: #fffceb;
+  color: inherit;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 800;
+  min-height: 48px;
+  min-width: 48px;
+  border-radius: 24px;
+  box-shadow: 0 4px #40714559;
+}
+.wp-garden button {
+  transition: transform 0.12s;
+  white-space: nowrap;
+}
+.wp-garden button:focus-visible {
+  outline: 4px solid #fc5727;
+  outline-offset: 2px;
+  z-index: 5;
+}
+.wp-garden button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.wp-garden button:not(:disabled):active {
+  transform: translateY(2px);
+}
+.wp-garden :is(footer, dialog) button[aria-label] {
+  padding: 0;
+}
+.wp-garden nav strong {
+  background: #dafff0;
+  font-size: 19px;
+}
+.wp-garden nav strong svg {
+  color: #d94258;
+  fill: #ff91a4;
+}
+.wp-garden nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+.wp-garden nav button:first-child {
+  justify-self: start;
+}
+.wp-garden nav button:last-child {
+  justify-self: end;
+}
+.wp-garden footer {
+  width: fit-content;
+  justify-content: center;
+  max-width: 100%;
+}
+.wp-garden button[aria-pressed="true"] {
+  background: #ffe465;
+  color: #663718;
+}
+.wp-garden footer .wp-action {
+  background: #ffdd53;
+  color: #663718;
+  box-shadow:
+    0 4px #c36715,
+    0 8px #40714559;
+}
+.wp-message {
+  background: #135a46;
+  color: #fffee1;
+  text-align: center;
+  white-space: nowrap;
+}
+.wp-message svg {
+  fill: #57d6ff;
+}
+.wp-plot {
+  width: min(
+    900px,
+    100% - 6px,
+    max(410px, calc((100dvh - var(--kids-header) - 192px) * 1.5))
+  );
+  padding: 10px;
+  border-radius: 26px;
+  background: #256f46;
+  border: 3px solid #286e40;
+  box-shadow:
+    0 6px 0 #925438,
+    0 13px 0 #713f33,
+    0 18px #3069364d;
+}
+.wp-grid {
+  display: grid;
+  aspect-ratio: 6/4;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  background: #8dcc4f;
+  border-radius: 14px;
+}
+.wp-grid[data-edit="true"] {
+  touch-action: none;
+}
+.wp-grid button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: #a3d854;
+  border-radius: 0;
+  box-shadow: none;
+}
+.wp-grid button:nth-child(-n + 6):nth-child(even),
+.wp-grid button:nth-child(n + 7):nth-child(-n + 12):nth-child(odd),
+.wp-grid button:nth-child(n + 13):nth-child(-n + 18):nth-child(even),
+.wp-grid button:nth-child(n + 19):nth-child(odd) {
+  background: #98d049;
+}
+.wp-grid button:first-child {
+  border-top-left-radius: 14px;
+}
+.wp-grid button:nth-child(6) {
+  border-top-right-radius: 14px;
+}
+.wp-grid button:nth-child(19) {
+  border-bottom-left-radius: 14px;
+}
+.wp-grid button:last-child {
+  border-bottom-right-radius: 14px;
+}
+.wp-grid button.wp-soil {
+  background: #cce889;
+  box-shadow: inset 0 0 0 2px #98c951;
+}
+.wp-grid button svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  display: block;
+}
+.wp-grid button[aria-disabled="true"] {
+  cursor: default;
+}
+.wp-grid button[aria-disabled="true"]:active {
+  transform: none;
+}
+.wp-grid button[data-leak="true"] {
+  z-index: 1;
+}
+.wp-grid button[data-hint="true"]::after,
+.wp-grid button[data-anchor="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 3%;
+  border-radius: 18%;
+  border: 5px solid #ffce14;
+  box-shadow:
+    0 0 0 3px #fff9c0,
+    inset 0 0 0 3px #fff9c0;
+}
+.wp-grid button[data-anchor="true"]::after {
+  border-color: #2b80db;
+}
+.wp-grid button[data-hint="true"] svg.wp-finger {
+  position: absolute;
+  bottom: -6%;
+  right: -12%;
+  width: 44%;
+  height: auto;
+  z-index: 3;
+  color: #694122;
+  fill: #fff9d5;
+  animation: wp-press 1.3s ease-in-out infinite;
+}
+.wp-grid .wp-water {
+  animation: wp-flow 0.22s linear backwards;
+  animation-delay: inherit;
+}
+.wp-grid .wp-bloom {
+  transform-origin: 50px 48px;
+  animation: wp-open 0.35s ease-out;
+}
+.wp-grid .wp-leak {
+  animation: wp-drip 1.2s ease-in-out infinite;
+}
+.wp-garden dialog {
+  background: #fff8da;
+  border-radius: 24px;
+  color: #104b52;
+  border: 4px solid white;
+  width: min(430px, 100% - 24px);
+  padding: 0;
+}
+.wp-garden dialog > div {
+  padding: 16px;
+  text-align: center;
+}
+.wp-garden dialog header {
+  padding-left: 8px;
+  font-size: 19px;
+}
+.wp-garden dialog section {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 12px 0 20px;
+}
+.wp-garden dialog section button {
+  flex-direction: column;
+  gap: 2px;
+  font-size: 18px;
+  border-radius: 14px;
+  padding: 8px;
+  background: #dbefa9;
+}
+.wp-garden dialog button span {
+  font-size: 15px;
+}
+.wp-garden dialog::backdrop {
+  background: #12313a85;
+}
+@keyframes wp-press {
+  50% {
+    transform: translate(-13%, -12%) rotate(-20deg);
+  }
+}
+@keyframes wp-flow {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wp-open {
+  0% {
+    transform: scale(0.2);
+  }
+  65% {
+    transform: scale(1.18);
+  }
+}
+@keyframes wp-drip {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@media (hover: hover) {
+  .wp-grid button[aria-disabled="false"]:hover {
+    background: #e3fba0;
+  }
+  .wp-garden :is(nav, footer, dialog) button:enabled:hover {
+    transform: translateY(-2px);
+  }
+}
+@media (max-width: 900px) {
+  .wp-garden {
+    background-size: max(100%, 100dvh) 100%;
+  }
+  .wp-garden footer {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .wp-message {
+    width: 100%;
+    order: -1;
+    background: none;
+    box-shadow: none;
+    color: #154731;
+    text-shadow: 0 1px #f9ffd1;
+  }
+}
+@media (max-width: 650px) {
+  .wp-garden nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+  }
+  .wp-garden nav button,
+  .wp-garden nav strong {
+    padding: 0 9px;
+    font-size: 14px;
+    gap: 4px;
+  }
+  .wp-garden nav svg {
+    width: 18px;
+  }
+  .wp-garden nav button:first-child svg:first-child {
+    display: none;
+  }
+  .wp-plot {
+    padding: 5px;
+    border-radius: 18px;
+  }
+  .wp-grid button[data-hint="true"]::after,
+  .wp-grid button[data-anchor="true"]::after {
+    border-width: 3px;
+    box-shadow:
+      0 0 0 2px #fff9c0,
+      inset 0 0 0 1px #fff9c0;
+  }
+  .wp-garden footer button {
+    padding: 0 10px;
+    gap: 4px;
+    font-size: 14px;
+  }
+  .wp-garden footer {
+    gap: 6px;
+  }
+  .wp-garden footer button svg {
+    width: 20px;
+  }
+  .wp-garden dialog > div {
+    padding: 8px;
+  }
+  .wp-garden dialog button span {
+    font-size: 13px;
+  }
+  .wp-garden dialog section {
+    gap: 6px;
+  }
+  .wp-garden dialog section button {
+    padding: 5px;
+  }
+  .wp-message {
+    font-size: 14px;
+    white-space: normal;
+    padding: 0 4px;
+  }
+}
+@media (max-width: 360px) {
+  .wp-garden button.wp-action {
+    padding: 0 9px;
+  }
+  .wp-garden footer .wp-action svg {
+    display: none;
+  }
+  .wp-garden nav button,
+  .wp-garden nav strong {
+    padding: 0 6px;
+  }
+  .wp-garden nav button:last-child svg {
+    display: none;
+  }
+}

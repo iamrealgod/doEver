@@ -34,5 +34,11 @@
     "bay": "explore",
     "title": "我的小小超市",
     "description": "带着清单逛超市，扫码、付款，再试试当收银员。"
+  },
+  {
+    "slug": "pipes",
+    "bay": "puzzle",
+    "title": "小小水管工程师",
+    "description": "转一转水管，让花园开花，再设计自己的水路。"
   }
 ]

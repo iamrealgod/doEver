@@ -1,0 +1,71 @@
+<svg viewBox="0 0 360 280" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="soil" x2="0" y2="1"><stop stop-color="#ed984d"/><stop offset=".91" stop-color="#cc7240"/><stop offset="1" stop-color="#efb059"/></linearGradient>
+  <linearGradient id="leaf" x2=".2" y2="1"><stop stop-color="#d5f859"/><stop offset="1" stop-color="#6fd339"/></linearGradient>
+  <linearGradient id="petals" x2="0" y2="1"><stop stop-color="#fffed5"/><stop offset="1" stop-color="#ffd77d"/></linearGradient>
+  <linearGradient id="clay" x2="0" y2="1"><stop stop-color="#ff9e59"/><stop offset="1" stop-color="#e35b32"/></linearGradient>
+  <g id="plant">
+   <path fill="#108554" d="M0 0Q-63 -13 -48 -38Q-45 -50 -19 -31Q-26 -64 -8 -63Q3 -61 4 -38Q18 -63 31 -48Q44 -29 0 0Z"/>
+   <path fill="#20be66" d="M0 -1Q-64 -19 -49 -41Q-37 -53 -10 -13Q-25 -59 -8 -59Q1 -62 -2 -32Q11 -41 14 -29Z"/>
+   <path fill="#bcf049" d="M-18 -17Q-40 -43 -44 -35Q-49 -27 -18 -17ZM-9 -28Q-17 -54 -8 -54Q-3 -54 -9 -28Z"/>
+  </g>
+  <g id="flower">
+   <path d="M-3 7L2 77" stroke="#257b38" stroke-width="14" stroke-linecap="round"/>
+   <path d="M0 68Q-52 65 -50 37Q-11 32 0 68M0 61Q6 24 45 29Q50 61 0 61" fill="url(#leaf)" stroke="#15763b" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M-34 46L-3 65M31 37L2 59" stroke="#41ab52" stroke-width="4" stroke-linecap="round"/>
+   <g fill="currentColor">
+    <ellipse cy="-32" rx="21" ry="26"/><ellipse cy="-32" rx="21" ry="26" transform="rotate(45)"/>
+    <ellipse cy="-32" rx="21" ry="26" transform="rotate(90)"/><ellipse cy="-32" rx="21" ry="26" transform="rotate(135)"/>
+    <ellipse cy="-32" rx="21" ry="26" transform="rotate(180)"/><ellipse cy="-32" rx="21" ry="26" transform="rotate(225)"/>
+    <ellipse cy="-32" rx="21" ry="26" transform="rotate(270)"/><ellipse cy="-32" rx="21" ry="26" transform="rotate(315)"/>
+   </g>
+   <path d="M-10 -46Q-5 -54 5 -50M-40 -27Q-39 -40 -27 -40" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>
+   <circle r="30" fill="url(#petals)" stroke="#f79424" stroke-width="5"/>
+   <path d="M-13 -6v6m26 -6v6m-20 6q7 10 14 0" fill="none" stroke="#64372a" stroke-width="5" stroke-linecap="round"/>
+   <path d="M-22 6h6m32 0h6" stroke="#fc987a" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <g id="ring">
+   <rect x="-28" y="-8" width="56" height="16" rx="4" stroke="#99481c" stroke-width="4" fill="#ffa62e"/>
+   <path d="M-20 -2H17" stroke="#fff5a9" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <path id="pipe" d="M102 72V147Q102 181 138 181H229"/>
+  <g id="drop"><path d="M0 -15Q-19 7 -4 11Q17 14 0 -15Z" fill="#36c9ff" stroke="#fff" stroke-width="2.5"/><path d="M-4 1q-3 6 2 6" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/></g>
+ </defs>
+ <ellipse cx="180" cy="211" rx="164" ry="64" stroke="white" stroke-width="4" fill="#92f8ed"/>
+ <path d="M16 229Q6 212 18 202M49 249Q86 270 136 272M341 224Q339 234 320 244" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>
+ <ellipse cx="180" cy="211" rx="153" ry="56" fill="url(#soil)"/>
+ <ellipse cx="180" cy="204" rx="154" ry="54" fill="#329d56"/>
+ <ellipse cx="180" cy="196" rx="153" ry="53" fill="url(#leaf)" stroke="#beff58" stroke-width="4"/>
+ <use href="#plant" transform="translate(76 194) rotate(8)"/>
+ <use href="#plant" transform="translate(286 181) scale(-1.1 1.2)"/>
+ <ellipse cx="160" cy="203" rx="101" ry="15" fill="#469836" opacity=".5"/>
+ <use href="#flower" transform="translate(286 136) rotate(12) scale(.47)" color="#fff9ef"/>
+ <use href="#flower" transform="translate(167 143) rotate(-18) scale(.57)" color="#ac75fe"/>
+ <g fill="none">
+  <use href="#pipe" stroke="#2c5660" stroke-width="50"/>
+  <use href="#pipe" stroke="#ffc24b" stroke-width="42"/>
+  <use href="#pipe" stroke="#fff5be" stroke-width="35"/>
+  <use href="#pipe" stroke="#0080ce" stroke-width="28"/>
+  <use href="#pipe" stroke="#2fcfff" stroke-width="20"/>
+  <use href="#pipe" stroke="#c7fbff" stroke-width="6" stroke-linecap="round" stroke-dasharray="8 19" transform="translate(-3 -3)"/>
+ </g>
+ <use href="#ring" transform="translate(102 130)"/>
+ <use href="#ring" transform="translate(153 181) rotate(90)"/>
+ <path d="M44 92Q17 54 56 41Q75 -6 116 16Q159 10 164 51Q195 66 163 99Q115 111 55 104Z" fill="#fffdf9" stroke="#20739c" stroke-width="6"/>
+ <path d="M43 80Q63 101 171 83Q164 111 55 101Z" fill="#a2e2ff"/>
+ <path d="M75 47v12m55 -12v12m-39 8q11 14 22 0" stroke="#16425a" fill="none" stroke-linecap="round" stroke-width="7"/>
+ <path d="M57 68h14m63 0h14" stroke="#ff9381" stroke-linecap="round" stroke-width="9"/>
+ <use href="#drop" transform="translate(53 122) rotate(13)"/>
+ <use href="#drop" transform="translate(151 92) rotate(-12)"/>
+ <use href="#drop" transform="translate(183 44) rotate(20)"/>
+ <ellipse cx="232" cy="221" rx="60" ry="10" fill="#459738" opacity=".55"/>
+ <use href="#flower" transform="translate(234 77) rotate(9) scale(1.08)" color="#ff5678"/>
+ <path d="M186 153H274L260 212Q237 227 201 213Z" fill="url(#clay)" stroke="#9a451f" stroke-width="5"/>
+ <path d="M201 171L208 196" stroke="#ffc07d" stroke-width="10" stroke-linecap="round"/>
+ <rect x="179" y="148" width="102" height="23" rx="9" fill="#ffa452" stroke="#9a451f" stroke-width="5"/>
+ <path d="M191 155h38" stroke="#ffdc90" stroke-width="6" stroke-linecap="round"/>
+ <use href="#flower" transform="translate(73 199) scale(.29)" color="#ffd341"/>
+ <use href="#flower" transform="translate(106 212) rotate(17) scale(.26)" color="#fff9e2"/>
+ <use href="#drop" transform="translate(157 223) rotate(-19) scale(.93)"/>
+ <path fill="#fff" d="M27 18l4 11 11 5-11 4-4 13-5-13-10-4 10-5ZM310 61l5 14 13 5-13 6-5 15-5-15-14-6 14-5Z"/>
+</svg>
