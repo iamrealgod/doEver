@@ -40,5 +40,11 @@
     "bay": "puzzle",
     "title": "小小水管工程师",
     "description": "转一转水管，让花园开花，再设计自己的水路。"
+  },
+  {
+    "slug": "tangram",
+    "bay": "puzzle",
+    "title": "七巧板奇遇记",
+    "description": "旋转、翻转七块拼板，拼出剪影或自己的作品。"
   }
 ]
