@@ -219,5 +219,22 @@
     "platforms": ["web"],
     "recommended": false,
     "isNew": true
+  },
+  {
+    "slug": "compress",
+    "title": "图片压缩",
+    "category": "效率",
+    "description": "给出体积上限，批量压好每一张图。",
+    "published": true,
+    "cover": "compress",
+    "path": "/compress/",
+    "mini": "",
+    "keywords": "图片压缩 照片 缩小 改尺寸 画质 KB JPG JPEG PNG WebP 批量",
+    "color": "#c5f5ca",
+    "icon": "compress",
+    "order": 13,
+    "platforms": ["web"],
+    "recommended": false,
+    "isNew": true
   }
 ]
