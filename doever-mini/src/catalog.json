@@ -228,12 +228,12 @@
     "published": true,
     "cover": "compress",
     "path": "/compress/",
-    "mini": "",
+    "mini": "/compress/edit/index",
     "keywords": "图片压缩 照片 缩小 改尺寸 画质 KB JPG JPEG PNG WebP 批量",
     "color": "#c5f5ca",
     "icon": "compress",
     "order": 13,
-    "platforms": ["web"],
+    "platforms": ["web", "mini"],
     "recommended": false,
     "isNew": true
   }

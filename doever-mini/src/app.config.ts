@@ -1,6 +1,7 @@
 export default defineAppConfig({
   pages: ["pages/home/index", "pages/profile/index"],
   subPackages: [
+    { root: "compress", pages: ["edit/index"] },
     { root: "qr", pages: ["create/index"] },
     { root: "convert", pages: ["units/index"] },
     { root: "time", pages: ["world/index"] },

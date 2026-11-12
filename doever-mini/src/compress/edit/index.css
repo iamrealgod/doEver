@@ -1,0 +1,190 @@
+.compress {
+  padding-bottom: calc(196px + env(safe-area-inset-bottom));
+  font-variant-numeric: tabular-nums;
+}
+.compress-canvas {
+  position: fixed;
+  left: -9999px;
+  width: 2px;
+  height: 2px;
+}
+.compress button {
+  margin: 0;
+  padding: 0 16px;
+  min-height: 96px;
+  font-size: 30px;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.compress button::after {
+  border: 0;
+}
+.compress-dial {
+  margin: -24px -32px 0;
+  padding: 32px;
+  background: #10241d;
+  color: #caff54;
+}
+.compress-tabs,
+.compress-options,
+.compress-strip {
+  display: flex;
+  gap: 12px;
+}
+.compress-tabs button,
+.compress-options button {
+  flex: 1;
+  font-weight: 500;
+  background: #edf0ed;
+  min-width: 0;
+  padding: 0;
+}
+.compress-tabs button {
+  background: #1b352c;
+  color: #bddcca;
+}
+.compress-dial .compress-options button {
+  color: #c1e3d4;
+  background: transparent;
+}
+.compress .chosen {
+  background: #101010;
+  color: white;
+  font-weight: 650;
+}
+.compress-dial button.chosen {
+  background: #caff54;
+  color: #10241d;
+}
+.compress-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  font-size: 120px;
+  font-weight: 600;
+  gap: 12px;
+  margin: 32px 0 20px;
+}
+.compress-readout input {
+  width: 400px;
+  text-align: right;
+  height: 164px;
+  font-size: 120px;
+}
+.compress-readout text {
+  font-size: 40px;
+  color: #d5ede4;
+  min-width: 144px;
+}
+.compress-scale {
+  height: 32px;
+  margin-bottom: 8px;
+  background:
+    repeating-linear-gradient(90deg, #9ac5ae 0 2px, transparent 2px 12.5%) top
+      left / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg, #769b8a 0 2px, transparent 2px 3.125%) top
+      left / 100% 35% no-repeat;
+  border-right: 2px solid #9ac5ae;
+}
+.compress-caption,
+.compress-dial > .invalid {
+  font-size: 26px;
+  color: #bfd9cc;
+  margin-top: 24px;
+  text-align: center;
+}
+.compress-dial .invalid {
+  color: #ffbfa4;
+}
+.compress-output {
+  padding-bottom: 48px;
+}
+.compress-strip {
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.compress-strip button {
+  position: relative;
+  height: 96px;
+  width: 96px;
+  border: 2px solid #e6e6e6;
+  padding: 0;
+}
+.compress-strip .chosen {
+  border-color: #ff5c00;
+}
+.compress-strip image {
+  width: 100%;
+  height: 100%;
+}
+.compress-strip text {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 40px;
+  color: #10241d;
+  background: #caff54;
+}
+.compress-strip .failed {
+  background: #b4232a;
+  color: #fff;
+}
+.compress-compare {
+  background: #dff3e9;
+  position: relative;
+  margin: 20px 0;
+}
+.compress-compare image {
+  display: block;
+  width: 100%;
+  height: 440px;
+}
+.compress-compare .compress-before {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-color: #dff3e9;
+  pointer-events: none;
+}
+.compress-compare .visible {
+  opacity: 1;
+}
+.compress-compare .row {
+  background-color: #f2f5f4;
+}
+.compress-compare .row button {
+  width: 50%;
+  background: transparent;
+  color: #103329;
+}
+.compress-compare .row button:first-child {
+  background: #dff3e9;
+}
+.compress-compare .row button:first-child:active {
+  background: #caff54;
+}
+.compress-metrics {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.compress-metrics text:last-child {
+  background: #caff54;
+  padding: 4px 12px;
+  border-radius: 12px;
+}
+.compress-metrics text.grew {
+  background: #ffe1ce;
+}
+.compress-warning {
+  font-size: 28px;
+  color: #ab270d;
+  margin: 16px 0;
+}
+.compress .dock .row {
+  gap: 8px;
+}
+.compress .dock button {
+  font-size: 28px;
+}

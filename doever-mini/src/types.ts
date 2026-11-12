@@ -52,3 +52,20 @@ export interface VoiceNote {
 }
 export type RecorderState =
   "idle" | "starting" | "recording" | "paused" | "stopping";
+
+export interface LocalPhoto {
+  path: string;
+  size: number;
+}
+
+export interface CompressionItem {
+  source: LocalPhoto;
+  result?: {
+    width: number;
+    height: number;
+    quality: number;
+    file: LocalPhoto;
+  };
+  error?: string;
+  saved?: boolean;
+}
