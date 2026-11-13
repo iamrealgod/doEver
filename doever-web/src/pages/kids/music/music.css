@@ -1,0 +1,381 @@
+.kids-music {
+  --kids-bar: #ffd958;
+}
+.band {
+  color: #193051;
+  min-height: calc(100dvh - var(--kids-header));
+  display: grid;
+  place-items: center;
+  padding: 12px max(12px, env(safe-area-inset-left))
+    max(24px, env(safe-area-inset-bottom));
+  background:
+    repeating-linear-gradient(120deg, #fff0 0 28px, #fff2 28px 32px), #ffd958;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.band button {
+  font-weight: 850;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  color: inherit;
+  border: 0;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 13px;
+  background: #fff7df;
+  box-shadow: 0 4px #d6ab71;
+}
+.band button:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+.band-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  align-items: center;
+  gap: 24px;
+  width: min(100%, 1100px);
+}
+.band-deck {
+  background: #254265;
+  border-radius: 32px;
+  box-shadow:
+    0 9px #172643,
+    0 14px #a67b29;
+  padding: 18px;
+  display: grid;
+  gap: 16px;
+}
+.band-controls,
+.band-tools,
+.band-side,
+.band-voices,
+.band-pages,
+.band-controls label,
+.band-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.band-controls label {
+  flex: 1;
+  color: #fff8eb;
+  min-width: 0;
+}
+.band-controls input {
+  width: 100%;
+  max-width: 175px;
+  min-width: 40px;
+  accent-color: #ffcc47;
+  height: 46px;
+  cursor: pointer;
+}
+.band-controls label svg {
+  flex-shrink: 0;
+}
+.band-controls b {
+  width: 38px;
+}
+.band-controls .band-play {
+  background: #77eac0;
+  box-shadow: 0 4px #319884;
+  min-width: 70px;
+}
+.band-tools button:nth-child(4) {
+  margin-left: auto;
+  color: #cb3a56;
+}
+.band :is(.band-controls, .band-side) button[aria-pressed="true"] {
+  background: #ff7d77;
+  color: #202547;
+  box-shadow: 0 4px #d74556;
+}
+.band .band-pages .sounding {
+  outline: 3px solid #71f1c8;
+  outline-offset: 2px;
+}
+.score {
+  height: clamp(384px, calc(100dvh - var(--kids-header) - 222px), 580px);
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  gap: 12px;
+}
+.score-keys,
+.score-cells {
+  display: grid;
+  grid-template-rows: repeat(8, 1fr);
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.score .score-cells {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.band .score button {
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  position: relative;
+  font-size: 18px;
+  background: var(--note);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 -4px #0002,
+    inset 0 3px #fff5;
+}
+.band .score-cells button {
+  background: #375777;
+  box-shadow: inset 0 3px #152d4e66;
+}
+.band .score-cells button:nth-child(8n + 5) {
+  margin-left: 4px;
+}
+.band .score-cells button:nth-child(8n + 1),
+.band .score-cells button:nth-child(8n + 5) {
+  background: #446788;
+}
+.band .score-cells button[aria-pressed="true"] {
+  background: var(--note);
+  box-shadow:
+    inset 0 -5px #0c244433,
+    inset 0 3px #fff9;
+  animation: band-pop 0.16s ease-out;
+}
+.band .score-cells button.outline[aria-pressed="false"] {
+  outline: 3px dashed var(--note);
+  outline-offset: -4px;
+  color: var(--note);
+}
+.band .score-cells button.extra:before,
+.band .score-cells button.extra:after {
+  content: "";
+  position: absolute;
+  width: 28px;
+  height: 4px;
+  background: #202547;
+  transform: rotate(45deg);
+}
+.band .score-cells button.extra:after {
+  transform: rotate(-45deg);
+}
+.band .score-cells button.beat {
+  outline: 3px solid white;
+  outline-offset: -2px;
+  filter: brightness(1.22);
+}
+.band .score-cells i {
+  width: 23px;
+  height: 9px;
+  border: 4px solid;
+  border-width: 0 4px;
+  border-radius: 3px;
+  position: relative;
+  margin-top: -6px;
+}
+.band .score-cells i:before {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 4px;
+  left: 2px;
+  top: 7px;
+  border: 2px solid;
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+}
+.band .score-cells .extra > * {
+  display: none;
+}
+.lane-0 {
+  --note: #ff8582;
+}
+.lane-1 {
+  --note: #ffb558;
+}
+.lane-2 {
+  --note: #ffe361;
+}
+.lane-3 {
+  --note: #9be490;
+}
+.lane-4 {
+  --note: #74dcee;
+}
+.lane-5 {
+  --note: #b6acff;
+}
+.lane-6 {
+  --note: #ff9fd1;
+}
+.lane-7 {
+  --note: #e9edf5;
+}
+.band-side,
+.band-voices {
+  flex-direction: column;
+  gap: 14px;
+}
+.band-voices {
+  width: 100%;
+}
+.band-side button {
+  align-self: stretch;
+  justify-content: center;
+}
+.band-side .band-game {
+  background: #153252;
+  color: white;
+  box-shadow: 0 4px #081529;
+}
+.band-hint {
+  font-weight: 800;
+  min-height: 48px;
+  text-align: center;
+}
+.band-dj {
+  width: min(100%, 29dvh);
+}
+.band-dj img {
+  display: block;
+  width: 100%;
+  transform-origin: center bottom;
+}
+.band-dj[data-playing="true"] img {
+  animation: band-groove 0.55s ease-in-out infinite alternate;
+}
+.band button:enabled:active {
+  transform: translateY(3px);
+}
+@keyframes band-groove {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg) scaleY(0.94);
+  }
+}
+@keyframes band-pop {
+  from {
+    transform: scale(0.75);
+  }
+}
+.kids-music .workshop-entry span {
+  display: flex;
+  gap: 2px;
+  align-items: end;
+}
+.kids-music .workshop-entry i {
+  width: 4px;
+  background: #156376;
+}
+@media (max-width: 1000px) {
+  .band-stage {
+    grid-template-columns: minmax(0, 1fr) 160px;
+    gap: 16px;
+  }
+  .band-deck {
+    padding: 14px;
+  }
+  .band-controls label {
+    gap: 4px;
+  }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 770px) {
+  .band-stage {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .band-deck {
+    width: 100%;
+  }
+  .band-side {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 140px 1fr auto;
+    gap: 8px;
+  }
+  .band-dj {
+    width: 130px;
+    grid-row: 1/3;
+  }
+  .band-voices {
+    flex-direction: row;
+    gap: 8px;
+  }
+  .band-voices button {
+    flex: 1;
+  }
+  .band-hint {
+    grid-column: 2/4;
+  }
+  .score {
+    height: clamp(384px, calc(100dvh - 430px), 650px);
+  }
+}
+@media (max-width: 650px) {
+  .band {
+    padding: 8px 6px 20px;
+  }
+  .band-side {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .band-dj {
+    display: none;
+  }
+  .band-hint {
+    grid-column: 1/-1;
+    min-height: 28px;
+  }
+  .band-voices button svg,
+  .band-controls label svg {
+    display: none;
+  }
+  .band-voices button,
+  .band-side .band-game {
+    font-size: 14px;
+    padding: 0 5px;
+  }
+  .band-stage {
+    gap: 8px;
+  }
+  .band-deck {
+    padding: 10px 7px;
+    border-radius: 18px;
+  }
+  .band-controls,
+  .band-pages,
+  .band-tools {
+    gap: 5px;
+  }
+  .band-tools button,
+  .band-controls button,
+  .band-controls .band-play {
+    padding: 0 4px;
+    min-width: 40px;
+    font-size: 14px;
+  }
+  .score {
+    grid-template-columns: 40px 1fr;
+    gap: 5px;
+  }
+  .score-keys,
+  .score-cells {
+    gap: 3px;
+  }
+  .band .score-cells button:nth-child(8n + 5) {
+    margin: 0;
+  }
+  .band-tools button:nth-child(5) svg {
+    display: none;
+  }
+  .band-controls input {
+    width: 60%;
+    margin: 0;
+  }
+}

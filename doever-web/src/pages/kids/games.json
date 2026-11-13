@@ -46,5 +46,11 @@
     "bay": "puzzle",
     "title": "七巧板奇遇记",
     "description": "旋转、翻转七块拼板，拼出剪影或自己的作品。"
+  },
+  {
+    "slug": "music",
+    "bay": "art",
+    "title": "音乐积木",
+    "description": "用彩色积木写下旋律和鼓点，听一听自己的乐队。"
   }
 ]

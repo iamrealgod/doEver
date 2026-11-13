@@ -43,7 +43,7 @@ function note(
   sound.start(start);
   sound.stop(start + duration + 0.01);
 }
-export function useParkAudio() {
+export function useParkAudio(composing: boolean) {
   const [prefs, setPrefs] = useState(preferences);
   const [context, setContext] = useState<AudioContext | null>(null);
   const engine = useRef<AudioContext | null>(null);
@@ -87,7 +87,7 @@ export function useParkAudio() {
     [],
   );
   useEffect(() => {
-    if (!context || !prefs.music) return;
+    if (!context || !prefs.music || composing) return;
     let index = 0;
     function tick() {
       if (!context || document.hidden || context.state !== "running") return;
@@ -97,7 +97,7 @@ export function useParkAudio() {
     tick();
     const timer = window.setInterval(tick, 450);
     return () => clearInterval(timer);
-  }, [context, prefs.music]);
+  }, [context, prefs.music, composing]);
   const play = useCallback(
     (cue: Cue) => {
       if (!prefs.effects) return;

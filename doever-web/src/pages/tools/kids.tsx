@@ -27,7 +27,8 @@ export default function Kids() {
   const room = rooms.find((r) => r.slug === slug);
   const { title, description } = room ?? park;
   const dialog = useRef<HTMLDialogElement>(null);
-  const audio = useParkAudio();
+  const composing = slug === "music";
+  const audio = useParkAudio(composing);
   useEffect(() => {
     document.title = title + " · DoEver.";
     document
@@ -61,7 +62,7 @@ export default function Kids() {
             aria-label="声音设置"
             onClick={() => dialog.current?.showModal()}
           >
-            {audio.effects || audio.music || audio.voice ? (
+            {audio.effects || (!composing && (audio.music || audio.voice)) ? (
               <Volume2 />
             ) : (
               <VolumeX />
@@ -97,6 +98,7 @@ export default function Kids() {
               </button>
             </div>
             {channels
+              .filter(([id]) => !composing || id === "effects")
               .map(([id, label, Icon]) => (
                 <button
                   key={id}
@@ -105,7 +107,7 @@ export default function Kids() {
                   onClick={() => audio.change(id, !audio[id])}
                 >
                   <Icon />
-                  {label}
+                  {composing ? "试听积木" : label}
                   <span aria-hidden="true" />
                 </button>
               ))}
