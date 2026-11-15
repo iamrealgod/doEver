@@ -1,0 +1,24 @@
+.studio.compress-work {
+  padding: 0 clamp(12px, 3%, 32px) 24px;
+  width: min(1160px, 96%);
+  max-height: 96dvh;
+  min-height: 0;
+  border: none;
+  border-radius: 16px;
+  overscroll-behavior: contain;
+  &::backdrop {
+    background: #0007;
+  }
+  > .line {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    padding: 12px 0;
+    background: #fcfcfa;
+  }
+  > .line button {
+    padding: 0;
+    width: 44px;
+    height: 44px;
+  }
+}

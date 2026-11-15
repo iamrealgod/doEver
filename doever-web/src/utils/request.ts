@@ -74,6 +74,31 @@ export async function agentRequest<T>(
   ).data as T;
 }
 
+// 签名地址由服务端按作品授权。直接读取图片，避免携带站点凭证。
+export async function readWorkImage(url: string, signal: AbortSignal) {
+  let blob: Blob;
+  try {
+    const source = new URL(url);
+    if (source.protocol !== "https:" || source.username || source.password)
+      throw Error();
+    const res = await fetch(source, {
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
+    });
+    if (!res.ok) throw Error();
+    blob = await res.blob();
+    if (!blob.size) throw Error();
+  } catch {
+    throw Error(
+      "原图读取失败，可能是网络或跨域限制。请先在作品卡下载原图，再到图片压缩中选图。",
+    );
+  }
+  return new File([blob], "DoEver.png", { type: blob.type });
+}
+
 export async function ollamaRequest<T>(
   address: string,
   path: "/api/tags" | "/api/chat" | "/api/show",

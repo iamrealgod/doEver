@@ -18,6 +18,7 @@ import {
 import { Steps } from "@/pages/agent/Steps";
 import { Answer } from "@/components/Answer";
 import { ReplyTools } from "@/pages/agent/ReplyTools";
+import { CompressWork } from "@/pages/agent/CompressWork";
 import { Icon } from "@/components/Icon";
 import { Mark } from "@/pages/agent/Art";
 import {
@@ -573,6 +574,9 @@ export default function Agent() {
             <>
               <button onClick={() => run(() => file(w))}>预览</button>
               <button onClick={() => run(() => file(w, true))}>下载</button>
+              {w.kind === "image" && (
+                <CompressWork id={w.id} code={code} disabled={busy} />
+              )}
             </>
           )}
           {!expired && ["expired", "ready", "failed"].includes(w.status) && (
