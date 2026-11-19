@@ -1,0 +1,334 @@
+.studio .id-photo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(360px, 1fr);
+  gap: clamp(24px, 4%, 48px);
+  align-items: start;
+  --paper: #e3f1fe;
+  --ink: #204a75;
+  button,
+  .id-privacy,
+  .id-bar,
+  .id-views,
+  .id-size-inputs,
+  label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  button {
+    white-space: nowrap;
+  }
+  svg {
+    flex-shrink: 0;
+  }
+  .id-editor {
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--paper);
+  }
+  .id-bar {
+    padding: 12px 16px;
+    color: var(--ink);
+    span {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 13px;
+    }
+    button {
+      padding: 0 12px;
+      min-height: 44px;
+    }
+    button:not(.primary, [aria-pressed="true"]) {
+      background: transparent;
+    }
+    button[aria-pressed="true"] {
+      color: var(--ink);
+      background: white;
+    }
+  }
+  .id-views {
+    background: #cfe3f6;
+    padding: 3px;
+    border-radius: 12px;
+    gap: 0;
+  }
+  .id-board {
+    --frame-height: clamp(304px, 44vh, 416px);
+    box-sizing: content-box;
+    height: var(--frame-height);
+    position: relative;
+    padding: 36px 9% 56px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #d6eaff;
+    background-image:
+      linear-gradient(#f8fcff77 1px, transparent 1px),
+      linear-gradient(90deg, #f8fcff77 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: center;
+    color: var(--ink);
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 10px;
+      background:
+        repeating-linear-gradient(#7097be 0 1px, transparent 1px 40px) center
+          left / 10px 40px repeat-y,
+        repeating-linear-gradient(#96b7d6 0 1px, transparent 1px 8px) center
+          left / 5px 8px repeat-y;
+    }
+    &::after {
+      left: auto;
+      right: 0;
+      transform: scaleX(-1);
+    }
+  }
+  .id-frame {
+    flex: none;
+    position: relative;
+    outline: 8px solid white;
+    canvas {
+      display: block;
+      height: 100%;
+      width: 100%;
+      &[tabindex="0"] {
+        cursor: grab;
+        touch-action: none;
+      }
+      &:active {
+        cursor: grabbing;
+      }
+    }
+    small {
+      position: absolute;
+      top: calc(100% + 20px);
+      width: 100%;
+      text-align: center;
+      white-space: nowrap;
+    }
+  }
+  .id-guides {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 50% 0 auto;
+      border-right: 1px dashed #ffffff70;
+    }
+    span {
+      left: 0;
+      right: 0;
+      top: 6%;
+      position: absolute;
+      color: var(--ink);
+      font-size: 12px;
+      line-height: 20px;
+      text-indent: -44px;
+      transform: translateY(-10px);
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 50% 0 auto;
+        border-top: 1px dashed #ffffffcf;
+        filter: drop-shadow(0 1px 1px #1929377a);
+      }
+      &:last-child {
+        top: 36%;
+      }
+      &::after {
+        content: "";
+        position: absolute;
+        height: 3px;
+        top: 9px;
+        left: -12px;
+        right: -12px;
+        border-inline: 16px solid var(--de-brand);
+      }
+    }
+  }
+  .id-edit {
+    gap: 4px;
+    button {
+      min-width: 44px;
+      padding: 0;
+    }
+    button:nth-child(4) {
+      margin-left: auto;
+    }
+    input {
+      flex: 1;
+      max-width: 48%;
+      background: none;
+    }
+    small {
+      min-width: 36px;
+    }
+  }
+  .id-settings {
+    display: grid;
+    gap: 24px;
+    padding: 4px 0;
+    .line {
+      margin-bottom: 12px;
+    }
+    > div + div {
+      border-top: 1px solid var(--de-line);
+      padding-top: 20px;
+    }
+    small {
+      color: var(--de-secondary);
+    }
+  }
+  .id-sizes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    button {
+      flex-direction: column;
+      gap: 4px;
+      background: white;
+      border-color: var(--de-line);
+      min-height: 68px;
+      padding: 8px 2px;
+    }
+    button[aria-pressed="true"] {
+      background: var(--de-primary);
+      border-color: transparent;
+      small {
+        color: #d4eaff;
+      }
+    }
+  }
+  .id-size-inputs {
+    margin-top: 12px;
+  }
+  .id-colors {
+    display: flex;
+    justify-content: space-between;
+    button {
+      flex: 1;
+      flex-direction: column;
+      font-weight: 400;
+      padding: 6px 0;
+      color: var(--de-secondary);
+      background: none;
+      &[aria-pressed="true"] {
+        color: var(--de-text);
+        font-weight: 700;
+        i {
+          outline: 2px solid #181818;
+          outline-offset: 3px;
+        }
+      }
+    }
+    i {
+      width: 36px;
+      height: 36px;
+      border: 1px solid #0001;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+    }
+    button:first-child i {
+      background: linear-gradient(
+        135deg,
+        white 47%,
+        #ff5c00 47% 53%,
+        white 53%
+      );
+    }
+    button:is(:nth-child(3), :nth-child(4)) i {
+      color: white;
+    }
+  }
+  .id-tolerance {
+    font-size: 14px;
+    input {
+      flex: 1;
+    }
+    small {
+      min-width: 26px;
+    }
+  }
+  .id-export {
+    input {
+      width: 88px;
+      text-align: center;
+    }
+    button {
+      width: 100%;
+      min-height: 52px;
+      font-size: 16px;
+    }
+    small {
+      color: #dbdbdb;
+    }
+    p[role="alert"] {
+      color: var(--de-error);
+      margin-bottom: 12px;
+    }
+    .id-privacy {
+      margin-top: 12px;
+      font-size: 13px;
+    }
+  }
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+    .id-editor {
+      max-width: 100%;
+    }
+    .id-board {
+      --frame-height: clamp(232px, 35vh, 344px);
+    }
+  }
+  @media (max-width: 540px) {
+    .id-board {
+      padding: 24px 10% 44px;
+    }
+    .id-guides span {
+      font-size: 0;
+    }
+    .id-bar {
+      padding: 8px;
+      gap: 0;
+      button {
+        font-size: 13px;
+        gap: 4px;
+        padding: 0 8px;
+      }
+      span {
+        text-align: center;
+        padding: 0 4px;
+        font-size: 12px;
+      }
+    }
+    .id-edit button {
+      min-width: 40px;
+      padding: 0;
+    }
+    .id-edit small {
+      min-width: 30px;
+    }
+    .id-settings {
+      gap: 16px;
+    }
+    .id-sizes small {
+      font-size: 11px;
+    }
+  }
+  @media (max-width: 420px) {
+    .id-views svg {
+      display: none;
+    }
+  }
+}

@@ -8,6 +8,7 @@ const files = [
   "utils/units.ts",
   "utils/world.ts",
   "utils/compress.ts",
+  "utils/portrait.ts",
 ];
 const tools = JSON.parse(readFileSync("doever-web/src/catalog.json", "utf8"));
 const ids = new Set();

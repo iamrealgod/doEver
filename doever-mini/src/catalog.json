@@ -236,5 +236,22 @@
     "platforms": ["web", "mini"],
     "recommended": false,
     "isNew": true
+  },
+  {
+    "slug": "id-photo",
+    "title": "证件照制作",
+    "category": "生活",
+    "description": "一张正面照，裁尺寸、换底色、排满六寸相纸。",
+    "published": true,
+    "cover": "id-photo",
+    "path": "/id-photo/",
+    "mini": "",
+    "keywords": "证件照 一寸 二寸 报名 蓝底 白底 红底 换底 换背景 裁剪 排版 打印 冲印",
+    "color": "#c5e3ff",
+    "icon": "id-photo",
+    "order": 14,
+    "platforms": ["web"],
+    "recommended": false,
+    "isNew": true
   }
 ]
