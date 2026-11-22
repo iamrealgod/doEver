@@ -1,6 +1,6 @@
 # DoEver · 天上地下，无所不能
 
-三端独立安装、启动和发布。
+三端独立安装、启动和发布。后端连接本机 PostgreSQL 并自动建表，开发环境默认调用云端模型，朗读成品保存到本机。Web 创作助手通过独立访问码开放对话和媒体生成。
 
 | 目录 | 技术栈 | 入口与职责 |
 | --- | --- | --- |
@@ -8,6 +8,12 @@
 | doever-web | React 18、TypeScript 5、Vite 7、React Router 7、Axios | src/main.tsx 管理布局、路由、懒加载、404 和错误边界。请求拦截器与 useFeedback 统一管理提示和并发加载状态 |
 | doever-mini | Taro 4.3.3、React 18、TypeScript 5、Webpack 5 | src/app.config.ts 注册首页、我的和按需加载的工具分包。开发联调页保留在 check/test/index |
 | design | 已有品牌资产和设计规范 | 两端保留所用资源副本，构建不依赖其他目录 |
+
+## Web 作品集
+
+首页 `/` 展示 15 个可用作品，支持分类、关键词搜索和列表切换。关于页 `/about` 自动统计已上线数量，个人资料、实验状态及联系方式由 `doever-web/src/profile.ts` 维护。联系方式填写完整链接（邮箱用 mailto:），留空隐藏。
+
+原接口联调页移至 `/test`，已有语音工具继续使用 `/tts`。生产构建为各工具生成带标题、简介、Open Graph 和 WebApplication 结构化数据的目录首页。部署时先匹配静态文件与目录 index.html，再将其他前端路由回退到根 index.html，API 独立处理。分享平台对相对路径和 SVG 封面的支持不同，部署后需检查抓取结果。
 
 ## 工具清单
 
@@ -27,6 +33,7 @@
 | 儿童创意乐园 | `/kids/` | 不提供 | 创作、解谜、探索三个海湾，共九款游戏。原像素画板 `/pixel/` 自动进入乐园中的画板 |
 | 随机提问 | `/random/` | 不提供 | 四个主题 40 道题，同轮不重复，可回看上一题、检索答案并对照重答 |
 | 图片压缩 | `/compress/` | `compress/edit/index` | 按每张 1–20480 KB 上限自动试压，或指定画质、长边。Web 支持拖动分界线对照、放大和 ZIP 下载，小程序按住看原图、批量存相册 |
+| 证件照制作 | `/id-photo/` | `id-photo/edit/index` | 5 种常用规格或自定义像素。拖动、缩放、旋转、纯色换底。单张可限 10–500 KB，六寸相纸自动排版，附裁切标记 |
 
 便签、随机提问的单条内容上限为 5 万字符，支持 Ctrl/⌘ + Enter 保存、撤销最近一次删除和导出 TXT。草稿保存在当前标签页，已保存数据保存在当前浏览器，不按访问码隔离。共用设备时留意隐私，清理站点数据前请导出重要内容。
 
@@ -54,6 +61,13 @@ AI 创作助手回复下方的「轻阅读」在原对话上方打开排版视�
 
 [设计取舍与验收清单](docs/kids.md)
 
+### 本机图片处理
+
+- 两端接受 JPG、PNG、WebP，导出静态 JPG，透明处铺白。Web 可选择、拖入或粘贴图片，单张最多 25 MiB、4000 万像素，压缩每批最多 10 张。小程序可拍照或从相册选择，单张最多 20 MiB、2400 万像素，压缩每批最多 9 张。原图和成品不上传，分享使用静态封面。微信可能暂存本地文件。
+- 1 KB 按 1024 字节计算。压缩会先限制长边，达到画质下限仍超标时等比缩小。固定画质只限制长边，转码可能让小文件变大。Web 的「压缩」也可以直接读取创作助手对话和资产库里的可用图片，复用已有作品授权，原图只在浏览器中处理。对象存储需允许站点跨域 GET，读取失败可下载后手选。
+- 证件照单张严格保留选定像素，无法满足体积时提示放宽上限。自定义宽高各 100–1200 像素，长短边比不超过 2。取景线仅作参考，不做官方合规检测。换底从上方两角估计背景，适合纯色墙面，复杂背景、阴影或相似颜色的衣服可能影响边缘，导出前检查发丝和肩线。整版 1800 × 1200 像素，冲印时选 6 × 4 英寸、无额外裁切或留白。证件照只在独立工具中编辑，不传给助手。
+- 内置示例来自 Unsplash 的[湖畔风景](https://images.unsplash.com/photo-1470770841072-f978cf4d019e)和[正面人像](https://images.unsplash.com/photo-1500648767791-00dcc994a43e)，随项目本地加载。素材使用参见 [Unsplash License](https://unsplash.com/license)。
+
 ### 接入工具
 
 1. 在 [工具清单](doever-web/src/catalog.json) 添加记录。slug 使用唯一小写英文、数字与短横线，path 固定为 `/slug/`。填写 title、category、description、keywords、order、color、cover、icon、platforms、mini、published、recommended、isNew。后两项预留给推荐位和新品标识。
@@ -70,6 +84,7 @@ AI 创作助手回复下方的「轻阅读」在原对话上方打开排版视�
 - dev 使用本机 PostgreSQL，音频保存到 ~/.doever/dev-cloud/audio/，不会读取原数据库或写入生产 OSS。默认端口 18080。小程序模拟器用 npm run dev，单次构建用 TARO_APP_API_URL=http://127.0.0.1:18080/api npm run build。真机不能直接访问电脑回环地址。
 - 后端目录执行 mvn -Dtest=CloudSpeechIT test 会用合成测试图片真实调用三个百炼模型及 DeepSeek，验证识图、合成、转写和复用，产生少量费用。常规 mvn test 使用模拟服务。
 - 本节为 dev 默认值。下文 Ollama、Breeze、SenseVoice、OSS 的部署说明保留给旧方案。明确回退本地推理时设置 DASHSCOPE_ENABLED=false 和 AI_PROVIDER=ollama，并准备好旧引擎及参考音色。prod 没有在本次切换。
+
 
 使用 JDK 21、Maven 3.6.3 或更高版本、Node.js 22.12+ 和 npm 10。以下命令分别从根目录在三个终端执行。首次安装前确认 npm 和 Maven 仓库可用。
 

@@ -1,0 +1,163 @@
+.photo-lab {
+  padding-bottom: calc(192px + env(safe-area-inset-bottom));
+}
+/* Taro 会将小写 px 转成 rpx，触控尺寸使用固定像素。 */
+/* prettier-ignore */
+.photo-lab button {
+  margin: 0;
+  padding: 0 18px;
+  min-height: 48PX;
+  line-height: 48PX;
+  font-size: 15PX;
+}
+.photo-lab .dock button {
+  width: 100%;
+}
+.photo-lab .de-pressed {
+  opacity: 0.65;
+}
+.photo-head button {
+  padding: 0 36px;
+}
+.photo-stage {
+  position: relative;
+  overflow: hidden;
+  margin-top: 24px;
+  border-radius: 32px 32px 0 0;
+  background-color: #dbeafa;
+  background-image:
+    linear-gradient(#fff6 2px, transparent 2px),
+    linear-gradient(90deg, #fff6 2px, transparent 2px);
+  background-size: 40px 40px;
+  padding: 40px 0 16px;
+  text-align: center;
+  color: #224363;
+}
+.photo-hidden {
+  position: absolute;
+  top: 0;
+  left: -200vw;
+}
+.photo-frame {
+  position: relative;
+  margin: auto;
+  border: 12px solid white;
+  background: white;
+}
+.photo-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.photo-guides {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+.photo-guides::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  height: 100%;
+  border-left: 2px dashed #fff8;
+}
+.photo-guides view {
+  position: absolute;
+  width: 100%;
+  border-top: 2px dashed #123c6caa;
+  box-shadow: 0 -2px #ffffff88;
+}
+.photo-guides text {
+  position: absolute;
+  right: 100%;
+  top: -20px;
+  width: 78px;
+  border-radius: 8px 0 0 8px;
+  background: #214e73;
+  color: white;
+  font-size: 24px;
+  line-height: 40px;
+}
+.photo-stamp {
+  margin-top: 20px;
+  font: 500 26px/1.4 monospace;
+}
+.photo-tabs,
+.photo-actions,
+.photo-swatches {
+  display: flex;
+  align-items: center;
+}
+.photo-tabs button,
+.photo-actions button,
+.photo-swatches button {
+  flex: 1;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.photo-tabs button::after,
+.photo-actions button::after,
+.photo-swatches button::after {
+  border: 0;
+}
+.photo-tabs {
+  margin-bottom: 16px;
+  border-radius: 0 0 32px 32px;
+  background: #eef5fb;
+  overflow: hidden;
+}
+.photo-tabs .active {
+  background: #214e73;
+  color: white;
+  font-weight: 600;
+}
+/* prettier-ignore */
+.photo-actions button {
+  font-size: 14PX;
+  color: #214e73;
+}
+.photo-size,
+.photo-limit {
+  border-top: 2px solid #dddedf;
+  min-height: 112px;
+}
+.photo-swatches {
+  margin: 8px 0 24px;
+}
+/* prettier-ignore */
+.photo-swatches button {
+  font-size: 14PX;
+  line-height: 54px;
+}
+.photo-swatches view {
+  margin: 8px auto;
+  width: 64px;
+  height: 64px;
+  line-height: 64px;
+  border-radius: 50%;
+  border: 2px solid #0002;
+  color: white;
+  font-weight: 700;
+}
+.photo-swatches .chosen view {
+  box-shadow:
+    0 0 0 4px #fafaf9,
+    0 0 0 8px #101010;
+}
+.photo-swatches button:first-child view,
+.photo-swatches button:nth-child(2) view,
+.photo-swatches button:last-child view {
+  color: var(--de-primary);
+}
+.photo-limit input {
+  text-align: right;
+}
+.photo-error {
+  color: #b4232a;
+  font-size: 26px;
+  margin-bottom: 16px;
+}

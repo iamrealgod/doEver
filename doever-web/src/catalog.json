@@ -29,7 +29,10 @@
     "color": "#ff5c00",
     "icon": "voice",
     "order": 1,
-    "platforms": ["web", "mini"],
+    "platforms": [
+      "web",
+      "mini"
+    ],
     "recommended": true,
     "isNew": true
   },
@@ -46,7 +49,9 @@
     "color": "#ff5c00",
     "icon": "focus",
     "order": 2,
-    "platforms": ["web"],
+    "platforms": [
+      "web"
+    ],
     "recommended": false,
     "isNew": true
   },
@@ -63,7 +68,9 @@
     "color": "#78583c",
     "icon": "palette",
     "order": 3,
-    "platforms": ["web"],
+    "platforms": [
+      "web"
+    ],
     "recommended": false,
     "isNew": true
   },
@@ -80,7 +87,9 @@
     "color": "#dceadb",
     "icon": "reader",
     "order": 4,
-    "platforms": ["web"],
+    "platforms": [
+      "web"
+    ],
     "recommended": false,
     "isNew": true
   },
@@ -97,7 +106,10 @@
     "color": "#ffcf54",
     "icon": "qr",
     "order": 5,
-    "platforms": ["web", "mini"],
+    "platforms": [
+      "web",
+      "mini"
+    ],
     "recommended": false,
     "isNew": true
   },
@@ -114,7 +126,9 @@
     "color": "#a7d9f0",
     "icon": "weather",
     "order": 6,
-    "platforms": ["web"],
+    "platforms": [
+      "web"
+    ],
     "recommended": false,
     "isNew": true
   },
@@ -131,7 +145,9 @@
     "color": "#ffe287",
     "icon": "notes",
     "order": 7,
-    "platforms": ["web"],
+    "platforms": [
+      "web"
+    ],
     "recommended": false,
     "isNew": true
   },
@@ -148,7 +164,9 @@
     "color": "#284640",
     "icon": "sound",
     "order": 8,
-    "platforms": ["web"],
+    "platforms": [
+      "web"
+    ],
     "recommended": false,
     "isNew": true
   },
@@ -165,7 +183,10 @@
     "color": "#99cdbb",
     "icon": "convert",
     "order": 9,
-    "platforms": ["web", "mini"],
+    "platforms": [
+      "web",
+      "mini"
+    ],
     "recommended": false,
     "isNew": true
   },
@@ -182,7 +203,10 @@
     "color": "#ffdcca",
     "icon": "time",
     "order": 10,
-    "platforms": ["web", "mini"],
+    "platforms": [
+      "web",
+      "mini"
+    ],
     "recommended": false,
     "isNew": true
   },
@@ -199,7 +223,9 @@
     "color": "#88dfed",
     "icon": "kids",
     "order": 11,
-    "platforms": ["web"],
+    "platforms": [
+      "web"
+    ],
     "recommended": false,
     "isNew": true
   },
@@ -216,7 +242,9 @@
     "color": "#ffcf54",
     "icon": "random",
     "order": 12,
-    "platforms": ["web"],
+    "platforms": [
+      "web"
+    ],
     "recommended": false,
     "isNew": true
   },
@@ -245,12 +273,12 @@
     "published": true,
     "cover": "id-photo",
     "path": "/id-photo/",
-    "mini": "",
+    "mini": "/id-photo/edit/index",
     "keywords": "证件照 一寸 二寸 报名 蓝底 白底 红底 换底 换背景 裁剪 排版 打印 冲印",
     "color": "#c5e3ff",
     "icon": "id-photo",
     "order": 14,
-    "platforms": ["web"],
+    "platforms": ["web", "mini"],
     "recommended": false,
     "isNew": true
   }
