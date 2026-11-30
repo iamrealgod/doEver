@@ -2,7 +2,7 @@ PYTHON = .local/env/bin/python
 TWIN_PORT ?= 18080
 export TWIN_PORT
 
-.PHONY: ingest setup update evaluate optimize benchmark
+.PHONY: ingest setup update evaluate optimize benchmark admin report test
 setup:
 	uv venv --allow-existing --python 3.12 .local/env
 	uv pip install --python $(PYTHON) -r requirements.txt
@@ -10,6 +10,8 @@ ingest:
 	$(PYTHON) knowledge.py
 update: ingest
 	$(PYTHON) -c "from evaluate import evaluate; print(evaluate(False))"
+test:
+	$(PYTHON) -m unittest
 evaluate:
 	$(PYTHON) evaluate.py
 	$(PYTHON) compare_sizes.py
@@ -20,3 +22,7 @@ benchmark:
 	$(PYTHON) simulation.py
 optimize:
 	$(PYTHON) natural_eval.py
+admin:
+	$(PYTHON) admin.py
+report:
+	$(PYTHON) report.py
