@@ -2,12 +2,14 @@ PYTHON = .local/env/bin/python
 TWIN_PORT ?= 18080
 export TWIN_PORT
 
-.PHONY: ingest setup update evaluate optimize benchmark admin report test
+.PHONY: ingest setup update evaluate optimize benchmark admin report test export-public
 setup:
 	uv venv --allow-existing --python 3.12 .local/env
 	uv pip install --python $(PYTHON) -r requirements.txt
 ingest:
 	$(PYTHON) knowledge.py
+export-public:
+	$(PYTHON) export_public.py
 update: ingest
 	$(PYTHON) -c "from evaluate import evaluate; print(evaluate(False))"
 test:
