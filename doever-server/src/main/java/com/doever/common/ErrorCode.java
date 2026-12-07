@@ -1,6 +1,10 @@
 package com.doever.common;
 
 public enum ErrorCode {
+    TWIN_TOPIC(14001, "话题已更新，请开始新对话"),
+    TWIN_MODEL(14002, "分身模型暂不可用，请稍后重试"),
+    TWIN_KNOWLEDGE(14003, "公开资料暂不可用，请稍后重试"),
+    TWIN_BUSY(14004, "分身正在回答其他问题，请稍后重试"),
     AGENT_DENIED(13001, "凭证无效、已停用或服务未配置"),
     AGENT_LIMIT(13002, "访问码已过期、模型未授权或今日额度已用完"),
     AGENT_STORAGE(13003, "作品存储未配置或文件不可用"),
