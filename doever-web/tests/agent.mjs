@@ -35,7 +35,7 @@ test("预设角色和独立创作模式", () => {
   );
 });
 
-import { readAgentStream } from "../src/utils/agentStream.ts";
+import { readAgentStream, readTwinStream } from "../src/utils/agentStream.ts";
 import { workProgress } from "../src/pages/agent/data.ts";
 function fragmented(s) {
   const bytes = new TextEncoder().encode(s);
@@ -47,6 +47,46 @@ function fragmented(s) {
     },
   });
 }
+test("分身只显示阶段与答案，保留最终的追问和上下文", async () => {
+  const reply = {
+    answer: "示例",
+    topic: "lf-001",
+    context: "9d803e08-6654-473e-b39c-593af77d732d",
+    suggestions: ["有哪些难点？"],
+  };
+  const frames = [
+    { phase: "intent", text: "隐藏内容" },
+    { phase: "search" },
+    { phase: "compose" },
+    { phase: "answer", text: "示" },
+    { phase: "answer", text: "例" },
+    { phase: "done", reply },
+  ].map((data) =>
+    JSON.stringify({ code: 0, message: "", traceId: "id", data }),
+  );
+  const events = [];
+  const result = await readTwinStream(fragmented(frames.join("\r\n")), (e) =>
+    events.push(e),
+  );
+  assert.deepEqual(result, reply);
+  assert.deepEqual(events, [
+    { phase: "intent" },
+    { phase: "search" },
+    { phase: "compose" },
+    { phase: "answer", text: "示" },
+    { phase: "answer", text: "例" },
+  ]);
+});
+test("分身缺少最终回复或遇到业务异常时不使用部分结果", async () => {
+  const read = (s) => readTwinStream(fragmented(s), () => {});
+  await assert.rejects(
+    read('{"code":0,"data":{"phase":"answer","text":"半句"}}'),
+    /中断/,
+  );
+  await assert.rejects(read('{"code":0,"data":{"phase":"done"}}'), /中断/);
+  await assert.rejects(read('{"code":14001,"data":null}'), /新对话/);
+  await assert.rejects(read('{"code":40000,"data":null}'), /重试/);
+});
 test("流式协议跨 UTF-8 边界、尾行无换行和中断", async () => {
   const events = [],
     frame = (phase, text) => JSON.stringify({ code: 0, data: { phase, text } });

@@ -1,0 +1,357 @@
+.fei-chat {
+  position: fixed;
+  right: clamp(14px, 2vw, 32px);
+  bottom: calc(16px + var(--fei-inset, 0px) + env(safe-area-inset-bottom));
+  z-index: 950;
+  color: #191917;
+  font: 15px/1.65 var(--de-font-sans);
+  text-align: left;
+  & * {
+    box-sizing: border-box;
+  }
+  & button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    padding: 6px;
+  }
+  & button:disabled {
+    opacity: 0.42;
+    cursor: default;
+  }
+  & button:focus-visible,
+  & form:focus-within {
+    outline: 2px solid #ff5c00;
+  }
+  & .fei-launch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--de-ink);
+    color: var(--de-paper);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 16px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 2px white,
+      0 5px 20px #15120730;
+    transition: transform 0.18s;
+  }
+  & .fei-launch:hover {
+    transform: translateY(-3px);
+  }
+  & section {
+    position: absolute;
+    right: 0;
+    bottom: 72px;
+    display: flex;
+    flex-direction: column;
+    width: min(420px, 94vw, calc(100vw - 28px));
+    height: min(
+      632px,
+      calc(var(--fei-height, 100dvh) - 100px - env(safe-area-inset-bottom))
+    );
+    background: white;
+    border: 1px solid #0001;
+    box-shadow: 0 16px 70px #22190621;
+    border-radius: 22px;
+    overflow: hidden;
+  }
+  & .fei-head,
+  & form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  & .fei-head {
+    gap: 4px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #eee;
+  }
+  & .fei-head strong {
+    margin-left: 4px;
+    flex: 1;
+  }
+  & .fei-head button {
+    min-height: 36px;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  & .fei-log,
+  & .fei-history {
+    position: relative;
+    flex: 1;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 20px 16px;
+    overflow-wrap: anywhere;
+  }
+  & .fei-history button {
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--de-line);
+    font-size: 14px;
+    white-space: nowrap;
+    text-align: left;
+  }
+  & .fei-history button span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  & .fei-history button:last-of-type {
+    justify-content: center;
+    color: var(--de-danger);
+    border: 0;
+  }
+  & .fei-history button:hover,
+  & .fei-head button:enabled:hover {
+    background: var(--de-subtle);
+  }
+  & .fei-turn {
+    margin-bottom: 16px;
+  }
+  & .fei-welcome,
+  & .fei-me {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    border-radius: 4px 16px 16px;
+    background: #f5f5f2;
+    padding: 11px 15px;
+    margin: 0 0 14px;
+    width: fit-content;
+    max-width: 90%;
+  }
+  & .fei-me {
+    background: #191917;
+    color: white;
+    margin-left: auto;
+    border-radius: 16px 4px 16px 16px;
+  }
+  & .fei-thinking {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--de-secondary);
+    font-size: 14px;
+  }
+  & .fei-thinking::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--de-brand);
+  }
+  & .fei-error {
+    color: var(--de-secondary);
+    font-size: 13px;
+  }
+  & .fei-actions {
+    display: flex;
+    gap: 8px;
+    margin: 4px 0 0 -6px;
+  }
+  & .fei-actions button,
+  & .copy-answer {
+    color: var(--de-secondary);
+    font-size: 13px;
+  }
+  & .copy-answer svg {
+    width: 16px;
+    height: 16px;
+  }
+  & .fei-actions button:hover,
+  & .copy-answer:hover,
+  & a {
+    color: var(--de-accent);
+  }
+  & .answer-text {
+    color: #302f2b;
+    line-height: 1.78;
+    & strong {
+      font-weight: 650;
+      color: var(--de-ink);
+    }
+    & li::marker {
+      color: var(--de-accent);
+      font-weight: 600;
+    }
+    & li + li {
+      margin-top: 6px;
+    }
+    & p,
+    & h3,
+    & ol,
+    & ul,
+    & figure,
+    & blockquote {
+      margin: 8px 0;
+    }
+    & h3 {
+      font-size: 16px;
+    }
+    & ol,
+    & ul {
+      padding-left: 20px;
+    }
+    & blockquote {
+      border-left: 2px solid var(--de-brand);
+      color: var(--de-secondary);
+      padding-left: 12px;
+    }
+    & code {
+      font: 13px/1.6 var(--de-font-mono);
+      background: var(--de-subtle);
+    }
+    & figure {
+      font-size: 13px;
+      background: var(--de-subtle);
+      padding: 0 12px;
+      border-radius: 8px;
+    }
+    & figure > div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    & pre,
+    & .table-wrap {
+      margin: 0;
+      overflow: auto;
+      padding-bottom: 8px;
+    }
+    & table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      overflow-wrap: normal;
+    }
+    & th,
+    & td {
+      border: 1px solid var(--de-line);
+      padding: 4px 8px;
+      min-width: 72px;
+    }
+  }
+  & .fei-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  & .fei-topics button {
+    max-width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+    text-align: left;
+    text-wrap: pretty;
+    border: 1px solid #ffd6bc;
+    color: #a53800;
+    border-radius: 20px;
+    margin: 0;
+    padding: 6px 12px;
+    font-size: 14px;
+  }
+  & .fei-topics button:hover {
+    background: #fff0e6;
+  }
+  & form {
+    border: 1px solid #ddd;
+    border-radius: 16px;
+    padding: 7px;
+    margin: 10px 14px 0;
+  }
+  & input {
+    outline: none;
+    min-width: 0;
+    flex: 1;
+    border: none;
+    background: white;
+    color: #111;
+    font: inherit;
+    font-size: 16px;
+    padding: 5px;
+  }
+  & form button {
+    background: #161616;
+    color: white;
+    border-radius: 12px;
+    width: 38px;
+    height: 38px;
+    font: 22px/1 sans-serif;
+  }
+  & small {
+    display: block;
+    font-size: 12px;
+    color: var(--de-muted);
+    text-align: center;
+    padding: 9px 0;
+  }
+}
+
+@media (max-height: 520px) {
+  .fei-chat:has([role="dialog"]) {
+    & .fei-launch {
+      display: none;
+    }
+    & section {
+      bottom: 0;
+      height: calc(
+        var(--fei-height, 100dvh) - 32px - env(safe-area-inset-bottom)
+      );
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fei-chat .fei-thinking::before {
+    animation: fei-pulse 0.8s ease-in-out infinite alternate;
+  }
+}
+@keyframes fei-pulse {
+  to {
+    opacity: 0.45;
+    transform: scale(0.7);
+  }
+}
+
+/* Keep drawing and editing controls reachable across the full workspace. */
+@media (max-width: 1399px) {
+  .studio + .fei-chat:not(:has([role="dialog"])) {
+    position: absolute;
+    top: 21px;
+    right: calc(5% + 104px);
+    bottom: auto;
+    & .fei-launch {
+      width: 42px;
+      height: 42px;
+      box-shadow: none;
+      & img {
+        display: none;
+      }
+    }
+    @media (max-width: 760px) {
+      top: 13px;
+    }
+  }
+}
+@media (max-width: 920px) {
+  #root:has(.workspace .timeline) .fei-chat:not(:has([role="dialog"])) {
+    bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fei-chat .fei-launch {
+    transition: none;
+  }
+}

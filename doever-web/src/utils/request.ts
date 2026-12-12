@@ -1,7 +1,11 @@
 import axios from "axios";
 import { API_URL } from "@/constants";
 import { feedback } from "@/hooks/useFeedback";
-import type { AgentStreamOptions, ApiResponse } from "@/types";
+import type {
+  AgentStreamOptions,
+  ApiResponse,
+  TwinStreamOptions,
+} from "@/types";
 
 export class RequestError extends Error {
   constructor(
@@ -135,7 +139,36 @@ function localURL(address: string) {
   return url;
 }
 
-import { readAgentStream } from "@/utils/agentStream";
+import { readAgentStream, readTwinStream } from "@/utils/agentStream";
+
+export async function streamTwin({
+  signal,
+  onChunk,
+  ...body
+}: TwinStreamOptions) {
+  const abort = AbortSignal.any([signal, AbortSignal.timeout(120000)]);
+  try {
+    const response = await fetch(
+      API_URL.replace(/\/$/, "") + "/twin/chat/stream",
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+        headers: { "Content-Type": "application/json" },
+        signal: abort,
+        redirect: "error",
+        credentials: "omit",
+      },
+    );
+    if (!response.body) throw Error("分身暂时无法回答，请重试。");
+    return await readTwinStream(response.body, onChunk);
+  } catch (error) {
+    if (signal.aborted) throw Error("已停止生成");
+    if (abort.aborted) throw Error("回答超时，请重试。");
+    if (error instanceof TypeError || error instanceof SyntaxError)
+      throw Error("分身连接中断，请重试。");
+    throw error;
+  }
+}
 export async function streamAgent({
   tools,
   code,

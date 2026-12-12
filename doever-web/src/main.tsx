@@ -1,3 +1,4 @@
+import Twin from "@/components/Twin";
 import { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -6,6 +7,7 @@ import {
   Route,
   Link,
   Navigate,
+  useMatch,
 } from "react-router-dom";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { useFeedback } from "@/hooks/useFeedback";
@@ -53,6 +55,8 @@ const Portfolio = lazy(() => import("@/pages/Portfolio"));
 const Kids = lazy(() => import("@/pages/tools/kids"));
 function Layout() {
   const { pending, message } = useFeedback();
+  const inPark = useMatch("/kids/*");
+  const oldEditor = useMatch("/pixel");
   return (
     <>
       <Routes>
@@ -99,6 +103,7 @@ function Layout() {
           }
         />
       </Routes>
+      {!inPark && !oldEditor && <Twin />}
       <div role="status">{pending ? "请求中…" : message}</div>
     </>
   );

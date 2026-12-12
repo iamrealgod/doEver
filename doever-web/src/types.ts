@@ -179,3 +179,28 @@ export interface AgentPickerProps {
   hostName?: string;
   configure?: () => void;
 }
+
+export type TwinReply = {
+  answer: string;
+  topic: string;
+  context?: string;
+  suggestions?: string[];
+};
+export type TwinStreamEvent =
+  | { phase: "intent" | "search" | "compose" }
+  | { phase: "answer"; text: string };
+export type TwinStreamOptions = {
+  question: string;
+  topic: string;
+  trail: string[];
+  context?: string;
+  signal: AbortSignal;
+  onChunk: (chunk: TwinStreamEvent) => void;
+};
+export type TwinTurn = {
+  question: string;
+  answer: string;
+  reply?: TwinReply;
+  phase?: TwinStreamEvent["phase"] | "connecting";
+  error?: string;
+};
