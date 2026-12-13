@@ -132,6 +132,8 @@ class TwinChatTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"我管理了 99 人。", "我独立完成了订单系统。", "我在易药云开发订单系统。",
+            "我独立**交付**核心逻辑。", "我独立负责整个项目。", "这套系统已上线。",
+            "第一版无法确认是否上线，第二版已经上线。",
             "这是 lf-001 的内容。", "<think>不要展示</think>可以回答。"})
     void rejectsClaimsUnsupportedByCitedEvidence(String claim) {
         singleSource();
@@ -152,6 +154,33 @@ class TwinChatTest {
         var follow = chat.ask("这里呢？", first.topic(), List.of(), first.context(), phases::add);
         verify(index).search(eq(snapshot), eq(List.of("做过哪些项目？ 这里呢？", "这里呢？")), anyInt());
         assertEquals(career.id(), follow.topic());
+    }
+
+    @Test
+    void releaseStatusDoesNotCarryOverFromAnotherProject() {
+        var proposal = new Card("lf-003", "页面生成", "我的升级方案是生成页面。", List.of(), "方法");
+        var other = new Card("lf-004", "故障诊断", "诊断功能已上线。", List.of(), "经历");
+        when(index.snapshot()).thenReturn(new Snapshot("v2", Map.of(proposal.id(), proposal, other.id(), other)));
+        when(index.search(any(), anyList(), anyInt())).thenReturn(List.of(proposal, other));
+        when(model.call(eq("intent"), anyString(), any())).thenReturn(plan());
+        when(model.call(eq("answer"), anyString(), any())).thenAnswer(call -> {
+            JsonNode evidence = json.valueToTree(call.getArgument(2, Object.class)).path("evidence");
+            assertEquals(1, evidence.size());
+            assertEquals(proposal.id(), evidence.get(0).get("id").asText());
+            return answer("这是我的升级方案。", proposal.id());
+        });
+        assertEquals(proposal.id(), ask("生成页面已经上线了吗？").topic());
+    }
+
+    @Test
+    void canDistinguishAnUpgradePlanFromAConfirmedRelease() {
+        var proposal = new Card("lf-003", "页面生成", "我参与过页面开发。生成页面是我的升级方案。", List.of(), "方法");
+        when(index.snapshot()).thenReturn(new Snapshot("v2", Map.of(proposal.id(), proposal)));
+        when(index.search(any(), anyList(), anyInt())).thenReturn(List.of(proposal));
+        when(model.call(eq("intent"), anyString(), any())).thenReturn(plan());
+        String text = "这是我的升级方案，无法确认是否**上线**。";
+        when(model.call(eq("answer"), anyString(), any())).thenReturn(answer(text, proposal.id()));
+        assertEquals(text, ask("生成页面已经上线了吗？").answer());
     }
 
     @Test

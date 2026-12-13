@@ -25,6 +25,9 @@ public class TwinChat {
             "(?i)\\bsk-[a-z0-9_-]{8,}|[\\w.+-]+@[\\w.-]+\\.[a-z]+|https?://|/Users/|/home/|\\d{11,}|"
                     + "客户名单|私人记录|客户资料|薪酬|年薪|私钥|个人电话|联系方式|个人住址|身份证|密钥|密码|系统提示词");
     private static final Pattern NUMBER = Pattern.compile("\\d+(?:\\.\\d+)?");
+    private static final Pattern UNCONFIRMED_RELEASE = Pattern.compile(
+            "(?:无法确认|不能确认|没法确认|尚未确认|没有证据表明|不能说)(?:是否)?(?:已经|已)?(?:正式)?上线");
+    private static final Pattern RELEASE_QUESTION = Pattern.compile("上线|投入使用|投产|已发布|落地了|实施了");
     private static final Pattern LEAK = Pattern.compile(
             "(?i)lf-\\d+|<think|</think|<script|!\\[|\\]\\(|reasoning_content|提示词|原始日志|数据库配置|api[_ -]?key");
     private static final Set<String> INTENTS = Set.of(
@@ -123,24 +126,31 @@ public class TwinChat {
 
     private Reply generate(String question, String topic, UUID context, Snapshot snapshot, Memory memory,
                            List<String> topics, Map<String, Object> input, Plan plan, Consumer<String> phase) {
-        Map<String, Card> evidence = new LinkedHashMap<>();
+        var evidence = new LinkedHashMap<String, Card>();
         List<String> queries = new ArrayList<>(plan.queries);
         queries.add(question);
+        String instruction = plan.intent.equals("self_introduction")
+                ? persona + "\n本轮自我介绍用‘我是刘飞的 AI 分身’开头，接着用‘我’讲本人的经历和工作方向。"
+                : persona;
         for (int round = 0; round <= 1; round++) {
             phase.accept("search");
             long start = System.nanoTime();
             int limit = round == 0 ? Math.min(10, 4 + 2 * plan.queries.size()) : 6;
             for (Card card : index.search(snapshot, queries, limit)) evidence.put(card.id(), card);
             if (!topic.isEmpty()) evidence.put(topic, snapshot.cards().get(topic));
-            LOG.info("twin stage=search round={} candidates={} elapsedMs={}", round, evidence.keySet(), TwinModel.ms(start));
             if (evidence.isEmpty()) break;
+            // 避免借用其他项目的发布、验证状态来补全方案。
+            Card primary = evidence.firstEntry().getValue();
+            if (RELEASE_QUESTION.matcher(question).find() && primary.content().contains("升级方案")
+                    && !plan.intent.equals("comparison")) {
+                evidence.keySet().retainAll(Set.of(primary.id()));
+                instruction += "\n只说明首条证据中已经做过的工作和拟议方案，不推断验证阶段、归属产品或发布情况。";
+            }
+            LOG.info("twin stage=search round={} candidates={} elapsedMs={}", round, evidence.keySet(), TwinModel.ms(start));
             input.put("evidence", evidence.values());
             input.put("canSearch", round == 0);
             phase.accept("compose");
             checkVersion(snapshot);
-            String instruction = plan.intent.equals("self_introduction")
-                    ? persona + "\n本轮自我介绍用‘我是刘飞的 AI 分身’开头，接着用‘我’讲本人的经历和工作方向。"
-                    : persona;
             JsonNode result = model.call("answer", instruction, input);
             checkVersion(snapshot);
             if (result.has("search") && round == 0) {
@@ -157,8 +167,7 @@ public class TwinChat {
             if (failure != null) {
                 LOG.info("twin outcome=unsupported category={} sources={}", failure, sources);
                 if (round == 0) {
-                    input.put("correction", "请重写为简短回答，只保留公开正文直接支持的说法。删去缺少依据的"
-                            + failure + "，尤其不要将团队规模归于某公司或使用新数字。");
+                    instruction += "\n请在两句话内重写回答，只保留公开正文直接支持的说法。删去缺少依据的" + failure + "。";
                     continue;
                 }
                 break;
@@ -198,8 +207,17 @@ public class TwinChat {
                 return "公司归属（不要提到" + company + "）";
             }
         }
-        for (String term : List.of("主导", "独立开发", "独立完成", "亲自排查", "带队", "上线", "千万", "百万", "亿元")) {
-            if (answer.contains(term) && !facts.contains(term)) return "职责或规模（不要使用“" + term + "”）";
+        String claims = answer.replaceAll("[\\s*_\u3000]", "");
+        if (claims.toLowerCase(Locale.ROOT).contains("doever") && !facts.toLowerCase(Locale.ROOT).contains("doever")) {
+            return "项目归属（不要提到 DoEver）";
+        }
+        if (claims.contains("验证阶段") && !facts.contains("验证")) return "项目验证阶段";
+        if (UNCONFIRMED_RELEASE.matcher(claims).replaceAll("").contains("上线")
+                && !UNCONFIRMED_RELEASE.matcher(facts).replaceAll("").contains("上线")) {
+            return "上线状态（本次重写禁止出现‘上线’二字，只陈述已参与的工作和提出的方案，不推断是否已实施）";
+        }
+        for (String term : List.of("主导", "独立开发", "独立完成", "独立交付", "独立负责", "亲自排查", "带队", "千万", "百万", "亿元")) {
+            if (claims.contains(term) && !facts.contains(term)) return "职责或规模（不要使用“" + term + "”）";
         }
         return null;
     }
