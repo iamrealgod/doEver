@@ -338,3 +338,13 @@ npm run lint && npm run typecheck && npm test && npm run build
 npm run typecheck && npm run build
 # 使用微信开发者工具检查、预览并上传 dist
 ```
+
+## 刘飞的 AI 分身
+
+打开 Web 右下角的「分身」。可停止、复制、重新生成、追问和切换本页历史。刷新或清空会删除浏览器里的分身对话。小程序没有分身入口。分身独立于创作助手的访问码和历史。
+
+先在 twin 目录执行 `make setup`，在本机 Ollama 安装 bge-m3 后运行 `make export-public`。从 doever-server 启动时 dev 默认加载导出的独立公开索引。在已有的服务端本地配置中填写 `dashscope.api-key` 或使用 `DASHSCOPE_API_KEY`。默认千问 Flash 开启思考做意图分析，Plus 根据公开证据生成。问题、近期对话和公开候选可能发往百炼并产生费用，请勿输入敏感信息。本机私有索引用 `make update` 单独更新，不发往云端。
+
+`POST /api/twin/chat` 接受 JSON `{"question":"做过哪些项目？"}`。问题非空、最多 500 字符。成功 data 为 `{answer,topic,context,suggestions}`，追问传回 topic、context，可传最近 12 个非空话题编号 trail。`POST /api/twin/chat/stream` 使用相同输入，逐行返回标准 `code/message/data/traceId` 响应，data 含 phase、text、reply。14001 为话题或会话已失效，14002 模型不可用，14003 公开索引不可用，14004 并发已满，40000 参数不合法。部署和授权撤回见下方运行说明。
+
+[分身架构、运行和审核](docs/twin.md) · [阶段验收与进度](docs/progress.md) · [评测摘要](docs/twin-results.json)
