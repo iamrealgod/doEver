@@ -4,6 +4,10 @@ import { profile as p, contacts } from "@/profile";
 import { projects } from "@/projects";
 import Network from "@/components/Network";
 const Portrait = lazy(() => import("@/components/Portrait"));
+const publishedCount =
+  projects.filter((project) => project.published).length +
+  p.experiments.filter((experiment) => experiment.published).length;
+
 function text(items: string[]) {
   return items.map((item) => (
     <p key={item}>
@@ -165,18 +169,18 @@ export default function About() {
           做一些有意思的事<span>.</span>
         </h2>
         <div className="experiments">
-          {p.experiments.map(([title, en, body, tags, status], i) => (
-            <div key={en}>
+          {p.experiments.map((experiment, i) => (
+            <div key={experiment.en}>
               <div className="cover">
-                <img src={"/portfolio/ai" + i + ".svg"} alt="" />
+                <img src={experiment.cover} alt="" />
                 <b>
-                  0{i + 1} / {status}
+                  0{i + 1} / {experiment.published ? "已上线" : "探索中"}
                 </b>
               </div>
-              <code>{en}</code>
-              <h3>{title}</h3>
-              <p>{body}</p>
-              <code>{tags}</code>
+              <code>{experiment.en}</code>
+              <h3>{experiment.title}</h3>
+              <p>{experiment.body}</p>
+              <code>{experiment.tags}</code>
             </div>
           ))}
         </div>
@@ -236,11 +240,7 @@ export default function About() {
             从第一个开始<span>.</span>
           </h2>
           <strong className="progress">
-            {String(projects.filter((x) => x.published).length).padStart(
-              3,
-              "0",
-            )}{" "}
-            <span>/</span> 100
+            {String(publishedCount).padStart(3, "0")} <span>/</span> 100
           </strong>
           <code>Ideas shipped.</code>
         </div>

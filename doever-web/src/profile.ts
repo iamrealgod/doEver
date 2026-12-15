@@ -64,8 +64,8 @@ export const profile = {
     [
       "04 / AI × Business",
       "AI 与商业应用",
-      "探索 AI 在医疗器械、企业 SaaS、在线教育、运营增长和研发效能等真实业务场景中的应用，让技术能够解决具体问题。",
-      "Document Intelligence · AI Assistant · Workflow · Automation",
+      "我在企业 SaaS、在线教育、运营增长和研发提效等场景中探索 AI 的用法。比如，让业务人员用一句话查库存，帮工程师从日志中定位故障。",
+      "AI Assistant · Workflow · Automation",
     ],
   ],
   expertise: [
@@ -95,27 +95,30 @@ export const profile = {
     ],
   ],
   experiments: [
-    [
-      "AI 智能故障诊断",
-      "AI DIAGNOSTIC AGENT",
-      "输入一个 Trace ID，让智能体自动关联服务器日志、检索项目源码、分析数据库信息，定位异常原因，并用普通人能够理解的语言给出解释。",
-      "AgentScope · MCP · SLS · Code Retrieval",
-      "探索中",
-    ],
-    [
-      "对话式企业系统",
-      "CONVERSATIONAL SAAS",
-      "尝试让用户通过自然语言完成业务操作。创建销售单、查询库存、分析经营数据，让复杂的企业软件拥有更自然的交互方式。",
-      "LLM · Function Calling · Structured Output · Workflow",
-      "探索中",
-    ],
-    [
-      "医疗器械智能识别",
-      "MEDICAL DOCUMENT INTELLIGENCE",
-      "探索利用多模态大模型识别医疗器械标签、注册证、产品信息与 UDI 追溯码，减少重复录入，提高信息处理效率。",
-      "Multimodal · OCR · Vision Language Model",
-      "探索中",
-    ],
+    {
+      title: "AI 智能故障诊断",
+      en: "AI DIAGNOSTIC AGENT",
+      body: "输入一个 Trace ID，让智能体自动关联服务器日志、检索项目源码、分析数据库信息，定位异常原因，并用普通人能够理解的语言给出解释。",
+      tags: "AgentScope · MCP · SLS · Code Retrieval",
+      cover: "/portfolio/ai0.svg",
+      published: false,
+    },
+    {
+      title: "对话式企业系统",
+      en: "CONVERSATIONAL SAAS",
+      body: "尝试让用户通过自然语言完成业务操作。创建销售单、查询库存、分析经营数据，让复杂的企业软件拥有更自然的交互方式。",
+      tags: "LLM · Function Calling · Structured Output · Workflow",
+      cover: "/portfolio/ai1.svg",
+      published: false,
+    },
+    {
+      title: "个人AI分身",
+      en: "PERSONAL AI TWIN",
+      body: "我为什么做 DoEver？平时怎么用 AI 写代码？我的 AI 分身会根据我公开的工作经历和项目资料回答，也能接着上一个话题聊下去。",
+      tags: "RAG · Hybrid Search · Qwen",
+      cover: "/twin.svg",
+      published: true,
+    },
   ],
 };
 export const contacts = { Email: "", GitHub: "", WeChat: "", Blog: "" };

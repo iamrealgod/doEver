@@ -601,6 +601,11 @@
     .experiments {
       grid-template-columns: repeat(3, 1fr);
     }
+    .experiments img[src="/twin.svg"] {
+      height: 100%;
+      padding: 10% 0;
+      background: #e3e4df;
+    }
     .experiments code {
       font-size: 12px;
     }
