@@ -1,9 +1,61 @@
-.reader {
-  padding-bottom: 160px;
+.reader.with-dock {
+  padding-bottom: calc(232px + env(safe-area-inset-bottom));
+}
+.reader .dock {
+  border-top: 2px solid #eaeae6;
+}
+.reader .dock .hint {
+  text-align: center;
+  margin-bottom: 14px;
+}
+.reader .dock .ocr-error {
+  margin: 0;
+  font-size: 26px;
+  text-align: center;
+}
+.reader .modes {
+  background: #ecece9;
+  border-radius: 24px;
+  padding: 8px;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.reader .modes button {
+  background: transparent;
+  padding: 14px;
+  line-height: 1.4;
+  font-size: 32px;
+  font-weight: 600;
+  margin: 0;
+}
+.reader .modes button::after,
+.reader .preview::after {
+  border: none;
+}
+.reader .modes text {
+  display: block;
+  font-size: 24px;
+  font-weight: normal;
+  color: #656562;
+}
+.reader .modes .chosen {
+  background: #101010;
+  color: #fff;
+}
+.reader .chosen text {
+  color: #ffb888;
+}
+.reader .browser {
+  overflow-wrap: anywhere;
+}
+.reader .browser text {
+  font-size: 28px;
+  color: #a23800;
+  word-break: break-all;
 }
 .source {
   margin: 20px 0;
-  height: clamp(210px, 24vh, 370px);
+  height: clamp(172px, 18vh, 320px);
   width: 100%;
   font-size: 32px;
   line-height: 1.65;
@@ -13,7 +65,7 @@
   gap: 36px;
 }
 .actions .inline {
-  height: 76px;
+  height: 96px;
 }
 .upload {
   transform: rotate(180deg);
@@ -24,52 +76,71 @@
   color: #696965;
   font-size: 26px;
 }
-.voice {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  height: 104px;
-  border-radius: 20px;
-  background: #fff;
-  border: 2px solid #dededb;
+.reader .voice {
+  padding: 22px 16px;
+  border-top: 2px solid #e4e4e1;
+  word-break: break-word;
 }
-.voice.picked {
-  border-color: #ff5c00;
+.reader .voice.picked {
+  box-shadow: inset 6px 0 #ff5c00;
   background: #fff5ed;
 }
-.voice:not(.picked) .bars view {
-  background: #101010;
+.reader .role {
+  min-height: 96px;
+  gap: 24px;
 }
-.settings {
-  margin-top: 32px;
+.reader .role text {
+  font-size: 24px;
+  color: #a23800;
 }
-.settings .task {
-  padding: 14px 0;
-}
-.settings .hint {
+.reader .role .hint {
   margin-top: 6px;
 }
-.phones {
-  width: 28px;
-  height: 26px;
-  border: 4px solid;
-  border-bottom: 0;
-  border-radius: 20px 20px 0 0;
-  position: relative;
+.reader .groove {
+  border-radius: 50%;
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  background: radial-gradient(
+    circle,
+    #fff 0 6%,
+    #cacac7 7% 30%,
+    #292929 31% 54%,
+    #404040 55% 57%,
+    #161616 58% 100%
+  );
 }
-.phones:before,
-.phones:after {
-  content: "";
-  position: absolute;
-  bottom: -4px;
-  width: 7px;
-  height: 14px;
-  border-radius: 4px;
+.reader .picked .groove {
+  background: radial-gradient(
+    circle,
+    #fff 0 6%,
+    #ff5c00 7% 30%,
+    #292929 31% 54%,
+    #404040 55% 57%,
+    #161616 58% 100%
+  );
+}
+.reader .preview {
+  margin: 0;
+  padding: 0 12px;
+  background: transparent;
+  font-size: 28px;
+  color: #a23800;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.reader .preview .triangle {
+  border-top-width: 13px;
+  border-bottom-width: 13px;
+  border-left-width: 20px;
+  margin: 0;
+}
+.reader .preview .square {
+  width: 20px;
+  height: 20px;
   background: currentColor;
-}
-.phones:after {
-  right: 0;
 }
 .reader .url-source {
   height: 150px;

@@ -11,7 +11,15 @@ export interface TestResult {
 export interface Voice {
   id: string;
   name: string;
+  description: string;
   previewUrl: string;
+}
+export interface SpeechQuota {
+  maxUses: number;
+  usedUses: number;
+  maxMinutes: number;
+  usedSeconds: number;
+  maxMinutesPerTask: number;
 }
 export interface SpeechTask {
   sourceUrl: string | null;

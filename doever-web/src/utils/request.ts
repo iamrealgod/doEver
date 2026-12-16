@@ -60,6 +60,15 @@ export async function request<T>(config: import("axios").AxiosRequestConfig) {
   return (await client.request<ApiResponse<T>>(config)).data;
 }
 
+export async function readSpeechAudio(path: string) {
+  const { data } = await axios.get<Blob>(API_URL + path, {
+    responseType: "blob",
+    timeout: 60000,
+  });
+  if (data.type !== "audio/mpeg" || !data.size) throw Error("音频不可用");
+  return data;
+}
+
 export async function agentRequest<T>(
   path: string,
   token: string,

@@ -7,11 +7,16 @@ import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.*;
-import org.junit.jupiter.api.io.TempDir;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.web.client.RestClientCustomizer;
+import org.springframework.context.annotation.Bean;
+import org.springframework.mock.http.client.MockClientHttpResponse;
+import org.springframework.http.HttpStatus;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -24,17 +29,58 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @Import(TestDatabase.class)
-@SpringBootTest(properties = "tts.access-code=test-code")
+@SpringBootTest(properties = {"tts.access-code=test-code", "dashscope.api-key=stub"})
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 class TtsTest {
-    @TempDir static Path voices;
+    static volatile CountDownLatch gate;
+    @Autowired com.doever.service.TtsAccess access;
+    @TestConfiguration
+    static class MockCloud {
+        @Bean
+        RestClientCustomizer fakeQwen() {
+            return builder -> builder.requestInterceptor((request, body, execution) -> {
+                String host = request.getURI().getHost();
+                if ("127.0.0.1".equals(host)) return execution.execute(request, body);
+                if ("dashscope.aliyuncs.com".equals(host)) {
+                    var mapper = new ObjectMapper();
+                    var input = mapper.readTree(body);
+                    assertEquals("qwen3-tts-flash", input.path("model").asText());
+                    assertEquals("Chinese", input.at("/input/language_type").asText());
+                    assertEquals("Bearer stub", request.getHeaders().getFirst("Authorization"));
+                    String text = input.at("/input/text").asText();
+                    requests.add(org.slf4j.MDC.get("traceId") + ":" + input.at("/input/voice").asText() + ":" + text);
+                    if (text.contains("等待")) {
+                        try {
+                            gate.await(5, java.util.concurrent.TimeUnit.SECONDS);
+                        } catch (InterruptedException ex) {
+                            Thread.currentThread().interrupt();
+                            throw new IOException(ex);
+                        }
+                    }
+                    if (text.contains("模拟失败")) return new MockClientHttpResponse(new byte[0], HttpStatus.BAD_GATEWAY);
+                    int samples = text.contains("超长") ? 1440001 : text.contains("一分钟") ? 1440000 : 2400;
+                    String url = "https://dashscope-result-bj.oss-cn-beijing.aliyuncs.com/" + samples;
+                    var result = new MockClientHttpResponse(mapper.writeValueAsBytes(java.util.Map.of(
+                            "output", java.util.Map.of("audio", java.util.Map.of("url", url)))), HttpStatus.OK);
+                    result.getHeaders().setContentType(MediaType.APPLICATION_JSON);
+                    return result;
+                }
+                assertEquals("dashscope-result-bj.oss-cn-beijing.aliyuncs.com", host);
+                assertNull(request.getHeaders().getFirst("Authorization"));
+                int samples = Integer.parseInt(request.getURI().getPath().substring(1));
+                var wav = ByteBuffer.allocate(44 + samples * 2).order(ByteOrder.LITTLE_ENDIAN);
+                wav.putInt(0, 0x46464952).putInt(8, 0x45564157).putShort(20, (short) 1).putShort(22, (short) 1)
+                        .putInt(24, 24000).putShort(34, (short) 16).putInt(36, 0x61746164);
+                return new MockClientHttpResponse(wav.array(), HttpStatus.OK);
+            });
+        }
+    }
     static HttpServer server;
     static final CopyOnWriteArrayList<String> requests = new CopyOnWriteArrayList<>();
     @Autowired MockMvc mvc;
@@ -45,22 +91,7 @@ class TtsTest {
 
     @DynamicPropertySource
     static void setup(DynamicPropertyRegistry properties) throws IOException {
-        Files.write(voices.resolve("male_calm.wav"), new byte[100]);
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        server.createContext("/v1/audio/speech", exchange -> {
-            try (exchange) {
-                String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-                requests.add(exchange.getRequestHeaders().getFirst("X-Trace-Id") + body);
-                if (body.contains("模拟失败")) {
-                    exchange.sendResponseHeaders(503, -1);
-                    return;
-                }
-                exchange.getResponseHeaders().set("X-Sample-Rate", "24000");
-                exchange.getResponseHeaders().set("X-Sample-Format", "s16le");
-                exchange.sendResponseHeaders(200, 4800);
-                exchange.getResponseBody().write(new byte[4800]);
-            }
-        });
         server.createContext("/api/chat", exchange -> {
             try (exchange) {
                 String input = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
@@ -78,8 +109,6 @@ class TtsTest {
         });
         properties.add("ai.ollama.base-url", () -> "http://127.0.0.1:" + server.getAddress().getPort());
         server.start();
-        properties.add("tts.url", () -> "http://127.0.0.1:" + server.getAddress().getPort());
-        properties.add("tts.voice-dir", voices::toString);
     }
 
     @AfterAll
@@ -128,7 +157,8 @@ class TtsTest {
     void contract() throws Exception {
         mvc.perform(get("/api/tts/voices")).andExpect(jsonPath("$.code").value(12001));
         mvc.perform(get("/api/tts/voices").header("X-TTS-Code", "test-code"))
-                .andExpect(jsonPath("$.data.length()").value(4));
+                .andExpect(jsonPath("$.data.length()").value(6))
+                .andExpect(jsonPath("$.data[0].description").isNotEmpty());
         mvc.perform(get("/api/tts/audio/unknown.mp3")).andExpect(jsonPath("$.code").value(12003));
         for (String input : new String[]{" ", "文".repeat(2001)}) {
             mvc.perform(post("/api/tts/tasks").header("X-TTS-Code", "test-code")
@@ -188,9 +218,13 @@ class TtsTest {
     }
 
     private JsonNode awaitTask(String id) throws Exception {
+        return awaitTask(id, "test-code");
+    }
+
+    private JsonNode awaitTask(String id, String code) throws Exception {
         for (int i = 0; i < 100; i++) {
             Thread.sleep(100);
-            var response = mvc.perform(get("/api/tts/tasks/" + id).header("X-TTS-Code", "test-code"))
+            var response = mvc.perform(get("/api/tts/tasks/" + id).header("X-TTS-Code", code))
                     .andReturn().getResponse().getContentAsByteArray();
             JsonNode data = mapper.readTree(response).get("data");
             if (data.get("status").asText().matches("COMPLETED|FAILED")) return data;
@@ -207,13 +241,12 @@ class TtsTest {
     }
 
     @Test
-    void synthesisAndFallback() throws Exception {
+    void synthesisUsesOnlyQwenAndSupportsPlayback() throws Exception {
         try {
             Assumptions.assumeTrue(new ProcessBuilder("ffmpeg", "-version").start().waitFor() == 0);
         } catch (IOException ex) {
             Assumptions.abort("FFmpeg unavailable");
         }
-        when(ai.chat(anyString(), anyString())).thenReturn("[\"提问\",\"答案\"]", "[\"改写内容\"]");
         var task = generate("Redis 为什么快？数据在内存中。", true);
         assertEquals("COMPLETED", task.get("status").asText());
         assertFalse(task.get("fallback").asBoolean());
@@ -223,12 +256,9 @@ class TtsTest {
                 .andExpect(jsonPath("$.data.status").value("COMPLETED"))
                 .andExpect(jsonPath("$.data.audioUrl").isNotEmpty());
         assertEquals(2, requests.size());
-        assertTrue(requests.get(0).startsWith("tts-test"));
-        assertTrue(requests.stream().allMatch(body ->
-                body.matches("(?s).*name=\"cfg_scale\".*?\\r\\n\\r\\n1\\r\\n--.*")));
-        assertTrue(requests.get(0).contains("Redis 为什么快？"));
-        assertTrue(requests.get(0).contains("疑问语气"));
-        assertTrue(requests.get(1).contains("数据在内存中。"));
+        assertEquals("tts-test:Ethan:Redis 为什么快？", requests.get(0));
+        assertEquals("tts-test:Ethan:数据在内存中。", requests.get(1));
+        verifyNoInteractions(ai);
         mvc.perform(get("/api" + task.get("audioUrl").asText()).header("Range", "bytes=0-9"))
                 .andExpect(status().isPartialContent()).andExpect(header().string("Content-Length", "10"))
                 .andExpect(content().contentType("audio/mpeg"));
@@ -248,10 +278,7 @@ class TtsTest {
                         {"position":-1,"bookmarked":false}
                         """)).andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value(40000));
         assertDeleted(task);
-        var fallback = generate("原文", true);
-        assertTrue(fallback.get("fallback").asBoolean());
-        assertTrue(requests.get(0).contains("原文"));
-        assertFalse(requests.get(0).contains("改写内容"));
+        assertFalse(task.path("semanticEnabled").asBoolean());
     }
 
     private void assertDeleted(JsonNode task) throws Exception {
@@ -267,23 +294,91 @@ class TtsTest {
 
     @Test
     void activeCannotBeDeleted() throws Exception {
-        var gate = new java.util.concurrent.CountDownLatch(1);
-        when(ai.chat(anyString(), anyString())).thenAnswer(call -> {
-            gate.await(5, java.util.concurrent.TimeUnit.SECONDS);
-            return "[]";
-        });
+        gate = new CountDownLatch(1);
+        String code = access.save("", "并发", true, 1, 2, 1);
+        String id = submit(code, "等待", 0);
         try {
-            var result = mvc.perform(post("/api/tts/tasks").header("X-TTS-Code", "test-code")
-                    .contentType(MediaType.APPLICATION_JSON).content(payload("模拟失败", true)))
-                    .andReturn().getResponse().getContentAsByteArray();
-            String id = mapper.readTree(result).at("/data/id").asText();
-            mvc.perform(post("/api/tts/tasks").header("X-TTS-Code", "test-code")
-                    .contentType(MediaType.APPLICATION_JSON).content(payload("模拟失败", true)))
-                    .andExpect(jsonPath("$.data.id").value(id));
-            mvc.perform(delete("/api/tts/tasks/" + id).header("X-TTS-Code", "test-code"))
+            assertEquals(id, submit(code, "等待", 0));
+            submit(code, "第二篇", 12025);
+            mvc.perform(delete("/api/tts/tasks/" + id).header("X-TTS-Code", code))
                     .andExpect(jsonPath("$.code").value(12007)).andExpect(jsonPath("$.traceId").isNotEmpty());
         } finally {
             gate.countDown();
         }
+        assertEquals("COMPLETED", awaitTask(id, code).path("status").asText());
+    }
+
+    private String submit(String code, String text, int expected) throws Exception {
+        byte[] response = mvc.perform(post("/api/tts/tasks").header("X-TTS-Code", code)
+                .header("X-Trace-Id", "quota-test").contentType(MediaType.APPLICATION_JSON).content(payload(text, false)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").value(expected))
+                .andExpect(jsonPath("$.traceId").value("quota-test"))
+                .andReturn().getResponse().getContentAsByteArray();
+        return mapper.readTree(response).at("/data/id").asText();
+    }
+
+    @Test
+    void actualSamplesEnforceBothMinuteLimitsAndFailuresDoNotCharge() throws Exception {
+        String code = access.save("", "分钟", true, 5, 1, 1);
+        for (String text : new String[]{"模拟失败", "超长"}) {
+            var task = awaitTask(submit(code, text, 0), code);
+            assertEquals("FAILED", task.path("status").asText());
+            assertTrue(task.path("audioUrl").isNull());
+            if (text.equals("超长")) assertTrue(task.path("error").asText().contains("单次"));
+        }
+        assertEquals("COMPLETED", awaitTask(submit(code, "一分钟", 0), code).path("status").asText());
+        submit(code, "继续", 12026);
+        mvc.perform(get("/api/tts/quota").header("X-TTS-Code", code))
+                .andExpect(jsonPath("$.data.usedSeconds").value(60.0))
+                .andExpect(jsonPath("$.data.usedUses").value(1));
+    }
+
+    @Test
+    void changesDuringSynthesisPreventPublication() throws Exception {
+        for (boolean enabled : new boolean[]{true, false}) {
+            gate = new CountDownLatch(1);
+            String code = access.save("", "调整额度", true, 2, 3, 3);
+            String owner = access.require(code);
+            String id = submit(code, "等待超长", 0);
+            try {
+                for (int i = 0; i < 100 && !requests.contains("quota-test:Ethan:等待超长"); i++) Thread.sleep(10);
+                access.save(owner, "调整额度", enabled, 2, 1, 3);
+            } finally {
+                gate.countDown();
+            }
+            var state = service.status(owner, id);
+            for (int i = 0; i < 100 && !"FAILED".equals(state.status()); i++) {
+                Thread.sleep(50);
+                state = service.status(owner, id);
+            }
+            assertEquals("FAILED", state.status());
+            assertTrue(state.error().contains(enabled ? "剩余时长" : "访问码"));
+            assertNull(state.audioUrl());
+            access.save(owner, "调整额度", true, 2, 3, 3);
+            assertEquals(0, access.quota(owner).usedUses());
+            requests.clear();
+        }
+    }
+
+    @Autowired com.doever.service.TtsService service;
+
+    @Test
+    void noLeakageBetweenCodesAndNoRefundForDeletion() throws Exception {
+        String code = access.save("", "甲", true, 1, 2, 1);
+        String other = access.save("", "乙", true, 1, 2, 1);
+        String id = submit(code, "同稿", 0);
+        assertEquals("COMPLETED", awaitTask(id, code).path("status").asText());
+        assertEquals(id, submit(code, "同稿", 0));
+        String path = "/api/tts/tasks/" + id;
+        mvc.perform(get("/api/tts/tasks").header("X-TTS-Code", other)).andExpect(jsonPath("$.data").isEmpty());
+        for (var req : java.util.List.of(get(path), delete(path), post(path + "/playback")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"position\":0,\"bookmarked\":true}"))) {
+            mvc.perform(req.header("X-TTS-Code", other)).andExpect(jsonPath("$.code").value(12003));
+        }
+        String second = submit(other, "同稿", 0);
+        assertNotEquals(id, second);
+        assertEquals("COMPLETED", awaitTask(second, other).path("status").asText());
+        mvc.perform(delete(path).header("X-TTS-Code", code)).andExpect(jsonPath("$.code").value(0));
+        submit(code, "同稿", 12025);
     }
 }

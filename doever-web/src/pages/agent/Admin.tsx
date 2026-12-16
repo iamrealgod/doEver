@@ -1,10 +1,13 @@
 import { useState } from "react";
+import { AudioLines, MessagesSquare } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { AgentAccount, AgentAdmin, AgentCustom, AgentKind } from "@/types";
 import { agentRequest as api } from "@/utils/request";
 import { kinds } from "./data";
+import SpeechAdmin from "./SpeechAdmin";
 import "./agent.css";
 import "./motion.css";
+import "./admin.css";
 
 const blank: AgentAccount = {
   id: "",
@@ -29,6 +32,7 @@ export default function Admin() {
     [data, setData] = useState<AgentAdmin>(),
     [account, setAccount] = useState(blank),
     [model, setModel] = useState(custom),
+    [speech, setSpeech] = useState(false),
     [msg, setMsg] = useState(""),
     [busy, setBusy] = useState(false),
     [code, setCode] = useState("");
@@ -63,6 +67,28 @@ export default function Admin() {
         <strong>DoEver. / 管理</strong>
         {data && <button onClick={() => run("logout", {})}>退出</button>}
       </header>
+      {data && (
+        <nav className="admin-tabs" aria-label="管理范围">
+          <button
+            aria-pressed={!speech}
+            onClick={() => setSpeech(false)}
+            disabled={busy}
+          >
+            <MessagesSquare size={18} /> 创作助手
+          </button>
+          <button
+            aria-pressed={speech}
+            disabled={busy}
+            onClick={() => {
+              setSpeech(true);
+              setMsg("");
+              setCode("");
+            }}
+          >
+            <AudioLines size={18} /> 文字转语音
+          </button>
+        </nav>
+      )}
       {msg && <p role="alert">{msg}</p>}
       {code && (
         <div className="receipt">
@@ -93,6 +119,8 @@ export default function Admin() {
             登录
           </button>
         </form>
+      ) : speech ? (
+        <SpeechAdmin token={token} />
       ) : (
         <>
           <h1>访问码与今日用量</h1>

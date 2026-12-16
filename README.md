@@ -13,14 +13,14 @@
 
 首页 `/` 展示 15 个可用作品，支持分类、关键词搜索和列表切换。关于页 `/about` 自动统计已上线数量，个人资料、实验状态及联系方式由 `doever-web/src/profile.ts` 维护。联系方式填写完整链接（邮箱用 mailto:），留空隐藏。
 
-原接口联调页移至 `/test`，已有语音工具继续使用 `/tts`。生产构建为各工具生成带标题、简介、Open Graph 和 WebApplication 结构化数据的目录首页。部署时先匹配静态文件与目录 index.html，再将其他前端路由回退到根 index.html，API 独立处理。分享平台对相对路径和 SVG 封面的支持不同，部署后需检查抓取结果。
+原接口联调页移至 `/test`，旧地址 `/tts` 进入 `/voice/` 云端模式。生产构建为各工具生成带标题、简介、Open Graph 和 WebApplication 结构化数据的目录首页。部署时先匹配静态文件与目录 index.html，再将其他前端路由回退到根 index.html，API 独立处理。分享平台对相对路径和 SVG 封面的支持不同，部署后需检查抓取结果。
 
 ## 工具清单
 
 | 工具 | Web 路径 | 微信小程序 | 使用提示 |
 | --- | --- | --- | --- |
 | AI 创作助手 | `/agent/` | 不提供 | 多模型对话、预设及自定义角色、文生图、文生视频、个人资产库 |
-| 文字转语音 | `/voice/` | `tts/reader/index` | Web 可直接选系统声音、调速、点句起播。系统音色可能联网，声波表示播放状态。小程序和 Web 的 `/tts` 使用原有服务，需访问码 |
+| 文字转语音 | `/voice/` | `tts/reader/index` | Web 本地中文朗读免码，点句试听、调速。两端可凭语音码选择千问角色、生成和保存 MP3 |
 | 灵感配色 | `/palette/` | 不提供 | 空格换组、锁色、撤销、复制色值与 CSS、下载海报。拖入、选择或粘贴 JPG、PNG、WebP，本机取色，限 8 MiB |
 | 二维码生成器 | `/qr/` | `qr/create/index` | 文本、网址、电话、WiFi，Q 级纠错，四模块静区，编码后上限 600 字节。Web 导出 1200 像素 PNG 和 SVG，小程序保存相册。内容不上传、不写历史，分享入口不传码值 |
 | 单位换算 | `/convert/` | `convert/units/index` | 长度、质量、温度、面积、体积、速度、时间、存储、带宽。输入 180cm、32°F 或 100Mbps，点结果反算。Decimal.js 以 60 位精度运算，结果取 15 位有效数字，反算使用显示值。斤为中国市斤，gal 为美制液体加仑 |
@@ -78,13 +78,11 @@ AI 创作助手回复下方的「轻阅读」在原对话上方打开排版视�
 
 ## 本地运行
 
-默认 dev 在本机运行 Spring Boot、PostgreSQL 和 FFmpeg。模型推理走云端，按调用计费。无需启动 ECS、Ollama、Breeze 或 Python。开发环境在 doever-server/application-local.properties 中配置 ai.deepseek.api-key、dashscope.api-key 和 tts.access-code，文件仅限本人读取，不要提交。也可通过 DEEPSEEK_API_KEY、DASHSCOPE_API_KEY、TTS_ACCESS_CODE 注入（使用环境变量时移除同名本地配置）。百炼使用北京地域。
+默认 dev 在本机运行 Spring Boot、PostgreSQL 和 FFmpeg，云端模型按调用计费。开发环境在被忽略的 `doever-server/application-local.properties` 中配置 `dashscope.api-key`（百炼北京地域）、`agent.admin-password`（管理发码）。可选 `tts.access-code`（原有配置码）和 `ai.deepseek.api-key`（网页讲稿）。也可使用对应环境变量，避免同名本地配置覆盖。不要提交密钥。
 
-- DeepSeek Flash 负责讲稿和语义分类。百炼 qwen-vl-ocr 识图、qwen3-tts-flash 合成、fun-asr-flash-2026-06-15 转写。关闭语义分析仍会发送文字到百炼合成。网页正文会发送至 DeepSeek，原图、音频会发送至百炼，请勿提交敏感内容。试听首次生成后在进程内复用。
-- dev 使用本机 PostgreSQL，音频保存到 ~/.doever/dev-cloud/audio/，不会读取原数据库或写入生产 OSS。默认端口 18080。小程序模拟器用 npm run dev，单次构建用 TARO_APP_API_URL=http://127.0.0.1:18080/api npm run build。真机不能直接访问电脑回环地址。
-- 后端目录执行 mvn -Dtest=CloudSpeechIT test 会用合成测试图片真实调用三个百炼模型及 DeepSeek，验证识图、合成、转写和复用，产生少量费用。常规 mvn test 使用模拟服务。
-- 本节为 dev 默认值。下文 Ollama、Breeze、SenseVoice、OSS 的部署说明保留给旧方案。明确回退本地推理时设置 DASHSCOPE_ENABLED=false 和 AI_PROVIDER=ollama，并准备好旧引擎及参考音色。prod 没有在本次切换。
-
+- 本地中文朗读只需要浏览器系统语音。云端纯文字合成在所有环境直接使用千问。dev 另使用百炼 qwen-vl-ocr 识图、fun-asr-flash-2026-06-15 转写、DeepSeek 生成网页讲稿。上传的图片、音频、链接及稿件可能传给对应服务商，请勿提交敏感内容。
+- dev 默认将音频保存在 `~/.doever/dev-cloud/audio/`，不写入生产 OSS。端口 18080。小程序真机不能访问开发机的回环地址。其他环境可用 `DASHSCOPE_ENABLED` 切换识图、转写与讲稿服务，该开关不影响文字合成。
+- 在后端目录运行 `mvn -Dtest=CloudSpeechIT#qwenOnly test` 用固定短句验证真实千问合成、MP3、复用及额度。运行整个 CloudSpeechIT 还会真实调用 OCR 和转写。都会产生少量费用。常规 `mvn test` 使用模拟服务。
 
 使用 JDK 21、Maven 3.6.3 或更高版本、Node.js 22.12+ 和 npm 10。以下命令分别从根目录在三个终端执行。首次安装前确认 npm 和 Maven 仓库可用。
 
@@ -147,7 +145,7 @@ mvn -gs central-settings.xml -s central-settings.xml package
 - `GET /state` 加载工作空间，`GET /usage` 查看当日用量，`POST /entry` 保存角色和会话，`DELETE /entry/{kind}/{id}` 删除，`POST /chat/stream` 流式对话，`POST /chat` 保留原接口和本机额度检查，`GET /ollama` 查询站主模型能力，`POST /generate` 按用户及请求 UUID 去重，`GET /works` 查询任务，`GET /works/{id}` 获取最长 10 分钟的私有签名地址。下载时带 `download=true`。签名链接有效期内可直接读取，请勿分享。
 - 流式请求与原对话请求共用 model、messages，可附加布尔值 thinking。服务端按行输出 `application/x-ndjson`，每行使用标准响应，data 含 phase（connected、step、thinking、answer、done）和 text。仅 answer 追加正文，非零 code 或缺少 done 表示中断。反向代理应关闭此路由的响应缓冲，超时设置超过 195 秒。停止后保留已收到的部分正文，已经发出的请求可能仍会计费。
 - Web 对话默认传 `tools: true`，关闭或省略时沿用普通对话。step 的 text 为 JSON 字符串，包含 kind、label、value，供折叠记录、来源及工具卡片使用。当前问题会交由获授权且已配置的 DeepSeek 或千问 Plus / Flash 调度，优先当前模型。调度最多 8 轮、3 次搜索，150 秒后不再启动新一轮。没有可用调度模型时保留普通对话。用户本机 Ollama 默认不发出对话，开启云端协助并逐次确认后只发送本次输入。
-- 搜索和天气需给访问码授权千问 Plus，通过百炼联网，复用 DASHSCOPE_API_KEY，可能产生额外费用。网页仅支持公开静态正文。二维码、配色、换算、系统朗读在浏览器执行，朗读需点击确认。聊天内容和卡片随会话保存，请勿输入密码或其他隐私信息。独立工具的本地处理规则不变。
+- 搜索和天气需给访问码授权千问 Plus，通过百炼联网，复用 DASHSCOPE_API_KEY，可能产生额外费用。网页仅支持公开静态正文。二维码、配色和换算在浏览器执行。朗读卡片可直接打开编辑器，沿用卡片文字，默认本地模式，不自动播放或提交云端。聊天内容和卡片随会话保存，请勿输入密码或其他隐私信息。独立工具的本地处理规则不变。
 - 站主在管理页为自己的访问码勾选“站主不限额”（unlimited），只允许一个，换码时先取消旧码标记。仍校验启用状态、期限和授权模型。每次对话计一次，调度和工具尝试按 planner-模型名、tool-工具名另行记录。
 - 按北京时间每日重置额度。次数在请求通过校验并提交时计入，供应商失败也会占用次数。后台串行处理媒体，重启后恢复已记录任务号的视频查询，提交阶段中断的任务标记失败，避免重复计费。
 - 会话长期保存。图片默认 90 天、视频 30 天，从成功时计算。管理页修改期限会影响现有文件。最后 7 天作品卡片提示到期，过期停止签发链接，后台每小时检查清理 OSS，保留提示词和参数。访问码自然到期后可读历史和下载有效作品，停用后禁止新的服务端访问。
@@ -187,13 +185,19 @@ String summary = aiService.chat("用一句话概括输入", text);
 
 ### 文字转语音
 
-Web 进入 [文字转语音](http://localhost:5173/tts)，小程序从首页进入。输入个人访问码加载四种音色。每次提交最多 2000 个 UTF-16 代码单元，适合单题和已有解析。开启 AI 时会将分段原文发给当前配置的大模型（dev 默认 DeepSeek），只接受提问、解释、答案、举例、总结标签。未配置密钥、超时或返回无效标签时使用默认语气。关闭 AI 后跳过语义分析，dev 仍调用百炼合成。系统不生成答案或润色原文。
+Web 进入 [文字转语音](http://localhost:5173/voice/)，小程序从首页进入。单次最多 2000 个 UTF-16 代码单元，替换术语后也受此限制。
+
+- **本地生成**使用浏览器语音合成，支持调速和点句起播，仅列出系统报告的中文音色，优先本机。部分系统音色会联网，使用时请留意标识。免访问码，无云端记录，仅播放。小程序可分别复制 Web 地址和稿件到浏览器，地址中不带正文或凭证。
+- **云端生成**由后端直接调用 [千问 qwen3-tts-flash](https://help.aliyun.com/zh/model-studio/qwen-tts-api)，不额外让对话模型分析或改写文字。可试听芊悦、晨煦、苏瑶、阿闻、墨讲师、晓东六个[声音角色](https://help.aliyun.com/zh/model-studio/qwen-tts-voice-list)。服务端按句和段落拆分，单次模型输入不超过 600 字符。输出 MP3，支持分段定位和历史复听。
+- 在 [管理后台](http://localhost:5173/agent/admin) 的「文字转语音」中创建独立语音码，明文仅新建时返回一次。支持编辑和停用。默认累计 **20 次、60 分钟，单次最多 10 分钟**，三项均可设为正整数。额度不按日重置。语音码和创作助手的对话码不能互用。
+- 成功生成一份成品记一次，按实际 24 kHz 单声道 PCM 样本数计时，含段落停顿。正在处理的任务占用可提交次数。超出累计或单次时长时中止，不交付截断成品。失败、预设试听、缓存复用、播放、下载均不扣用户额度，已发起的模型请求仍可能产生供应商费用。删除成品不返还用量。
+- 每个语音码的历史、缓存、进度和收藏独立。同码设备共享。升级后旧记录归原配置码，首次启用额度从零开始。可选配置 `TTS_ACCESS_CODE` 继续使用该账号，轮换配置保留用量、历史和停用状态。Web 只在当前页面持码，小程序本机缓存，退出时清除。
 
 #### 语音转文字
 
 小程序「语音转文字」暂时隐藏入口。原功能在获得麦克风权限后开始录音，支持暂停、继续、结束和回听。也可从微信聊天选择 MP3、WAV 或 M4A 文件。单次最多 5 分钟、8 MiB，点「转成文字」才会上传。识别后可回听校对、复制、存到本机或送去朗读。手动保存的最近 20 份文字仅存在当前设备，可单独删除，退出访问码不会删除本机转写稿。Web 在文字模式加载音色后可导入音频，超过 2000 字时请复制后分段朗读。
 
-旧方案使用 FFmpeg 将音频解码为 16 kHz 单声道，再用本机 SenseVoice 自动识别。长音频优先在低音量处切段。转写临时文件在请求结束时清理，不入 PostgreSQL 或 OSS。另行生成朗读时沿用文字任务的存储及 AI 设置。微信发布前需在小程序隐私保护指引中如实说明录音及文件用途，并在真机检验麦克风授权和中断恢复。
+旧方案使用 FFmpeg 将音频解码为 16 kHz 单声道，再用本机 SenseVoice 自动识别。长音频优先在低音量处切段。转写临时文件在请求结束时清理，不入 PostgreSQL 或 OSS。另行生成朗读计入语音码额度。微信发布前需在小程序隐私保护指引中如实说明录音及文件用途，并在真机检验麦克风授权和中断恢复。
 
 在 doever-server 目录执行以下示例部署 Python 3.11 运行环境，确保 Java 服务账号可以读取目录并从 PATH 执行 FFmpeg。模型和脚本位于 `ASR_HOME`（默认 /opt/doever/asr），与 Spring Boot 同机，无需另开端口。反向代理 /api/tts/ 建议设置 `client_max_body_size 12m;` 和 `proxy_read_timeout 300s;`，容纳 Base64 请求。未安装时仅转写功能不可用。
 
@@ -213,46 +217,24 @@ echo "c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51  $ASR_HOM
 
 小程序「图片转语音」暂时隐藏入口。原功能支持拍照或从相册选一张图，点预览可放大。选择音色后点「识别并朗读」，留在当前页等待识别，提交成功进入播放器，合成完成自动播放。打开「朗读前先校对」可先复制或修改文字。识别稿只保留在当前页，独立于文字草稿。Web 在文字模式加载音色后可从图片导入，校对后点生成。
 
-仅识别图中文字，不描述场景。单张 JPEG / PNG 最多 3 MiB、1600 万像素，结果最多 2000 个 UTF-16 代码单元。请分段拍摄长文，重要数字、手写内容和多栏排版建议打开校对。开发环境使用百炼 OCR。旧方案中图片发送给后端配置的 Ollama 视觉模型（沿用 ai.ollama.*，即使对话选择 DeepSeek），应用不保存原图。生成后沿用文字任务的历史、存储及语义分析配置，开启 AI 时识别文字可能发送给当前对话服务。反向代理需允许含 Base64 的 JSON 请求（建议至少 5 MiB），读取超时建议 200 秒以上。
+仅识别图中文字，不描述场景。单张 JPEG / PNG 最多 3 MiB、1600 万像素，结果最多 2000 个 UTF-16 代码单元。请分段拍摄长文，重要数字、手写内容和多栏排版建议打开校对。开发环境使用百炼 OCR。旧方案中图片发送给后端配置的 Ollama 视觉模型（沿用 ai.ollama.*，即使对话选择 DeepSeek），应用不保存原图。生成后沿用文字任务的历史与额度规则。反向代理需允许含 Base64 的 JSON 请求（建议至少 5 MiB），读取超时建议 200 秒以上。
 
-在后端目录运行 `mvn -Dtest=ImageRecognitionIT test`，使用本机中文字体、Ollama、Breeze、参考音色和 FFmpeg 验证 JPEG 识别到 MP3 生成，使用测试库与本地存储。
+在后端目录运行 `mvn -Dtest=ImageRecognitionIT test`，使用本机中文字体、Ollama、千问和 FFmpeg 验证 JPEG 识别到 MP3 生成，使用测试库与本地存储。真实千问调用需设置 DASHSCOPE_API_KEY，会计费。
 
 #### 网页转语音
 
-Web 在朗读页选择「网页链接」，小程序暂时隐藏网页转语音入口。粘贴公开文章链接、选择音色后直接生成。服务端读取静态 HTML，清理导航和广告，将长文分段提炼后生成最多 2000 个 UTF-16 代码单元的中文精简讲稿。开发环境使用 DeepSeek 提炼网页。旧方案通过 `ai.ollama.*` 指定的本地模型生成讲稿。语义开关仅控制是否额外使用该模型调整语气，不会切换到 DeepSeek。讲稿可能遗漏细节，请对照原文核实。
+Web 在朗读页选择「网页链接」，小程序暂时隐藏网页转语音入口。粘贴公开文章链接、选择音色后直接生成。服务端读取静态 HTML，清理导航和广告，将长文分段提炼后生成最多 2000 个 UTF-16 代码单元的中文精简讲稿。开发环境使用 DeepSeek 提炼网页。旧方案通过 `ai.ollama.*` 指定的本地模型生成讲稿。讲稿可能遗漏细节，请对照原文核实。
 
 仅接受最长 2048 个 UTF-16 单元的 HTTP/HTTPS 域名链接，使用默认端口和公网 IPv4，最多跟随 3 次重定向，每次连接检查目标地址。页面上限 2 MiB，提取正文长度为 60 至 24000 个 UTF-16 单元。登录、验证码和依赖脚本加载的页面请手动复制正文。链接和讲稿随历史记录保存，不保存 HTML，请勿提交带私密令牌的链接。
 
-在后端目录执行 `mvn -Dtest=WebSpeechIT test` 可用 IANA 英文公开文章验证本地 Ollama、Breeze、参考音色和 FFmpeg，使用独立 PostgreSQL 测试库及临时音频，不上传 OSS。普通测试不请求公网。
+在后端目录执行 `mvn -Dtest=WebSpeechIT test` 可用 IANA 英文公开文章验证本地 Ollama、千问和 FFmpeg，使用独立 PostgreSQL 测试库及临时音频，不上传 OSS。真实千问调用需设置 DASHSCOPE_API_KEY，会计费。普通测试不请求公网。
 
 #### 配置与存储
 
-- Ollama 默认使用 `qwen3.5:9b-q4_K_M`。按服务器 `ollama list` 的实际名称配置 `AI_OLLAMA_MODEL`。朗读分类请求使用原生 `/api/chat`，关闭思考并限制 JSON 标签。其他对话使用上表兼容端点。
-- 后端通过 Spring Boot JDBC 连接 PostgreSQL，启动时执行 `schema.sql`。按单实例运行，重启时未完成的朗读任务会标记为失败。数据库与音频文件需分别备份。
-- 配置 `TTS_ACCESS_CODE`、`OSS_ACCESS_KEY_ID`、`OSS_ACCESS_KEY_SECRET`。区域默认 `OSS_REGION=cn-hangzhou`，桶默认 `OSS_BUCKET=example-private-bucket`。使用仅有该桶 `tts/` 前缀读写及设置私有对象权限的 RAM 身份。生产从服务端环境注入，开发可写入被忽略的 `doever-server/application-local.properties`，属性名依次为 `tts.access-code`、`oss.access-key-id`、`oss.access-key-secret`。不要放进小程序、Web 或 JAR。
-- 新成品以私有 MP3 保存到 `tts/yyyy/MM/dd/{任务ID}.mp3`。按任务创建时的北京时间归档，例如 `tts/2026/12/16/{任务ID}.mp3`。跨日合成和重复使用不会改变路径。若 oss_key 为空，从 `tts/{任务ID}.mp3` 读取和删除，无需迁移。应用不自动清理 OSS 成品。原文、章节、语气降级标记、进度和收藏保存在 PostgreSQL。后端通过随机播放地址代理 OSS，首次读取缓存到临时目录，支持 Range。原文和音频长期保留，注意存储费用、备份和桶生命周期。不要将该单用户服务用于多人隔离。
-- Mac 开发时可从后端目录执行 `HF_HUB_OFFLINE=1 ../../breezeTTS2/.venv/bin/python breeze_mac.py`，依赖相邻的 Apple Silicon MLX 工程与已下载的 4bit 权重。可通过 `BREEZE_MLX_HOME` 和 `BREEZE_MLX_MODEL` 覆盖路径和模型。另一个终端执行 `./breeze.sh voices`。Mac 适配器只用于开发。服务器运行独立 Q8 进程，默认 `TTS_URL=http://127.0.0.1:8137`，需支持 multipart POST `/v1/audio/speech` 的 text、instruction、ref_audio、ref_text、cfg_scale 字段，返回 24 kHz 单声道 s16le PCM 和 X-Sample-Rate、X-Sample-Format。
-
-#### CPU 部署
-
-以下脚本针对带 AVX2 的 Linux x86_64，使用 [Breeze-TTS-2.cpp](https://github.com/HoppouAI/Breeze-TTS-2.cpp) 和固定版本的 [Q8_0 权重](https://huggingface.co/HoppouAI/Breeze-TTS-2.cpp)。自托管模型和输出限研究、非商业用途，部署前阅读[模型许可](https://huggingface.co/BreezeBlue/Breeze-TTS-2/blob/main/LICENSE)。仅供本人访问。使用非特权用户，在 doever-server 下运行。需要 Git、CMake 3.19+、C++17 编译器、Make、curl、sha256sum 和带 MP3 编码器的 FFmpeg。预留权重、编译和音频临时空间。已安装 Q8 服务时无需重新安装，确认兼容下方协议即可。
-
-```sh
-# 终端一，首次编译并校验模型。默认安装至 ~/.doever/breeze
-./breeze.sh install
-./breeze.sh start
-# 终端二，等待预热完成
-curl --noproxy '*' -fsS http://127.0.0.1:8137/health
-./breeze.sh voices
-# 在 Bash 中从终端读取个人访问码，建议使用密码管理器生成高强度随机值
-read -rs -p '个人访问码 ' TTS_ACCESS_CODE
-export TTS_ACCESS_CODE
-mvn spring-boot:run
-```
-
-`start` 前台运行，Ctrl+C 停止。长期运行由进程管理器以同一用户启动该命令。默认只监听 127.0.0.1:8137，关闭 WebSocket。不要将模型端口暴露到公网。BREEZE_HOME 可覆盖安装目录。TTS_URL 可覆盖 Java 和音色脚本访问的推理地址。TTS_VOICE_DIR 默认 ~/.doever/voices，脚本和 Java 需指向同一目录。四个参考 WAV 依次为 male_calm、female_clear、male_young、female_soft。请试听确认音色及转写一致性，脚本会保留已有文件。若需重做，移走对应 WAV 并修改脚本中该音色的种子后重新生成。参考句为“你好，欢迎来到今天的学习时间。让我们一起梳理思路，找到问题的答案。”
-
-公网只开放 HTTPS，反向代理保留 Range 请求头，不记录访问码、请求体或音频 URL，限制请求频率和正文大小。微信小程序配置对应 HTTPS 合法域名。未设置 TTS_ACCESS_CODE 时拒绝访问。Web 访问码仅在页面内存中，小程序保存在本机缓存，退出连接时清除。所有持码设备共享任务、进度和收藏。通过同一用户在空闲服务器执行 `python3 benchmark-tts.py`，需设置相同访问码、PORT（默认 18080），依次测试 100、500、2000 字和进程累计峰值内存，不调用云端模型。正式联调再打开 AI 对比同题语气及多段音色一致性。
+- 后端只需 PostgreSQL、FFmpeg、`DASHSCOPE_API_KEY`、语音码及成品存储。启动时执行 `schema.sql`。单实例串行合成，重启时中断的任务标记为失败。数据库与音频文件需分别备份。
+- 生产配置 `OSS_ACCESS_KEY_ID`、`OSS_ACCESS_KEY_SECRET`，区域默认 `OSS_REGION=cn-hangzhou`，桶默认 `OSS_BUCKET=example-private-bucket`。使用只允许该桶 `tts/` 前缀读写、删除及设置私有权限的 RAM 身份。
+- 新成品按任务创建时的北京时间存为私有 `tts/yyyy/MM/dd/{任务ID}.mp3`，无 oss_key 的旧成品从 `tts/{任务ID}.mp3` 读取和删除。原文、章节、进度和收藏保存在 PostgreSQL。原文与成品默认长期保留，注意备份及桶生命周期。
+- 公开服务使用 HTTPS，反向代理透传 Range，限制访问频率和请求体大小，避免记录访问码、请求体和播放链接。已签发的播放地址等同临时凭证，不应分享。小程序需配置对应 HTTPS 合法域名。
 
 #### 接口与生命周期
 
@@ -260,24 +242,24 @@ JSON 接口使用 X-TTS-Code 请求头，沿用 code、message、data、traceId�
 
 | 方法和路径 | 输入或输出 |
 | --- | --- |
-| GET /tts/voices | 音色数组，每项含 id、name、previewUrl |
-| POST /tts/tasks | 提交 `{"text":"为什么？","voiceId":"male_calm","semanticEnabled":true}`，返回任务。可选 terms 对象按最长原词优先替换读音，最多 40 对，原词 60 字、读音 80 字 |
+| GET、POST /agent/admin/tts | 使用 X-Admin。GET 返回含 id、name、enabled、quota 的列表。POST 提交 id（新建为空字符串）、name、enabled、maxUses、maxMinutes、maxMinutesPerTask。新建返回语音码，编辑返回 null |
+| GET /tts/quota | 返回 maxUses、usedUses、maxMinutes、usedSeconds、maxMinutesPerTask，时长上限为分钟，已用时长为秒 |
+| GET /tts/voices | 音色数组，每项含 id、name、description、previewUrl |
+| POST /tts/tasks | 提交 `{"text":"为什么？","voiceId":"male_calm"}`，返回任务。可选 terms 对象按最长原词优先替换读音，最多 40 对，原词 60 字、读音 80 字 |
 | POST /tts/transcribe | 使用 X-TTS-Code，提交 `{"audio":"不含 data URL 前缀的 Base64"}`，成功 data 为转写字符串。空值或超过 11184812 字符返回 40000。12019 音频无效，12020 超过 5 分钟，12021 未识别到人声，12022 服务不可用或超过 120 秒，12023 另一段正在转写。一次处理一段 |
 | POST /tts/recognize | 提交 `{"image":"不含 data URL 前缀的 Base64"}`，成功 data 为原文字符串。12002 识别繁忙，12015 图片不合规，12016 未读到文字，12017 内容过长，12018 视觉模型失败。空值或编码超过 4194304 字符返回 40000 |
-| POST /tts/web-tasks | 提交 `{"url":"https://www.iana.org/help/example-domains","voiceId":"male_calm","semanticEnabled":true}`，可选 terms 同文字任务，返回排队任务 |
+| POST /tts/web-tasks | 提交 `{"url":"https://www.iana.org/help/example-domains","voiceId":"male_calm"}`，可选 terms 同文字任务，返回排队任务 |
 | GET /tts/tasks/{id} | 每 2 秒查询 id、status、progress、fallback、audioUrl、error |
 | GET /tts/tasks?offset=0 | 按创建时间倒序，最多 30 条，列表不返回播放地址。resume=true 时仅返回最近未听完的一条 |
 | POST /tts/tasks/{id}/playback | 提交 `{"position":3.2,"bookmarked":true}`，单位为秒，成功 data 为 null |
 | DELETE /tts/tasks/{id} | 需个人访问码。仅已完成或失败可删除，成功返回 data 为 null，清除记录、成品音频和播放令牌。排队、分析、合成中返回 12007 |
 | GET /tts/audio/{token} | 以随机 URL 授权，支持 Range，试听返回 WAV，成品返回 MP3 |
 
-网页每次提交都会重新读取。文字提交可能返回已有任务（包括已完成并带 audioUrl 的任务）。单实例按原文、音色及参考 WAV、语义开关、排序后的术语、模型版本、CFG 和处理版本去重。命中后沿用原 ID、收藏和播放位置并移到最近任务顶部，删除会删除这一条共享记录。失败、语义降级成品、音频缺失及升级前无指纹的任务不会作为成品复用。更换模型权重时更新 TTS_MODEL_VERSION。TTS_CFG_SCALE 支持 1 和 3，默认 1，设置为 3 可恢复原有引导强度。
-
-同语气连续短句合并至多 120 个 UTF-16 单元，保留疑问、标题和段落边界。日志按任务 ID 记录排队 queueMs、总计 totalMs、分阶段 stagesMs（语义分析及分段、合成、转码、上传、波形与持久化），不写原文。Linux 安装脚本会应用 breeze-threads.patch，启动 Breeze 前通过 BREEZE_CPU_THREADS 指定 GGML CPU 线程数，未设置时沿用上游默认。已有安装需重新构建后生效。
+网页每次提交都会重新读取。文字按语音码、原文、模型、声音角色和排序后的术语去重，同一请求可返回进行中或已完成的任务。已完成的任务沿用原 ID、播放进度和收藏。失败或缺失成品的任务不复用。
 
 网页任务在 PENDING 后增加 FETCHING（读取网页）、READING（分析文章）、WRITING（生成讲稿），之后复用语音流程。sourceUrl 为提交链接，文字任务为 null。网页任务的 text 在讲稿生成前为空字符串，之后为讲稿。12008 表示链接不合规，异步失败通过 FAILED 的 error 展示原因，包括读取失败（12009）、正文不足（12010）、正文过长（12011）、模型生成失败（12012）、网站要求安全验证（12013）及网站拒绝访问（12014）。
 
-文字任务从 PENDING 经可选 ANALYZING 和 SYNTHESIZING 进入 COMPLETED 或 FAILED。progress 为已完成分段的估算百分比，fallback 表示语义分析降级，未生成时 audioUrl 为 null，无错误时 error 为 null。错误码 12001 为访问码无效或未启用，12002 为队列已满，12003 为任务或音频失效，12004 为参考音色未安装，12005 为 OSS 存储错误，12006 为 PostgreSQL 错误。参数错误 40000。
+文字任务从 PENDING 经 SYNTHESIZING 进入 COMPLETED 或 FAILED。progress 为分段进度百分比，未生成时 audioUrl 为 null，无错误时 error 为 null。兼容旧请求的 semanticEnabled 字段，新任务忽略该选项，semanticEnabled 和 fallback 均为 false。12001 为访问码无效或停用，12002 为队列已满，12003 为任务或音频不可访问，12005 为存储错误，12006 为数据库错误，12024 为百炼合成失败，12025 为次数不足，12026 为累计时长不足，12027 为超过单次时长，12028 为替换读音后过长。参数校验失败为 40000。异步失败通过任务 error 返回原因。
 
 任务另含 title、text、voiceId、semanticEnabled、duration、position、bookmarked、waveform 和 chapters。时长与位置均为秒，章节为 title、start、text。新版波形按 PCM 分成 72 个采样区间。Markdown 标题和编号追问可生成章节，普通文本按朗读段落定位。
 
@@ -301,7 +283,7 @@ npm ci
 npm run dev
 ```
 
-微信开发者工具导入 doever-mini，项目配置指向 dist。首次进入「我的」填写服务端个人访问码。提交朗读后进入任务列表，自动刷新进度，完成后点击播放。最近任务和历史列表均可确认删除已结束任务。首页提供搜索、分类、最近和收藏，我的保留访问码、历史任务与术语管理。朗读支持粘贴、导入 UTF-8 TXT/Markdown、术语读音、试听、分段定位、原文、收藏、倍速、定时关闭与保存 MP3。选择保存时仅打开微信文件选择界面，发送由用户确认。后台音频能力和文件分享需用实际 AppID 真机验证。
+微信开发者工具导入 doever-mini，项目配置指向 dist。可在朗读页或「我的」填写语音访问码。提交后进入播放器等待生成。浏览器朗读入口由 TARO_APP_WEB_URL 指定网站根地址，开发默认 http://127.0.0.1:5173，生产默认 https://example.com。最近任务和历史列表均可确认删除已结束任务。首页提供搜索、分类、最近和收藏，我的保留访问码、历史任务与术语管理。朗读支持粘贴、导入 UTF-8 TXT/Markdown、术语读音、试听、分段定位、原文、收藏、倍速、定时关闭与保存 MP3。选择保存时仅打开微信文件选择界面，发送由用户确认。后台音频能力和文件分享需用实际 AppID 真机验证。
 
 开发构建默认连接 http://127.0.0.1:18080/api 。若使用后端默认 18080 端口，可执行 `TARO_APP_API_URL=http://127.0.0.1:18080/api npm run dev`。仅本机模拟器可连接回环地址。微信开发者工具需允许本项目本地调试 HTTP。生产构建默认 `https://example.com/api`，使用 `TARO_APP_API_URL` 可覆盖。部署后配置 DNS、证书和微信 request、downloadFile 合法域名。域名未解析前请勿发布。
 

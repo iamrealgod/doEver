@@ -1,16 +1,19 @@
 import { useEffect, useState } from "react";
 import { request } from "@/utils/request";
-import type { SpeechTask, Voice } from "@/types";
+import { speechTerms } from "@/utils/voice";
+import type { SpeechTask, TtsQuota, Voice } from "@/types";
 
-export function useReader() {
+export function useReader(initialText: string) {
   const [code, setCode] = useState("");
   const [voices, setVoices] = useState<Voice[]>([]);
   const [voice, setVoice] = useState("");
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
+  const [quota, setQuota] = useState<TtsQuota | null>(null);
+  const [termText, setTermText] = useState("");
+  const { terms, termsError } = speechTerms(termText);
   const [web, setWeb] = useState(false);
   const [url, setUrl] = useState("");
   const source = web ? url.trim() : text;
-  const [semantic, setSemantic] = useState(true);
   const [task, setTask] = useState<SpeechTask | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -20,6 +23,31 @@ export function useReader() {
       : "";
   const [recognizing, setRecognizing] = useState(false);
   const busy = loading || recognizing || !!active;
+  const connected = voices.length > 0;
+  const [refresh, setRefresh] = useState(0);
+  const refreshQuota = () => setRefresh((v) => v + 1);
+  useEffect(() => {
+    if (!connected || active) return;
+    let stopped = false;
+    async function update() {
+      try {
+        const { data } = await request<TtsQuota>({
+          url: "/tts/quota",
+          headers: { "X-TTS-Code": code },
+          silent: true,
+        });
+        if (!stopped) setQuota(data);
+      } catch {
+        if (!stopped) setQuota(null);
+      }
+    }
+    void update();
+    window.addEventListener("focus", update);
+    return () => {
+      stopped = true;
+      window.removeEventListener("focus", update);
+    };
+  }, [code, connected, active, refresh]);
   useEffect(() => {
     if (!active || error) return;
     let stopped = false;
@@ -59,7 +87,7 @@ export function useReader() {
       const encoded = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result).split(",")[1]);
-        reader.onerror = () => reject(Error("读取图片失败"));
+        reader.onerror = () => reject(Error("读取文件失败"));
         reader.readAsDataURL(file);
       });
       const { data } = await request<string>({
@@ -82,9 +110,10 @@ export function useReader() {
     if (busy) return;
     setLoading(true);
     setError("");
-    const header = { "X-TTS-Code": code };
+    const header = { "X-TTS-Code": code.trim() };
     try {
-      if (!voices.length) {
+      if (!connected) {
+        setCode(code.trim());
         const { data } = await request<Voice[]>({
           url: "/tts/voices",
           headers: header,
@@ -102,14 +131,17 @@ export function useReader() {
           data: {
             ...(web ? { url: source } : { text }),
             voiceId: voice,
-            semanticEnabled: semantic,
+            terms,
+            semanticEnabled: false,
           },
         });
         if (!data) throw Error("未获取到任务");
         setTask(data);
+        refreshQuota();
       }
     } catch (e) {
       setError((e as Error).message);
+      refreshQuota();
     } finally {
       setLoading(false);
     }
@@ -117,6 +149,11 @@ export function useReader() {
   function reset() {
     setCode("");
     setVoices([]);
+    setQuota(null);
+    setVoice("");
+    setWeb(false);
+    setUrl("");
+    setTermText("");
     setTask(null);
     setError("");
   }
@@ -140,18 +177,24 @@ export function useReader() {
     setVoice,
     text,
     setText,
+    terms,
+    termsError,
+    termText,
+    setTermText,
     web,
     setWeb,
     url,
     setUrl,
     source,
-    semantic,
-    setSemantic,
+    quota,
+    refreshQuota,
+    connected,
     busy,
     recognize,
     recognizing,
     submit,
     reset,
+    setTask,
     deleted: (id: string) => setTask((prev) => (prev?.id === id ? null : prev)),
     status,
     task,

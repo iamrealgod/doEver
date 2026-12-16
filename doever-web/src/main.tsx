@@ -49,7 +49,6 @@ const routes = projects
   });
 import "./style.css";
 const AgentAdmin = lazy(() => import("@/pages/agent/Admin"));
-const Reader = lazy(() => import("@/pages/Reader"));
 const Test = lazy(() => import("@/pages/Test"));
 const Portfolio = lazy(() => import("@/pages/Portfolio"));
 const Kids = lazy(() => import("@/pages/tools/kids"));
@@ -80,11 +79,7 @@ function Layout() {
         />
         <Route
           path="/tts"
-          element={
-            <Legacy>
-              <Reader />
-            </Legacy>
-          }
+          element={<Navigate replace to="/voice/" state={{ cloud: true }} />}
         />
         <Route
           path="/test"
@@ -115,7 +110,7 @@ function Legacy({ children }: { children: React.ReactNode }) {
         <Link to="/">
           <img src="/logo.svg" height="36" alt="DoEver" />
         </Link>
-        <Link to="/tts">文字转语音</Link>
+        <Link to="/voice/">文字转语音</Link>
       </header>
       <main>
         <Suspense fallback="加载中…">{children}</Suspense>

@@ -24,7 +24,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-@SpringBootTest
+@SpringBootTest(properties = "tts.access-code=archive-test")
 @DirtiesContext
 @ActiveProfiles("test")
 @Import(TestDatabase.class)
@@ -46,34 +46,34 @@ class AudioArchiveTest {
     void restartAndReusePreserveBothLayouts() throws Exception {
         var json = new ObjectMapper();
         var initial = new SpeechRepository(dataSource, json);
-        initial.create("old", "旧", "旧", "male_calm", false, "old");
-        initial.complete("old", List.of(), 5, List.of());
+        initial.create("legacy", "old", "旧", "旧", "male_calm", "old", null);
+        initial.progress("old", "SYNTHESIZING", 0, false, null);
+        initial.complete("legacy", "old", List.of(), 120000, List.of());
         try (var db = dataSource.getConnection(); var sql = db.createStatement()) {
             sql.execute("UPDATE speech SET oss_key=NULL WHERE id='old'");
         }
 
         var upgraded = new SpeechRepository(dataSource, json);
         assertEquals("tts/old.mp3", upgraded.audioKey("old"));
-        upgraded.createWeb("web", "https://example.org", "male_calm", false);
+        upgraded.create("legacy", "web", "网页朗读", "", "male_calm", null, "https://example.org");
         String webKey = upgraded.audioKey("web");
         assertTrue(webKey.matches("tts/[0-9]{4}/[0-9]{2}/[0-9]{2}/web.mp3"));
-        upgraded.complete("web", List.of(), 5, List.of());
+        upgraded.progress("web", "SYNTHESIZING", 0, false, null);
+        upgraded.complete("legacy", "web", List.of(), 120000, List.of());
 
         var repo = new SpeechRepository(dataSource, json);
         var oss = mock(OSS.class);
         var store = new AudioStore("bucket", "cn-hangzhou", "", "", false);
         ReflectionTestUtils.setField(store, "client", oss);
-        var breeze = mock(BreezeClient.class);
-        when(breeze.cfg()).thenReturn("1");
-        var service = new TtsService(null, null, breeze, repo, store, temp, json, "test", mock(DashScopeClient.class), "");
+        var service = new TtsService(null, null, repo, store, json, mock(DashScopeClient.class), "");
         try {
             assertEquals(webKey, repo.audioKey("web"));
-            Path voice = Files.writeString(temp.resolve("male_calm.wav"), "voice");
             String fingerprint = ReflectionTestUtils.invokeMethod(service, "fingerprint",
-                    "新", "male_calm", voice, false, Map.of());
-            repo.create("new", "新", "新", "male_calm", false, fingerprint);
+                    "新", "Ethan", Map.of());
+            repo.create("legacy", "new", "新", "新", "male_calm", fingerprint, null);
             assertTrue(repo.audioKey("new").matches("tts/[0-9]{4}/[0-9]{2}/[0-9]{2}/new.mp3"));
-            repo.complete("new", List.of(), 5, List.of());
+            repo.progress("new", "SYNTHESIZING", 0, false, null);
+            repo.complete("legacy", "new", List.of(), 120000, List.of());
             String key = "tts/2020/01/02/new.mp3";
             try (var db = dataSource.getConnection(); var sql = db.createStatement()) {
                 sql.executeUpdate("UPDATE speech SET oss_key='tts/2020/01/02/new.mp3', created=0 WHERE id='new'");
@@ -82,7 +82,7 @@ class AudioArchiveTest {
             store.upload(mp3, repo.audioKey("new"));
             verify(oss).putObject(eq("bucket"), eq(key), eq(mp3.toFile()), any(ObjectMetadata.class));
             when(oss.doesObjectExist("bucket", key)).thenReturn(true);
-            assertEquals("new", service.submit("新", "male_calm", false, Map.of()).id());
+            assertEquals("new", service.submit("legacy", "新", "male_calm", Map.of()).id());
             verify(oss).doesObjectExist("bucket", key);
             assertEquals(key, repo.audioKey("new"));
 
@@ -92,10 +92,10 @@ class AudioArchiveTest {
                 return new ObjectMetadata();
             });
             for (String id : List.of("new", "old")) {
-                String token = service.status(id).audioUrl().substring("/tts/audio/".length());
+                String token = service.status("legacy", id).audioUrl().substring("/tts/audio/".length());
                 String expected = id.equals("old") ? "tts/old.mp3" : key;
                 assertEquals(expected, Files.readString(service.audio(token).getFile().toPath()));
-                service.remove(id);
+                service.remove("legacy", id);
                 verify(oss).deleteObject("bucket", expected);
             }
             verify(oss, times(2)).deleteObject(anyString(), anyString());

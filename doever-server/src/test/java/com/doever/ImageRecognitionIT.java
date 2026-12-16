@@ -45,11 +45,11 @@ class ImageRecognitionIT {
                 .andExpect(jsonPath("$.data").value(org.hamcrest.Matchers.matchesPattern("今天读书\\s*2026")))
                 .andReturn();
         String text = mapper.readTree(result.getResponse().getContentAsByteArray()).path("data").asText();
-        var task = service.submit(text, "male_calm", true, Map.of());
+        var task = service.submit("legacy", text, "male_calm", Map.of());
         for (int i = 0; i < 180 && !"COMPLETED".equals(task.status()); i++) {
             assertNotEquals("FAILED", task.status(), task.error());
             Thread.sleep(1000);
-            task = service.status(task.id());
+            task = service.status("legacy", task.id());
         }
         assertEquals("COMPLETED", task.status());
         assertTrue(task.duration() > 0);

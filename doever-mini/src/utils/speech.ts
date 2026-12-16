@@ -64,9 +64,16 @@ export function openTask(id: string, play = false) {
 }
 export const reader = () => Taro.navigateTo({ url: "/tts/reader/index" });
 export const allTasks = () => Taro.navigateTo({ url: "/tts/history/index" });
-export const voiceNames: Record<string, string> = {
+const legacyVoices: Record<string, string> = {
   male_calm: "沉稳男声",
   female_clear: "知性女声",
   male_young: "青年男声",
   female_soft: "温柔女声",
 };
+export function voiceName(id: string) {
+  return (
+    cache.get<Record<string, string>>("voiceNames")?.[id] ||
+    legacyVoices[id] ||
+    "千问"
+  );
+}

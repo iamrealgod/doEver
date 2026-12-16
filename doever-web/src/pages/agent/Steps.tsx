@@ -1,10 +1,51 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
+import { createPortal } from "react-dom";
+import { AudioLines, X } from "lucide-react";
 import type { AgentStep } from "@/types";
 import { encode, paint } from "@/utils/qr";
 import { remix } from "@/utils/color";
 import { convert } from "@/utils/units";
 import { Copy } from "@/components/Copy";
 import "./steps.css";
+
+const Voice = lazy(() => import("@/pages/tools/voice"));
+
+function VoiceAction({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button disabled={!text.trim()} onClick={() => setOpen(true)}>
+        <AudioLines size={16} /> 选择音色与朗读
+      </button>
+      {open &&
+        createPortal(
+          <dialog
+            className="studio agent-voice"
+            ref={(el) => {
+              if (el && !el.open) el.showModal();
+            }}
+            aria-label="文字转语音"
+            onClose={() => setOpen(false)}
+          >
+            <header className="line">
+              <strong>文字转语音</strong>
+              <button
+                aria-label="关闭朗读"
+                title="关闭朗读"
+                onClick={() => setOpen(false)}
+              >
+                <X size={18} />
+              </button>
+            </header>
+            <Suspense fallback="加载中…">
+              <Voice initialText={text} />
+            </Suspense>
+          </dialog>,
+          document.body,
+        )}
+    </>
+  );
+}
 
 const paths: Record<string, string> = {
   convert: "convert",
@@ -83,25 +124,13 @@ function Card({ step }: { step: AgentStep }) {
           下载 PNG
         </button>
       )}
-      {kind === "voice" && (
-        <>
-          <button
-            onClick={() => {
-              if (confirm("系统声音可能联网，确认朗读当前文字？"))
-                window.speechSynthesis.speak(
-                  new SpeechSynthesisUtterance(value),
-                );
-            }}
-          >
-            播放
-          </button>
-          <button onClick={() => window.speechSynthesis.cancel()}>停止</button>
-        </>
-      )}
+      {kind === "voice" && <VoiceAction text={value} />}
       <Copy text={result} />
-      <a href={"/" + paths[kind] + "/"} target="_blank" rel="noreferrer">
-        打开完整工具 ↗
-      </a>
+      {kind !== "voice" && (
+        <a href={"/" + paths[kind] + "/"} target="_blank" rel="noreferrer">
+          打开完整工具 ↗
+        </a>
+      )}
     </section>
   );
 }

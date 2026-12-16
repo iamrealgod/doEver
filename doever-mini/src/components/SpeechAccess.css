@@ -1,0 +1,50 @@
+.speech-access {
+  margin: 20px 0 28px;
+  font-size: 26px;
+}
+.speech-access .row {
+  min-height: 88px;
+}
+.speech-access .row button {
+  margin: 0;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+.speech-access .exit {
+  background: transparent;
+  color: #a33700;
+  padding: 0 8px;
+}
+.speech-access .exit::after {
+  border: 0;
+}
+.speech-access .field {
+  height: 92px;
+  font-size: 32px;
+}
+.speech-access .meters {
+  gap: 32px;
+  margin-bottom: 20px;
+  color: #656562;
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+.speech-access .meters text {
+  font-size: 34px;
+  font-weight: 650;
+  color: #101010;
+}
+.speech-access .track {
+  margin-top: 10px;
+  height: 8px;
+  background: #e7e7e3;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.speech-access .track view {
+  height: 100%;
+  background: #ff5c00;
+}
+.speech-access .issue {
+  color: #b4232a;
+}

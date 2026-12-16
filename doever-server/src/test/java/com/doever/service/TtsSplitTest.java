@@ -7,16 +7,18 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TtsSplitTest {
     @Test
-    void mergesOnlyAdjacentPlainSentencesWithMatchingStyle() {
+    void mergesPlainSentencesAndKeepsQuestionBoundaries() {
         var parts = List.of("## 主题", "为什么？", "原因一。", "原因二。", "例如。", "结束。");
-        var labels = List.of("解释", "解释", "解释", "解释", "举例", "总结");
-        var merged = TtsService.merge(parts, labels);
-        assertEquals(5, merged.size());
-        assertEquals("提问", merged.get(1).label());
-        assertEquals("原因一。原因二。", merged.get(2).text());
-        assertEquals(String.join("", parts), String.join("", merged.stream().map(TtsService.Segment::text).toList()));
-        assertEquals(2, TtsService.merge(List.of("字".repeat(120), "下一句。"), List.of()).size());
-        assertEquals(2, TtsService.merge(List.of("第一段。\n", "第二段。"), List.of()).size());
+        var merged = TtsService.merge(parts);
+        assertEquals(3, merged.size());
+        assertEquals("为什么？", merged.get(1));
+        assertEquals(String.join("", parts), String.join("", merged));
+        assertEquals(2, TtsService.merge(List.of("字".repeat(120), "下一句。")).size());
+        assertEquals(2, TtsService.merge(List.of("第一段。\n", "第二段。")).size());
+        var expanded = "字".repeat(599) + "📖再见";
+        var chunks = TtsService.splitForProvider(expanded);
+        assertEquals(599, chunks.getFirst().length());
+        assertEquals(expanded, String.join("", chunks));
     }
 
     @Test

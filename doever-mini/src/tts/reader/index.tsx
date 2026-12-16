@@ -9,12 +9,20 @@ import {
   Switch,
 } from "@tarojs/components";
 import { Bars, Icon } from "../../components/Ui";
+import SpeechAccess from "../../components/SpeechAccess";
 import { useReader } from "../../hooks/useReader";
-import { toast } from "../../utils/speech";
+import { allTasks, toast } from "../../utils/speech";
 import "./index.css";
+
+const browserUrl = WEB_BASE_URL.replace(/\/+$/, "") + "/voice/";
+function copy(data: string) {
+  void Taro.setClipboardData({ data }).catch(() => toast("复制失败，请重试"));
+}
+
 export default function Reader() {
   useToolShare("voice");
   const r = useReader();
+  const locked = r.busy || r.recognizing;
   async function importFile() {
     try {
       const { tempFiles } = await Taro.chooseMessageFile({
@@ -36,7 +44,27 @@ export default function Reader() {
     }
   }
   return (
-    <View className="reader">
+    <View className={"reader" + (r.local || !r.voice ? "" : " with-dock")}>
+      {!r.image && !r.web && (
+        <View className="grid modes">
+          <Button
+            className={r.local ? "" : "chosen"}
+            disabled={locked}
+            onClick={() => r.mode(false)}
+          >
+            千问云端
+            <Text>访问码 · MP3</Text>
+          </Button>
+          <Button
+            className={r.local ? "chosen" : ""}
+            disabled={locked}
+            onClick={() => r.mode(true)}
+          >
+            本地朗读
+            <Text>免码 · 浏览器</Text>
+          </Button>
+        </View>
+      )}
       {r.image ? (
         <View className="panel pad">
           <View className="row">
@@ -83,6 +111,7 @@ export default function Reader() {
             <>
               <Textarea
                 className="source"
+                disabled={locked}
                 maxlength={2000}
                 value={r.transcript}
                 onInput={(e) => r.setTranscript(e.detail.value)}
@@ -116,6 +145,18 @@ export default function Reader() {
             <Text className="strong">
               {r.web ? "公开文章链接" : "朗读原文"}
             </Text>
+            {!r.web && !r.text && (
+              <Text
+                className="link"
+                onClick={() =>
+                  r.change(
+                    "风吹过山谷，带来松针的清香。沿着小路再走一会儿，就能看到海。",
+                  )
+                }
+              >
+                填入示例
+              </Text>
+            )}
             {r.web && (
               <Text className="link" onClick={() => r.setWeb(!r.web)}>
                 {r.web ? "切换到文字" : "网页转语音"}
@@ -132,6 +173,7 @@ export default function Reader() {
             key={r.web ? "url" : "text"}
             className={r.web ? "source url-source" : "source"}
             maxlength={r.web ? 2048 : 2000}
+            disabled={locked}
             value={r.web ? r.url : r.text}
             placeholder={
               r.web ? "粘贴 https://… 文章链接" : "粘贴题目、解析或想听的文字…"
@@ -140,18 +182,7 @@ export default function Reader() {
               r.web ? r.setUrl(e.detail.value) : r.change(e.detail.value)
             }
           />
-          {!r.web && !r.text && (
-            <Button
-              onClick={() =>
-                r.change(
-                  "风吹过山谷，带来松针的清香。沿着小路再走一会儿，就能看到海。",
-                )
-              }
-            >
-              填入示例
-            </Button>
-          )}
-          <View className="row actions">
+          <View className={"row actions" + (locked ? " locked" : "")}>
             <View
               className="inline"
               onClick={() =>
@@ -179,94 +210,113 @@ export default function Reader() {
           </View>
         </View>
       )}
-      <View className={r.recognizing || r.busy ? "locked" : ""}>
-        <View className="row section">
-          <Text>选择音色</Text>
-          {r.voices.length > 0 && (
-            <View className="inline link" onClick={r.preview}>
-              <View className="phones" />
-              {r.playing ? "停止" : "试听"}
+      {r.local ? (
+        <View className="browser">
+          <View className="section">浏览器中文朗读</View>
+          <View className="note">
+            小程序无法直接调用系统朗读。先在浏览器打开下方网址，再回来复制稿件。部分系统音色需要联网。
+          </View>
+          <Text selectable>{browserUrl}</Text>
+          <Button className="primary" onClick={() => copy(browserUrl)}>
+            复制朗读网址
+          </Button>
+          <Button disabled={!r.text.trim()} onClick={() => copy(r.text)}>
+            复制稿件
+          </Button>
+        </View>
+      ) : (
+        <>
+          <SpeechAccess access={r.access} disabled={locked} onExit={r.exit} />
+          {r.voice && (
+            <View className={locked ? "locked" : ""}>
+              <View className="row section">
+                <Text>声音角色</Text>
+                <Text className="link" onClick={allTasks}>
+                  历史任务 ›
+                </Text>
+              </View>
+              <View className="roles">
+                {r.voices.map((v) => {
+                  const selected = r.voice.id === v.id;
+                  const playing = selected && r.playing;
+                  return (
+                    <View
+                      key={v.id}
+                      className={"voice row" + (selected ? " picked" : "")}
+                    >
+                      <View
+                        className="role grow inline"
+                        onClick={() => r.select(v.id)}
+                      >
+                        <View className="groove" />
+                        <View className="grow">
+                          <View className="strong">
+                            {v.name}
+                            {selected && <Text> 已选</Text>}
+                          </View>
+                          <View className="hint">{v.description}</View>
+                        </View>
+                      </View>
+                      <Button
+                        className="preview"
+                        ariaLabel={(playing ? "停止试听" : "试听") + v.name}
+                        onClick={() => r.preview(v.id)}
+                        disabled={locked}
+                      >
+                        <View className={playing ? "square" : "triangle"} />
+                        {playing ? "停止" : "试听"}
+                      </Button>
+                    </View>
+                  );
+                })}
+              </View>
+              <View
+                className="row task"
+                onClick={() => Taro.navigateTo({ url: "/tts/terms/index" })}
+              >
+                <Text className="strong">术语读音</Text>
+                <View className="inline hint">
+                  {Object.keys(r.terms).length} 个词 <Icon name="right" />
+                </View>
+              </View>
             </View>
           )}
-        </View>
-        {r.error ? (
-          <View
-            className="empty"
-            onClick={() => Taro.reLaunch({ url: "/pages/profile/index" })}
-          >
-            {r.error} ›
-          </View>
-        ) : (
-          <View className="grid">
-            {r.voices.map((v) => (
-              <View
-                key={v.id}
-                className={"voice " + (r.voice === v.id ? "picked" : "")}
-                onClick={() => r.select(v.id)}
+          {r.voice && (
+            <View className="dock">
+              {r.error && <View className="ocr-error">{r.error}</View>}
+              <View className="hint">
+                稿件将发送至百炼合成，原文和音频保存在历史中。
+              </View>
+              <Button
+                className="primary"
+                disabled={
+                  r.access.checking ||
+                  (r.image && r.transcript === null
+                    ? !r.photo
+                    : !r.source.trim()) ||
+                  r.busy ||
+                  r.recognizing
+                }
+                loading={r.busy || r.recognizing}
+                onClick={r.submit}
               >
                 <Bars />
-                {v.name}
-              </View>
-            ))}
-          </View>
-        )}
-        <View className="panel settings">
-          <View className="hint">朗读文字将发送至阿里云百炼合成语音。</View>
-          <View className="row task">
-            <View>
-              <View className="strong">AI 语义朗读</View>
-              <View className="hint">
-                {r.image
-                  ? "开启后，识别稿会交给配置的 AI 服务分析语气"
-                  : r.web
-                    ? "根据讲稿调整语气和停顿"
-                    : "开启后由 DeepSeek 分析语义"}
-              </View>
+                {r.recognizing
+                  ? "正在识别"
+                  : r.busy
+                    ? "提交中"
+                    : !r.image
+                      ? "生成或复用 · " + r.voice.name
+                      : r.transcript !== null
+                        ? "生成并播放"
+                        : r.review
+                          ? "识别文字"
+                          : "识别并朗读"}
+              </Button>
             </View>
-            <Switch
-              checked={r.semantic}
-              color="#ff5c00"
-              onChange={(e) => r.setSemantic(e.detail.value)}
-            />
-          </View>
-          <View
-            className="row task"
-            onClick={() => Taro.navigateTo({ url: "/tts/terms/index" })}
-          >
-            <Text className="strong">术语读音</Text>
-            <View className="inline hint">
-              {Object.keys(r.terms).length} 个词 <Icon name="right" />
-            </View>
-          </View>
-        </View>
-      </View>
-      <View className="dock">
-        <Button
-          className="primary"
-          disabled={
-            !!r.error ||
-            !r.voices.length ||
-            (r.image && r.transcript === null ? !r.photo : !r.source.trim()) ||
-            r.busy ||
-            r.recognizing
-          }
-          loading={r.busy || r.recognizing}
-          onClick={r.submit}
-        >
-          <Bars />
-          {r.recognizing
-            ? "正在识别"
-            : r.busy
-              ? "提交中"
-              : !r.image
-                ? "生成语音"
-                : r.transcript !== null
-                  ? "生成并播放"
-                  : r.review
-                    ? "识别文字"
-                    : "识别并朗读"}
-        </Button>
-      </View>
+          )}
+        </>
+      )}
     </View>
   );
 }

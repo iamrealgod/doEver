@@ -41,13 +41,14 @@ class SpeechRepository {
         }
     }
 
-    Optional<String> reusable(String fingerprint) {
+    Optional<String> reusable(String owner, String fingerprint) {
         try (var db = dataSource.getConnection(); var stmt = db.prepareStatement("""
-                SELECT id FROM speech WHERE fingerprint=? AND
+                SELECT id FROM speech WHERE owner=? AND fingerprint=? AND
                 (status IN ('PENDING','ANALYZING','SYNTHESIZING') OR (status='COMPLETED' AND NOT fallback))
                 ORDER BY created DESC, insertion_order DESC LIMIT 1
                 """)) {
-            stmt.setString(1, fingerprint);
+            stmt.setString(1, owner);
+            stmt.setString(2, fingerprint);
             try (var row = stmt.executeQuery()) {
                 return row.next() ? Optional.of(row.getString(1)) : Optional.empty();
             }
@@ -77,20 +78,42 @@ class SpeechRepository {
         }
     }
 
-    void create(String id, String title, String text, String voice, boolean semantic, String fingerprint) {
+    void create(String owner, String id, String title, String text, String voice, String fingerprint, String url) {
         Instant created = Instant.now();
         update("""
-                INSERT INTO speech(id,title,source,voice,semantic,status,created,fingerprint,oss_key)
-                VALUES(?,?,?,?,?,'PENDING',?,?,?)
-                """, id, title, text, voice, semantic, created.toEpochMilli(), fingerprint, newAudioKey(id, created));
+                INSERT INTO speech(owner,id,title,source,voice,semantic,status,created,fingerprint,source_url,oss_key)
+                VALUES(?,?,?,?,?,false,'PENDING',?,?,?,?)
+                """, owner, id, title, text, voice, created.toEpochMilli(), fingerprint, url, newAudioKey(id, created));
     }
 
-    void createWeb(String id, String url, String voice, boolean semantic) {
-        Instant created = Instant.now();
-        update("""
-                INSERT INTO speech(id,title,source,voice,semantic,status,created,source_url,oss_key)
-                VALUES(?,'网页朗读','',?,?,'PENDING',?,?,?)
-                """, id, voice, semantic, created.toEpochMilli(), url, newAudioKey(id, created));
+    record Budget(long remaining, long perTask) {
+        void check(long samples) {
+            if (samples > perTask) throw new BusinessException(ErrorCode.TTS_TASK_LENGTH);
+            if (samples > remaining) throw new BusinessException(ErrorCode.TTS_MINUTES);
+        }
+    }
+
+    Budget budget(String owner, boolean includePending) {
+        try (var db = dataSource.getConnection(); var stmt = db.prepareStatement("""
+                SELECT max_uses - used_uses, max_minutes * 1440000::bigint - used_samples,
+                       max_minutes_per_task * 1440000::bigint,
+                       (SELECT count(*) FROM speech WHERE owner=? AND status NOT IN ('COMPLETED','FAILED'))
+                FROM tts_access WHERE id=? AND enabled
+                """)) {
+            stmt.setString(1, owner);
+            stmt.setString(2, owner);
+            try (var row = stmt.executeQuery()) {
+                if (!row.next()) throw new BusinessException(ErrorCode.TTS_ACCESS);
+                if (row.getLong(1) <= (includePending ? row.getLong(4) : 0)) {
+                    throw new BusinessException(ErrorCode.TTS_USES);
+                }
+                var budget = new Budget(row.getLong(2), row.getLong(3));
+                budget.check(1);
+                return budget;
+            }
+        } catch (SQLException ex) {
+            throw new BusinessException(ErrorCode.TTS_DATABASE);
+        }
     }
 
     void script(String id, String title, String text) {
@@ -102,29 +125,58 @@ class SpeechRepository {
                 status, progress, fallback, error, id);
     }
 
-    void complete(String id, List<TtsService.Chapter> chapters, double duration, List<Integer> waveform) throws JsonProcessingException {
-        update("UPDATE speech SET status='COMPLETED',progress=100,chapters=?,duration=?,waveform=? WHERE id=?",
-                json.writeValueAsString(chapters), duration, json.writeValueAsString(waveform), id);
+    // Publish and debit in one statement. A changed limit or disabled code invalidates the entire write.
+    void complete(String owner, String id, List<TtsService.Chapter> chapters, long samples,
+                  List<Integer> waveform) throws JsonProcessingException {
+        try (var db = dataSource.getConnection(); var stmt = db.prepareStatement("""
+                WITH debit AS (
+                    UPDATE tts_access SET used_uses=used_uses+1, used_samples=used_samples+?
+                    WHERE id=? AND enabled AND used_uses < max_uses
+                      AND used_samples+? <= max_minutes * 1440000::bigint
+                      AND ? <= max_minutes_per_task * 1440000::bigint
+                      AND EXISTS (SELECT 1 FROM speech WHERE id=? AND owner=tts_access.id
+                                  AND status='SYNTHESIZING' FOR UPDATE)
+                    RETURNING id
+                )
+                UPDATE speech SET status='COMPLETED',progress=100,chapters=?,duration=?,waveform=?
+                FROM debit WHERE speech.id=? AND speech.owner=debit.id
+                """)) {
+            stmt.setLong(1, samples);
+            stmt.setString(2, owner);
+            stmt.setLong(3, samples);
+            stmt.setLong(4, samples);
+            stmt.setString(5, id);
+            stmt.setString(6, json.writeValueAsString(chapters));
+            stmt.setDouble(7, samples / 24000.0);
+            stmt.setString(8, json.writeValueAsString(waveform));
+            stmt.setString(9, id);
+            if (stmt.executeUpdate() == 1) return;
+        } catch (SQLException ex) {
+            throw new BusinessException(ErrorCode.TTS_DATABASE);
+        }
+        budget(owner, false).check(samples);
+        throw new BusinessException(ErrorCode.TTS_MISSING);
     }
 
     void remove(String id) {
         update("DELETE FROM speech WHERE id=? AND status IN ('COMPLETED','FAILED')", id);
     }
 
-    void playback(String id, double seconds, boolean bookmarked) {
+    void playback(String owner, String id, double seconds, boolean bookmarked) {
         update("""
                 UPDATE speech SET position=LEAST(duration,?),bookmarked=?,played=?
-                WHERE id=? AND status='COMPLETED'
-                """, seconds, bookmarked, System.currentTimeMillis(), id);
+                WHERE owner=? AND id=? AND status='COMPLETED'
+                """, seconds, bookmarked, System.currentTimeMillis(), owner, id);
     }
 
-    List<TtsService.State> query(String id, int offset, boolean resume) {
-        String sql = "SELECT * FROM speech " + (id != null ? "WHERE id=? " : "")
-                + (resume ? "WHERE played>0 AND position<duration-1 ORDER BY played DESC LIMIT 1"
+    List<TtsService.State> query(String owner, String id, int offset, boolean resume) {
+        String sql = "SELECT * FROM speech WHERE owner=? " + (id != null ? "AND id=? " : "")
+                + (resume ? "AND played>0 AND position<duration-1 ORDER BY played DESC LIMIT 1"
                         : "ORDER BY created DESC, insertion_order DESC LIMIT 30 OFFSET ?");
         try (var db = dataSource.getConnection(); var stmt = db.prepareStatement(sql)) {
-            if (id != null) stmt.setString(1, id);
-            if (!resume) stmt.setInt(id == null ? 1 : 2, offset);
+            stmt.setString(1, owner);
+            if (id != null) stmt.setString(2, id);
+            if (!resume) stmt.setInt(id == null ? 2 : 3, offset);
             List<TtsService.State> results = new ArrayList<>();
             try (var row = stmt.executeQuery()) {
                 while (row.next()) {

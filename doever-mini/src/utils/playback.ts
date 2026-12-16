@@ -1,5 +1,5 @@
 import Taro from "@tarojs/taro";
-import { speech, toast, voiceNames } from "./speech";
+import { code, speech, toast, voiceName } from "./speech";
 import type { SpeechTask } from "../types";
 
 let audio: Taro.BackgroundAudioManager | undefined;
@@ -44,10 +44,14 @@ let pending = Promise.resolve();
 function save() {
   if (!task) return;
   const id = task.id,
+    access = code(),
     data = { position, bookmarked: task.bookmarked };
   lastSync = Date.now();
   pending = pending
-    .then(() => speech<void>("tasks/" + id + "/playback", data))
+    .then(() => {
+      if (access && access === code())
+        return speech<void>("tasks/" + id + "/playback", data, access);
+    })
     .catch(() => toast("进度同步失败"));
 }
 export function setSleep(minutes: number) {
@@ -120,7 +124,7 @@ export function play(t: SpeechTask, at?: number) {
   task = { ...t };
   position = at ?? (t.position >= t.duration - 1 ? 0 : t.position);
   a.title = t.title;
-  a.singer = voiceNames[t.voiceId];
+  a.singer = voiceName(t.voiceId);
   a.startTime = position;
   a.playbackRate = rate;
   a.src = API_BASE_URL + t.audioUrl;

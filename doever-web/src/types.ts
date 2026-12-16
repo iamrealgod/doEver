@@ -27,7 +27,15 @@ export interface TestResult {
 export interface Voice {
   id: string;
   name: string;
+  description: string;
   previewUrl: string;
+}
+export interface TtsQuota {
+  maxUses: number;
+  usedUses: number;
+  maxMinutes: number;
+  usedSeconds: number;
+  maxMinutesPerTask: number;
 }
 export interface SpeechTask {
   sourceUrl: string | null;
@@ -204,3 +212,10 @@ export type TwinTurn = {
   phase?: TwinStreamEvent["phase"] | "connecting";
   error?: string;
 };
+
+export interface TtsAdminAccount {
+  id: string;
+  name: string;
+  enabled: boolean;
+  quota: TtsQuota;
+}

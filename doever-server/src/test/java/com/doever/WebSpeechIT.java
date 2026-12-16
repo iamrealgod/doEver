@@ -11,18 +11,18 @@ import org.springframework.test.context.ActiveProfiles;
 import static org.junit.jupiter.api.Assertions.*;
 
 @Import(TestDatabase.class)
-@SpringBootTest
+@SpringBootTest(properties = "tts.access-code=web-test")
 @ActiveProfiles("test")
 class WebSpeechIT {
     @Autowired TtsService service;
 
     @Test
     void narratesPublicArticle() throws Exception {
-        var task = service.submitWeb("https://www.iana.org/help/example-domains", "male_calm", true, Map.of());
+        var task = service.submitWeb("legacy", "https://www.iana.org/help/example-domains", "male_calm", Map.of());
         for (int i = 0; i < 600 && !"COMPLETED".equals(task.status()); i++) {
             assertNotEquals("FAILED", task.status(), task.error());
             Thread.sleep(1000);
-            task = service.status(task.id());
+            task = service.status("legacy", task.id());
         }
         assertEquals("COMPLETED", task.status());
         assertTrue(task.text().contains("域名"));

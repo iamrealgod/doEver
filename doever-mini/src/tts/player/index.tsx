@@ -9,7 +9,7 @@ import {
   detail,
   label,
   toast,
-  voiceNames,
+  voiceName,
 } from "../../utils/speech";
 import { cache } from "../../utils/cache";
 import * as player from "../../utils/playback";
@@ -69,7 +69,6 @@ export default function Player() {
   function edit() {
     cache.set("draft", t.text);
     cache.set("voice", t.voiceId);
-    cache.set("semantic", t.semanticEnabled);
     void Taro.redirectTo({ url: "/tts/reader/index" });
   }
   if (!t.audioUrl)
@@ -84,11 +83,11 @@ export default function Player() {
           </Button>
         ) : (
           <View className="note">
-            可以离开此页，稍后从工作台的最近任务查看。
+            完成后会自动播放。离开后可在「我的」查看历史任务。
           </View>
         )}
-        <Button onClick={() => Taro.reLaunch({ url: "/pages/home/index" })}>
-          返回工作台
+        <Button onClick={() => Taro.redirectTo({ url: "/tts/history/index" })}>
+          查看历史任务
         </Button>
       </View>
     );
@@ -131,7 +130,7 @@ export default function Player() {
     <View className="player">
       <View className="heading">{t.title}</View>
       <View className="note">
-        {voiceNames[t.voiceId]} · {t.chapters.length} 个章节{" "}
+        {voiceName(t.voiceId)} · {t.chapters.length} 个章节{" "}
         {t.fallback ? " · 已使用默认语气" : ""}
       </View>
       <View className="timeline">

@@ -21,6 +21,8 @@ CREATE TABLE IF NOT EXISTS speech (
     oss_key TEXT
 );
 CREATE INDEX IF NOT EXISTS speech_fingerprint ON speech(fingerprint);
+ALTER TABLE speech ADD COLUMN IF NOT EXISTS owner TEXT NOT NULL DEFAULT 'legacy';
+CREATE INDEX IF NOT EXISTS speech_owner_created ON speech(owner, created DESC, insertion_order DESC);
 
 CREATE TABLE IF NOT EXISTS agent_docs (
     owner TEXT NOT NULL,
@@ -31,3 +33,17 @@ CREATE TABLE IF NOT EXISTS agent_docs (
     PRIMARY KEY(owner, kind, id)
 );
 CREATE INDEX IF NOT EXISTS agent_list ON agent_docs(kind, updated DESC);
+
+CREATE TABLE IF NOT EXISTS tts_access (
+    id VARCHAR(36) PRIMARY KEY,
+    code_hash VARCHAR(64) UNIQUE,
+    name VARCHAR(60) NOT NULL,
+    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    max_uses INTEGER NOT NULL DEFAULT 20 CHECK (max_uses > 0),
+    used_uses INTEGER NOT NULL DEFAULT 0 CHECK (used_uses >= 0),
+    max_minutes INTEGER NOT NULL DEFAULT 60 CHECK (max_minutes > 0),
+    used_samples BIGINT NOT NULL DEFAULT 0 CHECK (used_samples >= 0),
+    max_minutes_per_task INTEGER NOT NULL DEFAULT 10 CHECK (max_minutes_per_task > 0),
+    created TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK ((id = 'legacy') = (code_hash IS NULL))
+);

@@ -1,18 +1,14 @@
 package com.doever.controller;
 
 import com.doever.common.ApiResponse;
-import com.doever.common.ErrorCode;
-import com.doever.exception.BusinessException;
+import com.doever.service.TtsAccess;
 import com.doever.service.TtsService;
 import com.doever.service.TranscriptionService;
 import com.doever.service.SpeechAnalysis;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.util.List;
 import java.util.Map;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -21,31 +17,30 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/tts")
 public class TtsController {
     private final TtsService service;
-    private final String secret;
+    private final TtsAccess access;
     private final SpeechAnalysis analysis;
     private final TranscriptionService transcription;
 
     public TtsController(TtsService service, SpeechAnalysis analysis, TranscriptionService transcription,
-                         @Value("${tts.access-code:}") String secret) {
+                         TtsAccess access) {
         this.service = service;
         this.analysis = analysis;
         this.transcription = transcription;
-        this.secret = secret;
+        this.access = access;
     }
 
-    private void authorize(String code) {
-        if (secret.isBlank() || !MessageDigest.isEqual(secret.getBytes(StandardCharsets.UTF_8),
-                code.getBytes(StandardCharsets.UTF_8))) {
-            throw new BusinessException(ErrorCode.TTS_ACCESS);
-        }
+    @GetMapping("/quota")
+    public ApiResponse<TtsAccess.Quota> quota(
+            @RequestHeader(value = "X-TTS-Code", defaultValue = "") String code) {
+        return ApiResponse.ok(access.quota(access.require(code)));
     }
 
     public record Input(@NotBlank @Size(max = 2000) String text, @NotBlank String voiceId,
-                        @NotNull Boolean semanticEnabled,
+                        Boolean semanticEnabled,
                         @Size(max = 40) Map<@NotBlank @Size(max = 60) String,
                         @NotBlank @Size(max = 80) String> terms) {}
     public record WebInput(@NotBlank @Size(max = 2048) String url, @NotBlank String voiceId,
-                        @NotNull Boolean semanticEnabled,
+                        Boolean semanticEnabled,
                         @Size(max = 40) Map<@NotBlank @Size(max = 60) String,
                         @NotBlank @Size(max = 80) String> terms) {}
     public record Playback(@NotNull @DecimalMin("0") @DecimalMax("86400") Double position,
@@ -54,7 +49,7 @@ public class TtsController {
     @GetMapping("/voices")
     public ApiResponse<List<TtsService.Voice>> voices(
             @RequestHeader(value = "X-TTS-Code", defaultValue = "") String code) {
-        authorize(code);
+        access.require(code);
         return ApiResponse.ok(service.voices());
     }
 
@@ -64,7 +59,7 @@ public class TtsController {
     public ApiResponse<String> transcribe(
             @RequestHeader(value = "X-TTS-Code", defaultValue = "") String code,
             @Valid @RequestBody AudioInput input) {
-        authorize(code);
+        access.require(code);
         return ApiResponse.ok(transcription.transcribe(input.audio()));
     }
 
@@ -74,7 +69,7 @@ public class TtsController {
     public ApiResponse<String> recognize(
             @RequestHeader(value = "X-TTS-Code", defaultValue = "") String code,
             @Valid @RequestBody ImageInput input) {
-        authorize(code);
+        access.require(code);
         return ApiResponse.ok(analysis.recognize(input.image()));
     }
 
@@ -82,8 +77,7 @@ public class TtsController {
     public ApiResponse<TtsService.State> create(
             @RequestHeader(value = "X-TTS-Code", defaultValue = "") String code,
             @Valid @RequestBody Input input) {
-        authorize(code);
-        return ApiResponse.ok(service.submit(input.text(), input.voiceId(), input.semanticEnabled(),
+        return ApiResponse.ok(service.submit(access.require(code), input.text(), input.voiceId(),
                 input.terms() == null ? Map.of() : input.terms()));
     }
 
@@ -91,16 +85,14 @@ public class TtsController {
     public ApiResponse<TtsService.State> createWeb(
             @RequestHeader(value = "X-TTS-Code", defaultValue = "") String code,
             @Valid @RequestBody WebInput input) {
-        authorize(code);
-        return ApiResponse.ok(service.submitWeb(input.url(), input.voiceId(), input.semanticEnabled(),
+        return ApiResponse.ok(service.submitWeb(access.require(code), input.url(), input.voiceId(),
                 input.terms() == null ? Map.of() : input.terms()));
     }
 
     @GetMapping("/tasks/{id}")
     public ApiResponse<TtsService.State> status(
             @RequestHeader(value = "X-TTS-Code", defaultValue = "") String code, @PathVariable String id) {
-        authorize(code);
-        return ApiResponse.ok(service.status(id));
+        return ApiResponse.ok(service.status(access.require(code), id));
     }
 
     @GetMapping("/tasks")
@@ -108,23 +100,20 @@ public class TtsController {
             @RequestHeader(value = "X-TTS-Code", defaultValue = "") String code,
             @RequestParam(defaultValue = "0") @Min(0) int offset,
             @RequestParam(defaultValue = "false") boolean resume) {
-        authorize(code);
-        return ApiResponse.ok(service.history(offset, resume));
+        return ApiResponse.ok(service.history(access.require(code), offset, resume));
     }
 
     @DeleteMapping("/tasks/{id}")
     public ApiResponse<Void> remove(@RequestHeader(value = "X-TTS-Code", defaultValue = "") String code,
                                     @PathVariable String id) {
-        authorize(code);
-        service.remove(id);
+        service.remove(access.require(code), id);
         return ApiResponse.ok(null);
     }
 
     @PostMapping("/tasks/{id}/playback")
     public ApiResponse<Void> playback(@RequestHeader(value = "X-TTS-Code", defaultValue = "") String code,
                                       @PathVariable String id, @Valid @RequestBody Playback playback) {
-        authorize(code);
-        service.playback(id, playback.position(), playback.bookmarked());
+        service.playback(access.require(code), id, playback.position(), playback.bookmarked());
         return ApiResponse.ok(null);
     }
 

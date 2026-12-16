@@ -1,12 +1,16 @@
 import Taro, { useDidShow, useDidHide, useRouter } from "@tarojs/taro";
 import { useEffect, useRef, useState } from "react";
-import type { Voice, SpeechTask } from "../types";
-import { request } from "../utils/request";
+import type { SpeechTask } from "../types";
+import { request, RequestError } from "../utils/request";
 import { cache } from "../utils/cache";
 import { speech, toast, code } from "../utils/speech";
+import { useSpeechAccess } from "./useSpeechAccess";
 export function useReader() {
-  const [voices, setVoices] = useState<Voice[]>([]);
-  const [voice, setVoice] = useState(cache.get<string>("voice") || "male_calm");
+  const [local, setLocal] = useState(false);
+  const access = useSpeechAccess(local);
+  const { voices } = access;
+  const [selected, setVoice] = useState(cache.get<string>("voice"));
+  const voice = voices.find((v) => v.id === selected) ?? voices[0];
   const [text, setText] = useState(cache.get<string>("draft") || "");
   const [web, setWeb] = useState(false);
   const [url, setUrl] = useState("");
@@ -18,9 +22,6 @@ export function useReader() {
   const [failure, setFailure] = useState("");
   const mounted = useRef(true);
   const source = image ? (transcript ?? "") : web ? url.trim() : text;
-  const [semantic, setSemantic] = useState(
-    cache.get<boolean>("semantic") ?? true,
-  );
   const [terms, setTerms] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,7 +37,7 @@ export function useReader() {
     audio.onEnded(() => setPlaying(false));
     audio.onError(() => {
       setPlaying(false);
-      toast("试听失败，请检查音色文件");
+      toast("试听失败，请检查网络后重试");
     });
     mounted.current = true;
     if (image) void Taro.setNavigationBarTitle({ title: "图片转语音" });
@@ -48,27 +49,19 @@ export function useReader() {
   useDidHide(stop);
   useDidShow(() => {
     setTerms(cache.get("terms") || {});
-    if (!code()) {
-      setError("请先在“我的”中填写个人访问码");
-      return;
-    }
-    void speech<Voice[]>("voices")
-      .then((data) => {
-        setVoices(data);
-        setError("");
-      })
-      .catch((e) => setError(e.message));
   });
   function change(value: string) {
     if (value.length > 2000) return toast("超过 2000 字，请分段导入");
     setText(value);
     cache.set("draft", value);
   }
-  function preview() {
-    const audio = player.current,
-      v = voices.find((item) => item.id === voice);
-    if (!v || !audio) return;
-    if (playing) return stop();
+  function preview(id: string) {
+    const audio = player.current;
+    const v = voices.find((item) => item.id === id);
+    if (!v || !audio || local || busy || recognizing) return;
+    if (playing && voice?.id === id) return stop();
+    stop();
+    setVoice(id);
     Taro.getBackgroundAudioManager().pause();
     audio.src = API_BASE_URL + v.previewUrl;
     audio.play();
@@ -114,11 +107,16 @@ export function useReader() {
   }
   async function submit() {
     if (
+      local ||
+      !voice ||
+      !code() ||
+      access.checking ||
       busy ||
       recognizing ||
       (!source.trim() && !(image && photo && transcript === null))
     )
       return;
+    setError("");
     let content = source;
     if (image && transcript === null) {
       stop();
@@ -149,7 +147,9 @@ export function useReader() {
         setTranscript(content);
         if (review) return;
       } catch (e) {
-        setFailure((e as Error).message);
+        if (e instanceof RequestError && e.response?.code === 12001)
+          access.disconnect(e.message);
+        else setFailure((e as Error).message);
         return;
       } finally {
         setRecognizing(false);
@@ -160,26 +160,41 @@ export function useReader() {
     try {
       const task = await speech<SpeechTask>(web ? "web-tasks" : "tasks", {
         ...(web ? { url: source } : { text: content }),
-        voiceId: voice,
-        semanticEnabled: semantic,
+        voiceId: voice.id,
+        semanticEnabled: false,
         terms,
       });
-      cache.set("voice", voice);
-      cache.set("semantic", semantic);
+      cache.set("voice", voice.id);
       if (!web && !image) cache.remove("draft");
       if (!mounted.current) return;
       await Taro.redirectTo({
-        url: image
-          ? "/tts/player/index?id=" + encodeURIComponent(task.id) + "&play=1"
-          : "/tts/history/index",
-      }).catch(() => toast("已提交，请在最近任务查看"));
+        url: "/tts/player/index?id=" + encodeURIComponent(task.id) + "&play=1",
+      }).catch(() => toast("已提交，请在历史任务查看"));
     } catch (e) {
-      toast(e);
+      if (e instanceof RequestError && e.response?.code === 12001)
+        access.disconnect(e.message);
+      else {
+        setError((e as Error).message);
+        void access.connect();
+      }
     } finally {
       setBusy(false);
     }
   }
   return {
+    local,
+    mode: (next: boolean) => {
+      if (next === local || busy || recognizing) return;
+      stop();
+      setLocal(next);
+      if (!next) void access.connect();
+    },
+    access,
+    exit: () => {
+      stop();
+      access.disconnect();
+      setError("");
+    },
     image,
     photo,
     choose,
@@ -202,8 +217,6 @@ export function useReader() {
     url,
     setUrl,
     source,
-    semantic,
-    setSemantic,
     terms,
     error,
     busy,
