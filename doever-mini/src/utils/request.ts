@@ -1,5 +1,6 @@
 import Taro from "@tarojs/taro";
 import type { ApiResponse } from "../types";
+import { code, setAccess } from "./access";
 let pending = 0;
 export class RequestError extends Error {
   constructor(
@@ -28,6 +29,11 @@ export async function request<T>(
     });
     if (typeof data?.code !== "number")
       throw new RequestError("接口响应格式异常");
+    const sent = config.header?.["X-TTS-Code"];
+    if (sent && options.url !== "/tts/quota" && sent !== code())
+      throw new RequestError("个人访问码已变更，请重新操作");
+    if (data.code === 12001 && sent && sent === code())
+      setAccess("", data.message);
     if (statusCode < 200 || statusCode >= 300 || data.code !== 0)
       throw new RequestError(data.message, data);
     message = data.message;

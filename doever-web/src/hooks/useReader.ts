@@ -1,10 +1,34 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+  currentAccess,
+  setPersonalCode,
+  usePersonalAccess,
+} from "@/hooks/usePersonalAccess";
 import { request } from "@/utils/request";
 import { speechTerms } from "@/utils/voice";
 import type { SpeechTask, TtsQuota, Voice } from "@/types";
 
-export function useReader(initialText: string) {
-  const [code, setCode] = useState("");
+async function loadVoices(code: string) {
+  const { data } = await request<Voice[]>({
+    url: "/tts/voices",
+    headers: { "X-TTS-Code": code },
+    silent: true,
+  });
+  if (!data?.length) throw Error("暂无音色");
+  return data;
+}
+
+export function useReader(initialText: string, cloud: boolean) {
+  const access = usePersonalAccess();
+  const [input, setCode] = useState("");
+  const code = access.code || input;
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const [voices, setVoices] = useState<Voice[]>([]);
   const [voice, setVoice] = useState("");
   const [text, setText] = useState(initialText);
@@ -22,10 +46,37 @@ export function useReader(initialText: string) {
       ? task.id
       : "";
   const [recognizing, setRecognizing] = useState(false);
-  const busy = loading || recognizing || !!active;
-  const connected = voices.length > 0;
+  const connected = !!access.code && voices.length > 0;
+  const restoring = cloud && !!access.code && !connected && !error;
+  const busy = loading || recognizing || !!active || restoring;
+  useEffect(() => {
+    if (!restoring) return;
+    let stopped = false;
+    loadVoices(access.code)
+      .then((items) => {
+        if (stopped) return;
+        setVoices(items);
+        setVoice(items[0].id);
+      })
+      .catch((e) => {
+        if (!stopped) setError(e.message);
+      });
+    return () => {
+      stopped = true;
+    };
+  }, [restoring, access]);
   const [refresh, setRefresh] = useState(0);
   const refreshQuota = () => setRefresh((v) => v + 1);
+  const [revision, setRevision] = useState(access.revision);
+  if (revision !== access.revision) {
+    setRevision(access.revision);
+    setVoices([]);
+    setVoice("");
+    setTask(null);
+    setQuota(null);
+    setLoading(false);
+    setError("请重新输入个人访问码");
+  }
   useEffect(() => {
     if (!connected || active) return;
     let stopped = false;
@@ -99,6 +150,7 @@ export function useReader(initialText: string) {
         silent: true,
       });
       if (!data) throw Error("未识别到文字");
+      if (currentAccess() !== access) return;
       setText(data);
     } catch (e) {
       setError((e as Error).message);
@@ -113,13 +165,11 @@ export function useReader(initialText: string) {
     const header = { "X-TTS-Code": code.trim() };
     try {
       if (!connected) {
-        setCode(code.trim());
-        const { data } = await request<Voice[]>({
-          url: "/tts/voices",
-          headers: header,
-          silent: true,
-        });
-        if (!data?.length) throw Error("暂无音色");
+        if (access.code) return;
+        const data = await loadVoices(code.trim());
+        if (!mounted.current || currentAccess() !== access) return;
+        setPersonalCode(code);
+        setCode("");
         setVoices(data);
         setVoice(data[0].id);
       } else {
@@ -136,6 +186,7 @@ export function useReader(initialText: string) {
           },
         });
         if (!data) throw Error("未获取到任务");
+        if (currentAccess() !== access) return;
         setTask(data);
         refreshQuota();
       }
@@ -147,6 +198,8 @@ export function useReader(initialText: string) {
     }
   }
   function reset() {
+    setPersonalCode("");
+    setRevision(currentAccess().revision);
     setCode("");
     setVoices([]);
     setQuota(null);
@@ -170,6 +223,7 @@ export function useReader(initialText: string) {
       }[task.status]
     : "";
   return {
+    signedIn: !!access.code,
     code,
     setCode,
     voices,

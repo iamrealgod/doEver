@@ -12,6 +12,7 @@ import {
   voiceName,
 } from "../../utils/speech";
 import { cache } from "../../utils/cache";
+import { onAccessChange } from "../../utils/access";
 import * as player from "../../utils/playback";
 import type { SpeechTask } from "../../types";
 import "./index.css";
@@ -38,6 +39,12 @@ export default function Player() {
   useEffect(() => {
     let stopped = false,
       timer: ReturnType<typeof setTimeout>;
+    const unsubscribe = onAccessChange((message) => {
+      stopped = true;
+      clearTimeout(timer);
+      setTask(undefined);
+      setError(message || "个人访问码已变更，请重新加载");
+    });
     async function poll() {
       try {
         const next = await detail(id);
@@ -52,6 +59,7 @@ export default function Player() {
     }
     void poll();
     return () => {
+      unsubscribe();
       stopped = true;
       clearTimeout(timer);
       player.sync();

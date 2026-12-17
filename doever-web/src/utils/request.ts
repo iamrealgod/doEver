@@ -1,6 +1,7 @@
 import axios from "axios";
 import { API_URL } from "@/constants";
 import { feedback } from "@/hooks/useFeedback";
+import { invalidateAccess } from "@/hooks/usePersonalAccess";
 import type {
   AgentStreamOptions,
   ApiResponse,
@@ -36,6 +37,10 @@ function fail(
 client.interceptors.response.use(
   (response) => {
     const body = response.data;
+    if (body?.code === 12001)
+      invalidateAccess(response.config.headers.get("X-TTS-Code"));
+    if (body?.code === 13001)
+      invalidateAccess(response.config.headers.get("X-Agent"));
     if (typeof body?.code !== "number")
       fail(response.config.silent, "接口响应格式异常");
     if (body.code !== 0) fail(response.config.silent, body.message, body);

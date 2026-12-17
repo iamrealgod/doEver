@@ -1,4 +1,30 @@
 .agent.management {
+  .account-line {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 16px;
+  }
+  .account-line small,
+  .account-id small {
+    display: block;
+    font: 12px/1.6 var(--de-font-mono);
+  }
+  .receipt code {
+    user-select: all;
+  }
+  @media (max-width: 680px) {
+    .account-line {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .account-line > span:first-child {
+      grid-column: 1/-1;
+    }
+    .admin-tabs button {
+      min-height: 48px;
+      padding: 8px;
+    }
+  }
   .admin-tabs {
     display: flex;
     gap: 4px;
@@ -35,13 +61,56 @@
         flex: 1 1 auto;
       }
     }
-    .receipt {
-      align-items: center;
-      code {
-        user-select: all;
+    dialog {
+      width: min(440px, 100% - 32px);
+      form {
+        display: grid;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        > * {
+          margin: 0;
+        }
       }
-      button {
-        scroll-margin-bottom: 96px;
+      header {
+        position: sticky;
+        top: 0;
+        background: var(--de-surface);
+        button {
+          flex: none;
+          white-space: nowrap;
+          min-height: 48px;
+        }
+        h2 {
+          margin: 0;
+        }
+      }
+      fieldset {
+        display: grid;
+        gap: 4px;
+        max-height: 34dvh;
+        overflow: auto;
+        label {
+          display: flex;
+          gap: 8px;
+          padding: 8px;
+          cursor: pointer;
+          align-items: center;
+          &:has(:checked) {
+            background: var(--de-accent-soft);
+          }
+        }
+        input[type="radio"] {
+          flex: none;
+          padding: 0;
+          width: 18px;
+          height: 18px;
+          accent-color: var(--de-brand);
+        }
+      }
+      label:has([type="checkbox"]) {
+        margin-top: 12px;
       }
     }
     .speech-usage {

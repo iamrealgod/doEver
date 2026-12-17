@@ -1,5 +1,6 @@
 // Web 是共享源码的维护入口。只在开发时同步，两端构建不依赖彼此。
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 const files = [
@@ -9,6 +10,10 @@ const files = [
   "utils/world.ts",
   "utils/compress.ts",
   "utils/portrait.ts",
+  "utils/ledger.ts",
+  "utils/inventory.ts",
+  "utils/inventory/types.ts",
+  "hooks/useInventory.ts",
 ];
 const tools = JSON.parse(readFileSync("doever-web/src/catalog.json", "utf8"));
 const ids = new Set();
@@ -43,5 +48,8 @@ for (const f of files) {
     target = "doever-mini/src/" + f;
   if (process.argv.includes("--check")) {
     if (!src.equals(readFileSync(target))) throw Error("请同步 " + f);
-  } else writeFileSync(target, src);
+  } else {
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, src);
+  }
 }

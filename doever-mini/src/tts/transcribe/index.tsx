@@ -1,10 +1,11 @@
 import Taro, { useDidShow } from "@tarojs/taro";
 import { Button, View, Text, Textarea } from "@tarojs/components";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRecording } from "../../hooks/useRecording";
 import { request } from "../../utils/request";
 import { cache } from "../../utils/cache";
-import { clock, code, reader, toast } from "../../utils/speech";
+import { clock, reader, toast } from "../../utils/speech";
+import { code, onAccessChange } from "../../utils/access";
 import type { VoiceNote } from "../../types";
 import "./index.css";
 
@@ -15,6 +16,7 @@ const levels = [
 export default function Transcribe() {
   const r = useRecording();
   const [access, setAccess] = useState(!!code());
+  useEffect(() => onAccessChange(() => setAccess(!!code())), []);
   useDidShow(() => setAccess(!!code()));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

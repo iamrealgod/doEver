@@ -33,12 +33,13 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@Import(TestDatabase.class)
-@SpringBootTest(properties = {"tts.access-code=test-code", "dashscope.api-key=stub"})
+@Import({TestDatabase.class, TestAccounts.class})
+@SpringBootTest(properties = {"dashscope.api-key=stub"})
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 class TtsTest {
     static volatile CountDownLatch gate;
+    @Autowired TestAccounts accounts;
     @Autowired com.doever.service.TtsAccess access;
     @TestConfiguration
     static class MockCloud {
@@ -295,7 +296,7 @@ class TtsTest {
     @Test
     void activeCannotBeDeleted() throws Exception {
         gate = new CountDownLatch(1);
-        String code = access.save("", "并发", true, 1, 2, 1);
+        String code = accounts.create("并发", 1, 2, 1);
         String id = submit(code, "等待", 0);
         try {
             assertEquals(id, submit(code, "等待", 0));
@@ -319,7 +320,7 @@ class TtsTest {
 
     @Test
     void actualSamplesEnforceBothMinuteLimitsAndFailuresDoNotCharge() throws Exception {
-        String code = access.save("", "分钟", true, 5, 1, 1);
+        String code = accounts.create("分钟", 5, 1, 1);
         for (String text : new String[]{"模拟失败", "超长"}) {
             var task = awaitTask(submit(code, text, 0), code);
             assertEquals("FAILED", task.path("status").asText());
@@ -337,12 +338,13 @@ class TtsTest {
     void changesDuringSynthesisPreventPublication() throws Exception {
         for (boolean enabled : new boolean[]{true, false}) {
             gate = new CountDownLatch(1);
-            String code = access.save("", "调整额度", true, 2, 3, 3);
+            String code = accounts.create("调整额度", 2, 3, 3);
             String owner = access.require(code);
             String id = submit(code, "等待超长", 0);
             try {
                 for (int i = 0; i < 100 && !requests.contains("quota-test:Ethan:等待超长"); i++) Thread.sleep(10);
-                access.save(owner, "调整额度", enabled, 2, 1, 3);
+                accounts.change(code, enabled, "");
+                access.save(owner, 2, 1, 3);
             } finally {
                 gate.countDown();
             }
@@ -354,7 +356,8 @@ class TtsTest {
             assertEquals("FAILED", state.status());
             assertTrue(state.error().contains(enabled ? "剩余时长" : "访问码"));
             assertNull(state.audioUrl());
-            access.save(owner, "调整额度", true, 2, 3, 3);
+            accounts.change(code, true, "");
+            access.save(owner, 2, 3, 3);
             assertEquals(0, access.quota(owner).usedUses());
             requests.clear();
         }
@@ -364,8 +367,8 @@ class TtsTest {
 
     @Test
     void noLeakageBetweenCodesAndNoRefundForDeletion() throws Exception {
-        String code = access.save("", "甲", true, 1, 2, 1);
-        String other = access.save("", "乙", true, 1, 2, 1);
+        String code = accounts.create("甲", 1, 2, 1);
+        String other = accounts.create("乙", 1, 2, 1);
         String id = submit(code, "同稿", 0);
         assertEquals("COMPLETED", awaitTask(id, code).path("status").asText());
         assertEquals(id, submit(code, "同稿", 0));

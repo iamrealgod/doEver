@@ -1,6 +1,9 @@
 package com.doever.common;
 
 public enum ErrorCode {
+    LEDGER_UNCLEAR(15001, "没能确认每笔收支，请说清项目和金额，或改用手动记账"),
+    LEDGER_FAILED(15002, "记账模型未返回有效结果，请重试或手动记账"),
+    LEDGER_BUSY(15003, "记账识别繁忙，请稍后重试"),
     TWIN_TOPIC(14001, "话题已更新，请开始新对话"),
     TWIN_MODEL(14002, "分身模型暂不可用，请稍后重试"),
     TWIN_KNOWLEDGE(14003, "公开资料暂不可用，请稍后重试"),
@@ -31,7 +34,8 @@ public enum ErrorCode {
     TTS_STORAGE(12005, "音频存储不可用，请检查 OSS 配置或权限"),
     TTS_ACTIVE(12007, "任务生成中，暂不能删除"),
     TTS_DATABASE(12006, "朗读记录暂时不可用"),
-    TTS_ACCESS(12001, "访问码错误或服务未启用"),
+    TTS_ACCESS(12001, "个人访问码无效、已停用或已过期"),
+    TTS_LINK(12029, "旧账号已关联或目标已有记录、用量或自定义额度，请刷新后核对"),
     TTS_BUSY(12002, "朗读队列已满，请稍后重试"),
     TTS_MISSING(12003, "任务或音频不存在或已过期"),
     TTS_USES(12025, "生成次数已用完或已有任务占用剩余次数"),

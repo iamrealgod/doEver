@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AudioLines, MessagesSquare } from "lucide-react";
+import { AudioLines, Copy, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { AgentAccount, AgentAdmin, AgentCustom, AgentKind } from "@/types";
 import { agentRequest as api } from "@/utils/request";
@@ -74,7 +74,7 @@ export default function Admin() {
             onClick={() => setSpeech(false)}
             disabled={busy}
           >
-            <MessagesSquare size={18} /> 创作助手
+            <Users size={18} /> 个人码与模型
           </button>
           <button
             aria-pressed={speech}
@@ -82,19 +82,27 @@ export default function Admin() {
             onClick={() => {
               setSpeech(true);
               setMsg("");
-              setCode("");
             }}
           >
-            <AudioLines size={18} /> 文字转语音
+            <AudioLines size={18} /> 语音额度
           </button>
         </nav>
       )}
       {msg && <p role="alert">{msg}</p>}
       {code && (
         <div className="receipt">
-          访问码仅显示一次，请妥善保存 <code>{code}</code>{" "}
-          <button onClick={() => navigator.clipboard.writeText(code)}>
-            复制
+          个人码仅显示一次，请妥善保存 <code>{code}</code>{" "}
+          <button
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(code);
+                setMsg("已复制个人码");
+              } catch {
+                setMsg("复制失败，请手动复制个人码。");
+              }
+            }}
+          >
+            <Copy size={16} /> 复制
           </button>
           <button onClick={() => setCode("")}>关闭</button>
         </div>
@@ -123,26 +131,38 @@ export default function Admin() {
         <SpeechAdmin token={token} />
       ) : (
         <>
-          <h1>访问码与今日用量</h1>
+          <h1>个人码与今日用量</h1>
+          <p>
+            创作助手、文字转语音和记账本共用个人码。启用状态和有效期对三者同时生效。
+          </p>
           <section>
             {data.accounts.map((a) => (
-              <button key={a.id} onClick={() => setAccount(a)}>
-                <b>{a.name}</b> ·{" "}
-                {a.enabled ? (a.expires ?? "长期有效") : "已停用"} ·{" "}
-                {Object.entries(kinds)
-                  .map(
-                    ([k, n]) =>
-                      n +
-                      " " +
-                      (a.usage?.[k] ?? 0) +
-                      "/" +
-                      (a.unlimited ? "∞" : a[k as AgentKind]),
-                  )
-                  .join(" ")}
+              <button
+                key={a.id}
+                className="account-line"
+                onClick={() => setAccount(a)}
+              >
+                <span>
+                  <b>{a.name}</b>
+                  <small>{a.id}</small>
+                </span>
+                <span>
+                  {a.enabled ? (a.expires ?? "长期有效") : "已停用"} ·{" "}
+                  {Object.entries(kinds)
+                    .map(
+                      ([k, n]) =>
+                        n +
+                        " " +
+                        (a.usage?.[k] ?? 0) +
+                        "/" +
+                        (a.unlimited ? "∞" : a[k as AgentKind]),
+                    )
+                    .join(" ")}
+                </span>
                 编辑
               </button>
             ))}
-            {!data.accounts.length && "尚未发放访问码"}
+            {!data.accounts.length && "尚未发放个人码"}
           </section>
           <form
             onSubmit={(e) => {
@@ -150,7 +170,8 @@ export default function Admin() {
               void run("account", account);
             }}
           >
-            <h2>{account.id ? "编辑访问码" : "发放访问码"}</h2>
+            <h2>{account.id ? "编辑个人码" : "发放个人码"}</h2>
+            {account.id && <p>账号 ID {account.id}</p>}
             <label>
               备注
               <input
@@ -187,7 +208,7 @@ export default function Admin() {
               </label>
             ))}
             <fieldset>
-              <legend>授权模型</legend>
+              <legend>创作助手授权模型（选填）</legend>
               {data.models.map((m) => (
                 <label key={m.id}>
                   <input
@@ -215,7 +236,7 @@ export default function Admin() {
                   setAccount({ ...account, enabled: e.target.checked })
                 }
               />
-              启用访问码
+              启用个人码
             </label>
             <label>
               <input
@@ -225,10 +246,10 @@ export default function Admin() {
                   setAccount({ ...account, unlimited: e.target.checked })
                 }
               />
-              站主不限额（仅一个访问码）
+              创作助手不限额（仅一个站主）
             </label>
-            <button className="solid" disabled={busy || !account.models.length}>
-              {account.id ? "保存修改" : "生成访问码"}
+            <button className="solid" disabled={busy || !!code}>
+              {account.id ? "保存修改" : "生成个人码"}
             </button>
             <button type="button" onClick={() => setAccount(blank)}>
               重置

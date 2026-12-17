@@ -36,7 +36,7 @@ function manager() {
   return m;
 }
 
-export function useRecording() {
+export function useRecording(maxDuration = 300000) {
   const [state, setState] = useState<RecorderState>("idle");
   const [seconds, setSeconds] = useState(0);
   const [file, setFile] = useState<Recording>();
@@ -100,7 +100,7 @@ export function useRecording() {
       setState("idle");
       const res = await Taro.showModal({
         title: "需要麦克风权限",
-        content: "允许录音后即可将语音转成文字，也可直接从聊天导入音频。",
+        content: "允许录音后即可将语音转成文字。",
         confirmText: "去设置",
       });
       if (res.confirm) void Taro.openSetting();
@@ -129,7 +129,7 @@ export function useRecording() {
       setState(next);
     };
     m.start({
-      duration: 300000,
+      duration: maxDuration,
       sampleRate: 16000,
       numberOfChannels: 1,
       encodeBitRate: 48000,

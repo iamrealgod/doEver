@@ -1,15 +1,16 @@
 import { Button, Input, Text, View } from "@tarojs/components";
 import { useState } from "react";
-import type { useSpeechAccess } from "../hooks/useSpeechAccess";
-import { clock, code } from "../utils/speech";
-import "./SpeechAccess.css";
+import type { usePersonalAccess } from "../hooks/usePersonalAccess";
+import { clock } from "../utils/speech";
+import { code } from "../utils/access";
+import "./PersonalAccess.css";
 
-export default function SpeechAccess({
+export default function PersonalAccess({
   access,
   onExit,
   disabled,
 }: {
-  access: ReturnType<typeof useSpeechAccess>;
+  access: ReturnType<typeof usePersonalAccess>;
   onExit: () => void;
   disabled?: boolean;
 }) {
@@ -23,19 +24,22 @@ export default function SpeechAccess({
   return (
     <View className="speech-access">
       <View className="row">
-        <View className="strong">{quota ? "千问云端额度" : "语音访问码"}</View>
+        <View className="strong">
+          {linked ? "个人访问码已连接" : "个人访问码"}
+        </View>
         {linked && (
           <Button
             className="exit"
             disabled={disabled || checking}
             onClick={onExit}
           >
-            退出连接
+            退出登录
           </Button>
         )}
       </View>
       {quota && (
         <>
+          <View className="hint">云端朗读额度</View>
           <View className="grid meters">
             <View>
               剩余 <Text>{uses}</Text> / {quota.maxUses} 次
@@ -66,7 +70,9 @@ export default function SpeechAccess({
       )}
       {!linked && (
         <>
-          <View className="hint">验证后访问码会保存在本机，可随时退出。</View>
+          <View className="hint">
+            使用 AI 创作助手签发的个人访问码。验证后存于本机，小程序各工具共用。
+          </View>
           <View className="row">
             <Input
               className="field grow"
@@ -74,7 +80,7 @@ export default function SpeechAccess({
               maxlength={-1}
               value={value}
               disabled={checking}
-              placeholder="输入语音访问码"
+              placeholder="输入个人访问码"
               onInput={(e) => setValue(e.detail.value)}
             />
             <Button

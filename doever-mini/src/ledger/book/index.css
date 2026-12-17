@@ -1,0 +1,236 @@
+/* Taro 大写 PX 保持文字和触控区域的逻辑尺寸。 */
+/* prettier-ignore */
+.book {
+  --hit: 48PX;
+  --small: 13PX;
+  --body: 16PX;
+  --title: 20PX;
+  --amount: 44PX;
+  --compact: 26PX;
+  font-size: var(--body);
+  font-variant-numeric: tabular-nums;
+  padding-bottom: calc(48px + env(safe-area-inset-bottom));
+}
+.book button.book-btn {
+  display: flex;
+  box-sizing: border-box;
+  width: auto;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  min-width: var(--hit);
+  min-height: var(--hit);
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: none;
+  font-size: var(--body);
+  font-weight: 600;
+  line-height: 1.4;
+  color: #101010;
+}
+.book button.book-btn::after {
+  border: 0;
+}
+.book button.book-btn[disabled] {
+  opacity: 0.45;
+}
+.book button.book-btn.de-pressed {
+  opacity: 0.68;
+}
+.book .grid .book-btn {
+  background: white;
+  border: 2px solid #e3e3de;
+}
+.book .grid .chosen {
+  background: #fff4a3;
+  border-color: #101010;
+}
+.book button.dark {
+  background: #101010;
+  color: white;
+}
+.book button.talk,
+.book .book-editor button.dark,
+.book button.book-line,
+.book-fields button.tool-select-trigger {
+  width: 100%;
+}
+.book button.danger,
+.book-error {
+  color: #b4232a;
+}
+.book-error {
+  margin-top: 20px;
+  font-size: var(--small);
+}
+.book .slip {
+  position: relative;
+  background: #fff4a3;
+  margin: -24px -32px 44px;
+  padding: 0 44px 36px;
+  font-size: var(--small);
+}
+.book .slip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 16px;
+  background:
+    linear-gradient(135deg, #fff4a3 50%, transparent 51%) 0 -16px / 32px 32px,
+    linear-gradient(-135deg, #fff4a3 50%, transparent 51%) 0 -16px / 32px 32px;
+}
+.book .slip-month {
+  margin: 0 -28px 12px;
+}
+.book .slip-arrow {
+  width: 36px;
+  height: 36px;
+}
+.book .back {
+  transform: rotate(180deg);
+}
+.slip-label {
+  font-weight: 650;
+  font-size: var(--body);
+  line-height: var(--hit);
+}
+.slip-total {
+  font-size: var(--amount);
+  font-weight: 750;
+  line-height: 1.25;
+  word-break: break-all;
+}
+.slip-total.compact {
+  font-size: var(--compact);
+}
+.slip-split {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 2px dashed #10101055;
+  padding-top: 24px;
+  margin-top: 20px;
+  gap: 8px 24px;
+}
+.slip-split text {
+  margin-left: 16px;
+  font-size: var(--body);
+  font-weight: 650;
+}
+.slip-income {
+  color: #096344;
+}
+.book button.talk {
+  gap: 24px;
+  min-height: calc(var(--hit) + 16px);
+  margin-bottom: 16px;
+}
+.book-wave {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.book-wave view {
+  width: 6px;
+  border-radius: 8px;
+  background-color: #ff732b;
+}
+.book-stop {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background-color: #ff732b;
+}
+.book-privacy,
+.book-day,
+.book-empty {
+  color: #64645f;
+  font-size: var(--small);
+}
+.book-privacy {
+  text-align: center;
+  margin: 20px 0 36px;
+}
+.book-day {
+  margin: 32px 0 8px;
+  font-weight: 600;
+}
+.book-empty {
+  text-align: center;
+  padding: 60px 0;
+}
+.book-saved {
+  background: #fff4a3;
+  border-radius: 20px;
+  margin-bottom: 32px;
+  padding: 0 16px 0 28px;
+}
+.book-search {
+  background: #efefeb;
+  border-radius: 20px;
+  padding: 0 24px;
+}
+.book-search image {
+  width: 36px;
+  height: 36px;
+}
+.book-search input {
+  min-height: var(--hit);
+}
+.book button.book-line {
+  min-height: calc(var(--hit) + 16px);
+  word-break: break-all;
+  text-align: left;
+  justify-content: space-between;
+  padding: 16px 0;
+  gap: 16px;
+  border-radius: 0;
+  border-bottom: 2px solid #e8e8e5;
+}
+.book-line image {
+  width: 24px;
+  height: 24px;
+}
+.book-line .book-cat {
+  font-size: var(--small);
+  font-weight: 500;
+  color: #65541a;
+  background: #fff2b8;
+  padding: 8px 16px;
+  border-radius: 12px;
+}
+.book-editor .grid {
+  margin-top: 24px;
+}
+.book-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 24px;
+}
+.book-label {
+  font-size: var(--small);
+  font-weight: 600;
+  margin: 32px 0 12px;
+}
+.book-input {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--hit);
+  background: white;
+  border: 2px solid #10101020;
+  border-radius: 20px;
+  padding: 0 24px;
+}
+.book .book-editor button.dark {
+  margin: 32px 0 16px;
+}
+.book-text {
+  padding: 20px 24px;
+  height: 176px;
+  margin-bottom: 16px;
+}

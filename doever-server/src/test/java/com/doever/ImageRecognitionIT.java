@@ -23,8 +23,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
-@Import(TestDatabase.class)
-@SpringBootTest(properties = {"tts.access-code=ocr-test", "ai.provider=ollama"})
+@Import({TestDatabase.class, TestAccounts.class})
+@SpringBootTest(properties = {"ai.provider=ollama"})
 class ImageRecognitionIT {
     @Test
     void readLocalSample(@Autowired MockMvc mvc, @Autowired ObjectMapper mapper, @Autowired TtsService service) throws Exception {
@@ -45,11 +45,11 @@ class ImageRecognitionIT {
                 .andExpect(jsonPath("$.data").value(org.hamcrest.Matchers.matchesPattern("今天读书\\s*2026")))
                 .andReturn();
         String text = mapper.readTree(result.getResponse().getContentAsByteArray()).path("data").asText();
-        var task = service.submit("legacy", text, "male_calm", Map.of());
+        var task = service.submit(TestAccounts.OWNER, text, "male_calm", Map.of());
         for (int i = 0; i < 180 && !"COMPLETED".equals(task.status()); i++) {
             assertNotEquals("FAILED", task.status(), task.error());
             Thread.sleep(1000);
-            task = service.status("legacy", task.id());
+            task = service.status(TestAccounts.OWNER, task.id());
         }
         assertEquals("COMPLETED", task.status());
         assertTrue(task.duration() > 0);

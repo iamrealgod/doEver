@@ -9,7 +9,7 @@ import {
   Switch,
 } from "@tarojs/components";
 import { Bars, Icon } from "../../components/Ui";
-import SpeechAccess from "../../components/SpeechAccess";
+import PersonalAccess from "../../components/PersonalAccess";
 import { useReader } from "../../hooks/useReader";
 import { allTasks, toast } from "../../utils/speech";
 import "./index.css";
@@ -53,7 +53,7 @@ export default function Reader() {
             onClick={() => r.mode(false)}
           >
             千问云端
-            <Text>访问码 · MP3</Text>
+            <Text>个人访问码 · MP3</Text>
           </Button>
           <Button
             className={r.local ? "chosen" : ""}
@@ -226,7 +226,7 @@ export default function Reader() {
         </View>
       ) : (
         <>
-          <SpeechAccess access={r.access} disabled={locked} onExit={r.exit} />
+          <PersonalAccess access={r.access} disabled={locked} onExit={r.exit} />
           {r.voice && (
             <View className={locked ? "locked" : ""}>
               <View className="row section">

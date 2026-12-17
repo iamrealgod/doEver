@@ -37,7 +37,7 @@ export default function Voice({ initialText }: { initialText?: string }) {
     initialText === undefined && state?.cloud === true,
   );
   const [backup, remember] = useState("");
-  const r = useReader(initialText ?? demo);
+  const r = useReader(initialText ?? demo, cloud);
   const tooLong = r.text.length > 2000;
   const local = useLocalSpeech(tooLong ? "" : r.text);
   const web = cloud && r.web;
@@ -409,22 +409,29 @@ function CloudControls({
             <KeyRound />
           </div>
           <Meter live={r.busy} />
-          <label>
-            语音访问码
-            <input
-              type="password"
-              autoComplete="off"
-              value={r.code}
-              disabled={r.busy}
-              onChange={(e) => r.setCode(e.target.value)}
-            />
-          </label>
+          {!r.signedIn && (
+            <label>
+              个人访问码
+              <input
+                type="password"
+                autoComplete="off"
+                value={r.code}
+                disabled={r.busy}
+                onChange={(e) => r.setCode(e.target.value)}
+              />
+            </label>
+          )}
           <button className="voice-primary" disabled={!r.code.trim() || r.busy}>
             <Headphones />
-            {r.busy ? "验证中…" : "验证并选择角色"}
+            {r.busy ? "验证中…" : r.signedIn ? "重新连接" : "验证并选择角色"}
           </button>
+          {r.signedIn && !r.busy && (
+            <button type="button" onClick={r.reset}>
+              退出个人码
+            </button>
+          )}
           <p>
-            验证时仅发送访问码，生成时稿件将发送至百炼，并保存在生成记录中。
+            与创作助手、记账本共用个人码。生成时稿件将发送至百炼，并保存在生成记录中。
           </p>
         </form>
       ) : (
@@ -440,7 +447,7 @@ function CloudControls({
               }}
             >
               <KeyRound />
-              更换访问码
+              退出个人码
             </button>
           </div>
           <div className="voice-cast">

@@ -1,7 +1,8 @@
 import { useDidShow, useDidHide } from "@tarojs/taro";
 import { useState, useRef, useEffect } from "react";
 import type { SpeechTask } from "../types";
-import { history, active, code, speech } from "../utils/speech";
+import { history, active, speech } from "../utils/speech";
+import { code, onAccessChange } from "../utils/access";
 export function useTasks(resume = false) {
   const [items, setItems] = useState<SpeechTask[]>([]);
   const [last, setLast] = useState<SpeechTask>();
@@ -14,6 +15,18 @@ export function useTasks(resume = false) {
     seq.current++;
     clearTimeout(timer.current);
   }
+  useEffect(
+    () =>
+      onAccessChange((message) => {
+        stop();
+        loaded.current = [];
+        setItems([]);
+        setMore(false);
+        setLast(undefined);
+        setError(message);
+      }),
+    [],
+  );
   async function refresh(offset = 0, polling = false) {
     stop();
     const ticket = seq.current;

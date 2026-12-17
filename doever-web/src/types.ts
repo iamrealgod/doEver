@@ -216,6 +216,9 @@ export type TwinTurn = {
 export interface TtsAdminAccount {
   id: string;
   name: string;
-  enabled: boolean;
   quota: TtsQuota;
+}
+export interface TtsAdmin {
+  accounts: (TtsAdminAccount & { canLink: boolean })[];
+  legacy: TtsAdminAccount[];
 }

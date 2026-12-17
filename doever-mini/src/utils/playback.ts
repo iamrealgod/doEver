@@ -1,5 +1,6 @@
 import Taro from "@tarojs/taro";
-import { code, speech, toast, voiceName } from "./speech";
+import { speech, toast, voiceName } from "./speech";
+import { code, onAccessChange } from "./access";
 import type { SpeechTask } from "../types";
 
 let audio: Taro.BackgroundAudioManager | undefined;
@@ -12,6 +13,9 @@ let position = 0,
   lastSync = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
+onAccessChange(() => {
+  if (task) stopDeleted(task.id);
+});
 function notify() {
   listeners.forEach((fn) => fn());
 }

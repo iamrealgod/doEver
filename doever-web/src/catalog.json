@@ -281,5 +281,39 @@
     "platforms": ["web", "mini"],
     "recommended": false,
     "isNew": true
+  },
+  {
+    "slug": "ledger",
+    "title": "记账本",
+    "category": "生活",
+    "description": "说几笔，记几笔。也能开口改掉上一笔。",
+    "published": true,
+    "cover": "ledger",
+    "path": "/ledger/",
+    "mini": "/ledger/book/index",
+    "keywords": "记账 记帐 语音 账单 收支 消费 流水 支出 收入 金额",
+    "color": "#ffeb86",
+    "icon": "ledger",
+    "order": 15,
+    "platforms": ["web", "mini"],
+    "recommended": false,
+    "isNew": true
+  },
+  {
+    "slug": "inventory",
+    "title": "家庭储物清单",
+    "category": "生活",
+    "description": "从房间到抽屉，随时查到东西放在哪儿。",
+    "published": true,
+    "cover": "inventory",
+    "path": "/inventory/",
+    "mini": "/inventory/home/index",
+    "keywords": "收纳 储物 家居 整理 库存 物品 清单 位置 找东西 搬家",
+    "color": "#b9eedc",
+    "icon": "inventory",
+    "order": 16,
+    "platforms": ["web", "mini"],
+    "recommended": false,
+    "isNew": true
   }
 ]

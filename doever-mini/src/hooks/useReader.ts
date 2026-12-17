@@ -3,11 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import type { SpeechTask } from "../types";
 import { request, RequestError } from "../utils/request";
 import { cache } from "../utils/cache";
-import { speech, toast, code } from "../utils/speech";
-import { useSpeechAccess } from "./useSpeechAccess";
+import { speech, toast } from "../utils/speech";
+import { code, onAccessChange } from "../utils/access";
+import { usePersonalAccess } from "./usePersonalAccess";
 export function useReader() {
   const [local, setLocal] = useState(false);
-  const access = useSpeechAccess(local);
+  const access = usePersonalAccess("reader", local);
   const { voices } = access;
   const [selected, setVoice] = useState(cache.get<string>("voice"));
   const voice = voices.find((v) => v.id === selected) ?? voices[0];
@@ -47,6 +48,18 @@ export function useReader() {
     };
   }, []);
   useDidHide(stop);
+  useEffect(
+    () =>
+      onAccessChange(() => {
+        if (code()) return;
+        stop();
+        setText("");
+        setUrl("");
+        setPhoto("");
+        setTranscript(null);
+      }),
+    [],
+  );
   useDidShow(() => {
     setTerms(cache.get("terms") || {});
   });
@@ -147,9 +160,8 @@ export function useReader() {
         setTranscript(content);
         if (review) return;
       } catch (e) {
-        if (e instanceof RequestError && e.response?.code === 12001)
-          access.disconnect(e.message);
-        else setFailure((e as Error).message);
+        if (!(e instanceof RequestError && e.response?.code === 12001))
+          setFailure((e as Error).message);
         return;
       } finally {
         setRecognizing(false);
@@ -171,9 +183,7 @@ export function useReader() {
         url: "/tts/player/index?id=" + encodeURIComponent(task.id) + "&play=1",
       }).catch(() => toast("已提交，请在历史任务查看"));
     } catch (e) {
-      if (e instanceof RequestError && e.response?.code === 12001)
-        access.disconnect(e.message);
-      else {
+      if (!(e instanceof RequestError && e.response?.code === 12001)) {
         setError((e as Error).message);
         void access.connect();
       }

@@ -2,8 +2,8 @@ import Taro from "@tarojs/taro";
 import { request } from "./request";
 import { cache } from "./cache";
 import type { SpeechTask } from "../types";
+import { code } from "./access";
 
-export const code = () => cache.get<string>("access") || "";
 export async function speech<T>(
   path: string,
   data?: Record<string, unknown>,

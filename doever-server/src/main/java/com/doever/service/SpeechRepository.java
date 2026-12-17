@@ -16,6 +16,12 @@ import org.springframework.stereotype.Repository;
 @DependsOnDatabaseInitialization
 @Repository
 class SpeechRepository {
+    private static final String ACTIVE = """
+            personal AND EXISTS (SELECT 1 FROM agent_docs a WHERE a.owner='' AND a.kind='account'
+                    AND a.body->>'id'=tts_access.id AND a.body->>'enabled'='true'
+                    AND coalesce(nullif(a.body->>'expires',''),'9999-12-31') >=
+                        to_char(current_timestamp AT TIME ZONE 'Asia/Shanghai','YYYY-MM-DD'))
+            """;
     private static final DateTimeFormatter AUDIO_DATE = DateTimeFormatter.ofPattern("uuuu/MM/dd", Locale.ROOT)
             .withZone(ZoneId.of("Asia/Shanghai"));
     private final DataSource dataSource;
@@ -98,8 +104,8 @@ class SpeechRepository {
                 SELECT max_uses - used_uses, max_minutes * 1440000::bigint - used_samples,
                        max_minutes_per_task * 1440000::bigint,
                        (SELECT count(*) FROM speech WHERE owner=? AND status NOT IN ('COMPLETED','FAILED'))
-                FROM tts_access WHERE id=? AND enabled
-                """)) {
+                FROM tts_access WHERE id=? AND %s
+                """.formatted(ACTIVE))) {
             stmt.setString(1, owner);
             stmt.setString(2, owner);
             try (var row = stmt.executeQuery()) {
@@ -131,7 +137,7 @@ class SpeechRepository {
         try (var db = dataSource.getConnection(); var stmt = db.prepareStatement("""
                 WITH debit AS (
                     UPDATE tts_access SET used_uses=used_uses+1, used_samples=used_samples+?
-                    WHERE id=? AND enabled AND used_uses < max_uses
+                    WHERE id=? AND %s AND used_uses < max_uses
                       AND used_samples+? <= max_minutes * 1440000::bigint
                       AND ? <= max_minutes_per_task * 1440000::bigint
                       AND EXISTS (SELECT 1 FROM speech WHERE id=? AND owner=tts_access.id
@@ -140,7 +146,7 @@ class SpeechRepository {
                 )
                 UPDATE speech SET status='COMPLETED',progress=100,chapters=?,duration=?,waveform=?
                 FROM debit WHERE speech.id=? AND speech.owner=debit.id
-                """)) {
+                """.formatted(ACTIVE))) {
             stmt.setLong(1, samples);
             stmt.setString(2, owner);
             stmt.setLong(3, samples);

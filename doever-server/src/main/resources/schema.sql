@@ -44,6 +44,13 @@ CREATE TABLE IF NOT EXISTS tts_access (
     max_minutes INTEGER NOT NULL DEFAULT 60 CHECK (max_minutes > 0),
     used_samples BIGINT NOT NULL DEFAULT 0 CHECK (used_samples >= 0),
     max_minutes_per_task INTEGER NOT NULL DEFAULT 10 CHECK (max_minutes_per_task > 0),
-    created TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CHECK ((id = 'legacy') = (code_hash IS NULL))
+    created TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+-- 老账号只作为管理员手动关联的来源。个人账号使用 agent_docs 中的账号 ID，凭证只由 AgentAccess 校验。
+ALTER TABLE tts_access DROP CONSTRAINT IF EXISTS tts_access_check;
+ALTER TABLE tts_access ADD COLUMN IF NOT EXISTS personal BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE tts_access ADD COLUMN IF NOT EXISTS linked_from VARCHAR(36) UNIQUE;
+INSERT INTO tts_access(id,name,enabled)
+SELECT 'legacy','服务端配置码',false WHERE EXISTS (SELECT 1 FROM speech WHERE owner='legacy')
+ON CONFLICT (id) DO NOTHING;
+UPDATE tts_access SET enabled=false WHERE NOT personal AND enabled;

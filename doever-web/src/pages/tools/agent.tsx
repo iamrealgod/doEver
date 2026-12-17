@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState, useLayoutEffect } from "react";
 import { Link } from "react-router-dom";
+import {
+  currentAccess,
+  setPersonalCode,
+  usePersonalAccess,
+} from "@/hooks/usePersonalAccess";
 import type {
   AgentStep,
   AgentKind,
@@ -37,6 +42,26 @@ import "@/pages/agent/agent.css";
 import "@/pages/agent/motion.css";
 
 export default function Agent() {
+  const { revision } = usePersonalAccess();
+  return <AgentWorkspace key={revision} />;
+}
+
+async function readSpace(value: string) {
+  const data = await api<AgentState>("/state", value);
+  const remote: AgentThread[] = data.threads.map((x) => JSON.parse(x.content));
+  const stored = await localThreads(data.user.id);
+  const threads = [
+    ...remote,
+    ...stored.filter((x) => !remote.some((r) => r.id === x.id)),
+  ];
+  const roles: AgentRole[] = data.roles.map((x) => JSON.parse(x.content));
+  const available = data.models.filter(
+    (m) => m.ready && data.user.models.includes(m.id) && m.kind === "chat",
+  );
+  return { data, threads, roles, available };
+}
+
+function AgentWorkspace() {
   const [state, setState] = useState<AgentState>(),
     [code, setCode] = useState(""),
     [threads, setThreads] = useState<AgentThread[]>([]),
@@ -45,7 +70,7 @@ export default function Agent() {
     [draft, setDraft] = useState(""),
     [panel, setPanel] = useState(""),
     [notice, setNotice] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(() => !!currentAccess().code);
   const [side, setSide] = useState(() => innerWidth > 760),
     [dark, setDark] = useState(
       () => matchMedia("(prefers-color-scheme: dark)").matches,
@@ -75,6 +100,7 @@ export default function Agent() {
     steps?: AgentStep[];
   }>();
   const cancel = useRef<AbortController | null>(null);
+  const mounted = useRef(true);
   const follow = useRef(true);
   const scroller = useRef<HTMLDivElement>(null);
   const [bottom, setBottom] = useState(true);
@@ -243,30 +269,34 @@ export default function Agent() {
     pick({ ...empty(), model: first() });
   }
   async function login(value: string) {
-    const data = await api<AgentState>("/state", value);
-    const remote: AgentThread[] = data.threads.map((x) =>
-      JSON.parse(x.content),
-    );
-    const stored = await localThreads(data.user.id);
-    setThreads([
-      ...remote,
-      ...stored.filter((x) => !remote.some((r) => r.id === x.id)),
-    ]);
-    setRoles(data.roles.map((x) => JSON.parse(x.content)));
+    const session = currentAccess();
+    const { data, threads, roles, available } = await readSpace(value);
+    if (!mounted.current || session !== currentAccess()) return;
+    setPersonalCode(value);
+    setThreads(threads);
+    setRoles(roles);
     setCode(value);
     setState(data);
-    const available = data.models.filter(
-      (m) => m.ready && data.user.models.includes(m.id) && m.kind === "chat",
-    );
-    setThread({
-      ...thread,
+    setThread((previous) => ({
+      ...previous,
       model:
-        available.find((m) => m.id === thread.model)?.id ??
+        available.find((m) => m.id === previous.model)?.id ??
         available[0]?.id ??
         "",
-    });
-    open("");
+    }));
   }
+  useEffect(() => {
+    mounted.current = true;
+    const saved = currentAccess().code;
+    if (saved) {
+      login(saved)
+        .catch((e) => setNotice(e.message))
+        .finally(() => setBusy(false));
+    }
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   async function persist(t: AgentThread) {
     const all = [t, ...threads.filter((x) => x.id !== t.id)];
     if (!t.local || t.sync)
@@ -989,10 +1019,13 @@ export default function Agent() {
               onSubmit={(e) => {
                 e.preventDefault();
                 const value = String(new FormData(e.currentTarget).get("code"));
-                void run(() => login(value.trim()));
+                void run(async () => {
+                  await login(value.trim());
+                  open("");
+                });
               }}
             >
-              <p>输入个人访问码，使用模型并查看你的对话和作品。</p>
+              <p>个人访问码与云端朗读、智能记账共用，刷新后需重新输入。</p>
               <input
                 type="password"
                 name="code"
@@ -1038,9 +1071,9 @@ export default function Agent() {
                   </button>
                 </>
               )}
-              <button className="sign-out" onClick={() => location.reload()}>
+              <button className="sign-out" onClick={() => setPersonalCode("")}>
                 <Icon name="exit" />
-                退出我的空间
+                退出个人码
               </button>
             </>
           )}

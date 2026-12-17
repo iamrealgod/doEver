@@ -1,24 +1,17 @@
 import Taro from "@tarojs/taro";
 import { View } from "@tarojs/components";
 import { Tabs, Top } from "../../components/Ui";
-import SpeechAccess from "../../components/SpeechAccess";
-import { useSpeechAccess } from "../../hooks/useSpeechAccess";
+import PersonalAccess from "../../components/PersonalAccess";
+import { usePersonalAccess } from "../../hooks/usePersonalAccess";
 import { allTasks } from "../../utils/speech";
-import { cache } from "../../utils/cache";
 export default function Profile() {
-  const access = useSpeechAccess();
+  const access = usePersonalAccess();
   return (
     <View className="root">
       <Top />
       <View className="heading">我的</View>
       <View className="panel">
-        <SpeechAccess
-          access={access}
-          onExit={() => {
-            access.disconnect();
-            cache.remove("draft");
-          }}
-        />
+        <PersonalAccess access={access} onExit={access.disconnect} />
       </View>
       <View className="section">我的内容</View>
       <View className="panel">
@@ -33,7 +26,7 @@ export default function Profile() {
         </View>
       </View>
       <View className="note">
-        云端原文、音频与播放进度按语音访问码保存。请勿输入敏感资料。
+        朗读原文、音频和进度按个人访问码保存。退出后，本机账本与储物清单仍保留。
       </View>
       <Tabs current="profile" />
     </View>

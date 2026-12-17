@@ -1,6 +1,8 @@
 export default defineAppConfig({
   pages: ["pages/home/index", "pages/profile/index"],
   subPackages: [
+    { root: "ledger", pages: ["book/index"] },
+    { root: "inventory", pages: ["home/index"] },
     { root: "compress", pages: ["edit/index"] },
     { root: "id-photo", pages: ["edit/index"] },
     { root: "qr", pages: ["create/index"] },
