@@ -36,7 +36,8 @@ export default function Portfolio() {
       if (
         e.key === "/" &&
         pathname === "/" &&
-        !(e.target instanceof HTMLInputElement)
+        !(e.target instanceof HTMLInputElement) &&
+        !document.querySelector("dialog[open]")
       ) {
         e.preventDefault();
         setSearch(true);

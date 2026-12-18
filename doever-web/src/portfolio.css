@@ -137,9 +137,148 @@
     background: #101010;
     color: white;
   }
-  #view {
-    width: 48px;
-    font-size: 22px;
+  .gallery-actions,
+  .gallery-actions button,
+  .project-order button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .gallery-actions button {
+    min-width: 48px;
+    padding: 0 12px;
+    border-radius: var(--de-radius-pill);
+  }
+  .gallery-actions .custom-order {
+    color: var(--de-accent);
+    background: var(--de-accent-soft);
+  }
+  .project-order {
+    width: min(440px, 100% - 32px);
+    max-height: min(680px, 100dvh - 48px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--de-radius-lg);
+    background: var(--de-surface);
+    color: inherit;
+    box-shadow: 0 8px 32px rgb(0 0 0 / 12%);
+    &[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    &::backdrop {
+      background: rgb(0 0 0 / 40%);
+    }
+    .order-heading,
+    .order-actions,
+    li,
+    .order-grip {
+      display: flex;
+      align-items: center;
+    }
+    .order-heading {
+      padding: 20px 24px;
+      gap: 4px 12px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    h2 {
+      margin: 0;
+      letter-spacing: 0;
+    }
+    p {
+      font-size: 13px;
+    }
+    ol {
+      margin: 0;
+      padding: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border-block: 1px solid var(--de-line);
+      scroll-padding: 6px;
+      overflow-anchor: none;
+    }
+    li {
+      padding: 0 12px;
+      min-height: 60px;
+      font-size: 15px;
+      user-select: none;
+      & + li {
+        border-top: 1px solid var(--de-subtle);
+      }
+      &:focus-within {
+        background: var(--de-subtle);
+      }
+      &.dragging {
+        background: var(--de-accent-soft);
+        box-shadow: inset 4px 0 var(--de-brand);
+      }
+    }
+    .order-grip {
+      min-height: 56px;
+      gap: 8px;
+      padding: 0 12px 0 8px;
+      color: var(--de-muted);
+      touch-action: none;
+      cursor: grab;
+    }
+    ol:has(.dragging) {
+      &,
+      * {
+        cursor: grabbing;
+      }
+    }
+    img {
+      width: 56px;
+      height: 36px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    strong {
+      flex: 1;
+      font-weight: 500;
+    }
+    button {
+      min-width: 44px;
+      border-radius: 10px;
+      &:enabled:hover {
+        color: var(--de-accent);
+        background: var(--de-accent-soft);
+      }
+      &:disabled {
+        color: var(--de-muted);
+        opacity: 0.4;
+        cursor: default;
+      }
+    }
+    .order-actions {
+      padding: 16px 24px;
+      gap: 16px;
+      button:first-child {
+        margin-right: auto;
+      }
+    }
+    .order-save {
+      padding: 0 24px;
+      background: var(--de-primary);
+      color: var(--de-on-primary);
+      font-weight: 600;
+      &:hover {
+        background: var(--de-hover);
+        color: var(--de-on-primary);
+      }
+    }
+    [role="alert"] {
+      padding: 12px 16px 0;
+      color: var(--de-danger);
+    }
+    .order-announcement {
+      position: absolute;
+      clip-path: inset(50%);
+    }
   }
   #cards {
     display: grid;
@@ -309,11 +448,72 @@
     footer {
       font-size: 12px;
     }
-    #view {
-      width: 34px;
-    }
     .card {
       contain-intrinsic-size: auto 270px;
+    }
+    .gallery-actions {
+      gap: 0;
+      button {
+        padding: 0 8px;
+      }
+    }
+    .project-order {
+      width: 100%;
+      max-width: 100%;
+      max-height: 88dvh;
+      margin: auto 0 0;
+      border-radius: 24px 24px 0 0;
+      .order-heading {
+        padding: 20px 16px 16px;
+      }
+      .order-actions {
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      }
+      .order-save {
+        flex: 1;
+        max-width: 160px;
+      }
+      li {
+        padding: 0 4px;
+        font-size: 14px;
+      }
+      .order-grip {
+        gap: 4px;
+        padding: 0 8px;
+      }
+      img {
+        width: 40px;
+        height: 32px;
+      }
+    }
+    .toolbar button,
+    .project-order button {
+      min-height: 48px;
+      min-width: 48px;
+    }
+  }
+  @media (max-width: 420px) {
+    .gallery-actions button:first-child {
+      font-size: 0;
+      gap: 0;
+    }
+    #filters button {
+      padding-inline: 4px;
+      min-width: 40px;
+    }
+  }
+  @media (max-width: 350px) {
+    #filters button {
+      min-width: 36px;
+    }
+    .project-order {
+      .order-grip {
+        min-width: 48px;
+        justify-content: center;
+      }
+      img {
+        display: none;
+      }
     }
   }
   @media (prefers-reduced-motion: reduce) {

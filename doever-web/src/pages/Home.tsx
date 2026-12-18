@@ -1,7 +1,24 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowDownUp, LayoutGrid, List } from "lucide-react";
 import { Link } from "react-router-dom";
+import ProjectOrderDialog from "@/components/ProjectOrderDialog";
 import type { GalleryProps } from "@/types";
 import { projects } from "@/projects";
+import { resolveProjectOrder } from "@/utils/projectOrder";
+
+const orderKey = "doever.projectOrder.v1";
+
+function loadOrder() {
+  try {
+    return resolveProjectOrder(
+      projects,
+      JSON.parse(localStorage.getItem(orderKey) ?? "null"),
+    );
+  } catch {
+    return projects;
+  }
+}
+
 export default function Home({
   search,
   q,
@@ -13,22 +30,33 @@ export default function Home({
   close,
 }: GalleryProps) {
   const field = useRef<HTMLInputElement>(null);
+  const [order, setOrder] = useState(loadOrder);
+  const [sorting, setSorting] = useState(false);
+  const custom = order.some((p, i) => p !== projects[i]);
+
+  function saveOrder(next: typeof projects) {
+    if (next.every((p, i) => p === projects[i])) {
+      localStorage.removeItem(orderKey);
+    } else {
+      localStorage.setItem(orderKey, JSON.stringify(next.map((p) => p.slug)));
+    }
+    setOrder(next);
+  }
+
   useEffect(() => {
     if (search) {
       field.current?.focus();
       field.current?.scrollIntoView({ block: "center" });
     }
   }, [search]);
-  const results = projects
-    .map((p, i) => ({ ...p, id: String(i + 1).padStart(3, "0") }))
-    .filter(
-      (p) =>
-        (category === "全部" || category === p.category) &&
-        [p.title, p.path, p.id, p.category, p.keywords, p.description]
-          .join(" ")
-          .toLowerCase()
-          .includes(q.trim().toLowerCase()),
-    );
+  const results = order.filter(
+    (p) =>
+      (category === "全部" || category === p.category) &&
+      [p.title, p.path, p.id, p.category, p.keywords, p.description]
+        .join(" ")
+        .toLowerCase()
+        .includes(q.trim().toLowerCase()),
+  );
   return (
     <div className="enter">
       <section className="hero">
@@ -56,14 +84,33 @@ export default function Home({
               </button>
             ))}
           </div>
-          <button
-            id="view"
-            aria-label={list ? "切换网格视图" : "切换列表视图"}
-            onClick={() => setList(!list)}
-          >
-            {list ? "⊞" : "☰"}
-          </button>
+          <div className="gallery-actions">
+            <button
+              aria-label="自定义作品排序"
+              aria-haspopup="dialog"
+              title={custom ? "已使用自定义排序" : "自定义作品排序"}
+              className={custom ? "custom-order" : ""}
+              onClick={() => setSorting(true)}
+            >
+              <ArrowDownUp size={18} /> 排序
+            </button>
+            <button
+              id="view"
+              aria-label={list ? "切换网格视图" : "切换列表视图"}
+              title={list ? "切换网格视图" : "切换列表视图"}
+              onClick={() => setList(!list)}
+            >
+              {list ? <LayoutGrid size={20} /> : <List size={22} />}
+            </button>
+          </div>
         </div>
+        {sorting && (
+          <ProjectOrderDialog
+            order={order}
+            save={saveOrder}
+            close={() => setSorting(false)}
+          />
+        )}
         {search && (
           <div id="find">
             <input

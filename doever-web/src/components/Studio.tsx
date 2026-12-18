@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { projects } from "@/projects";
+import type { projects } from "@/projects";
 import "./studio.css";
 export default function Studio({
   project: p,
@@ -52,8 +52,7 @@ export default function Studio({
         <div className="intro">
           <div>
             <small>
-              {String(projects.indexOf(p) + 1).padStart(3, "0")} /{" "}
-              {p.slug.toUpperCase()}
+              {p.id} / {p.slug.toUpperCase()}
             </small>
             <h1>
               {p.title}
