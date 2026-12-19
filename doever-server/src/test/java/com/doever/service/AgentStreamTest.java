@@ -15,6 +15,19 @@ import static org.springframework.http.MediaType.TEXT_EVENT_STREAM;
 import static org.junit.jupiter.api.Assertions.*;
 
 class AgentStreamTest {
+    @Test
+    void cloudOnlyRejectsBothLocalModelsEvenForExistingGrants() {
+        var env = new MockEnvironment().withProperty("dashscope.api-key", "demo");
+        var models = new AgentModels(env, RestClient.create(), org.mockito.Mockito.mock(AgentStore.class));
+        models.require("local", "chat");
+        models.require("ollama", "chat");
+        env.setProperty("agent.cloud-only", "true");
+        models.require("qwen-plus", "chat");
+        assertThrows(BusinessException.class, () -> models.require("local", "chat"));
+        assertThrows(BusinessException.class, () -> models.require("ollama", "chat"));
+        assertThrows(BusinessException.class, models::ollamaInfo);
+    }
+
     private String relay(String input, boolean nativeChat) throws Exception {
         var out = new ByteArrayOutputStream();
         AgentModels.relay(new BufferedReader(new StringReader(input)), nativeChat, out, new ObjectMapper(), "test-42");

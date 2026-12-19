@@ -30,6 +30,7 @@ import {
   catalog,
   contextFor,
   creativePrompt,
+  deploymentModels,
   empty,
   example,
   intent,
@@ -41,6 +42,9 @@ import { ModelPicker, GenerationProgress, Space } from "@/pages/agent/Controls";
 import "@/pages/agent/agent.css";
 import "@/pages/agent/motion.css";
 
+const cloudOnly = import.meta.env.VITE_CLOUD_ONLY === "true";
+const guestModels = deploymentModels(catalog, cloudOnly);
+
 export default function Agent() {
   const { revision } = usePersonalAccess();
   return <AgentWorkspace key={revision} />;
@@ -48,6 +52,7 @@ export default function Agent() {
 
 async function readSpace(value: string) {
   const data = await api<AgentState>("/state", value);
+  data.models = deploymentModels(data.models, cloudOnly);
   const remote: AgentThread[] = data.threads.map((x) => JSON.parse(x.content));
   const stored = await localThreads(data.user.id);
   const threads = [
@@ -109,7 +114,7 @@ function AgentWorkspace() {
     role = roles.find((r) => r.id === thread.role) ?? presets[0];
   const models = state
     ? state.models.filter((m) => state.user.models.includes(m.id))
-    : catalog;
+    : guestModels;
   const works = state?.works ?? [],
     mine = works.filter((w) => w.thread === thread.id),
     pending = works.some((w) =>
@@ -137,7 +142,12 @@ function AgentWorkspace() {
     [],
   );
   useEffect(() => {
-    if (!code || !state?.user.models.includes("ollama") || state.user.expired)
+    if (
+      !code ||
+      !state?.user.models.includes("ollama") ||
+      !state.models.some((m) => m.id === "ollama") ||
+      state.user.expired
+    )
       return;
     let active = true;
     api<{ name: string; thinking: boolean }>("/ollama", code)
@@ -148,7 +158,7 @@ function AgentWorkspace() {
     return () => {
       active = false;
     };
-  }, [code, state?.user]);
+  }, [code, state?.user, state?.models]);
   useLayoutEffect(() => {
     const el = input.current;
     if (el) {
@@ -350,7 +360,8 @@ function AgentWorkspace() {
     useTools = false,
     onChunk: (event: AgentStreamEvent) => void = () => {},
   ) {
-    if (!thread.model) throw Error("请先选择可用的对话模型");
+    if (!chatModels.some((m) => m.id === thread.model && m.ready))
+      throw Error("请先选择可用的对话模型");
     const controller = new AbortController();
     cancel.current = controller;
     try {
@@ -743,9 +754,14 @@ function AgentWorkspace() {
             <button aria-label="切换深浅主题" onClick={() => setDark(!dark)}>
               <Icon name="moon" />
             </button>
-            <button aria-label="本机模型设置" onClick={() => open("本机模型")}>
-              <Icon name="gear" />
-            </button>
+            {models.some((m) => m.id === "local") && (
+              <button
+                aria-label="本机模型设置"
+                onClick={() => open("本机模型")}
+              >
+                <Icon name="gear" />
+              </button>
+            )}
           </div>
         </header>
         <section className={hasContent ? "timeline" : "welcome"}>

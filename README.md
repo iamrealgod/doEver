@@ -103,6 +103,33 @@ AI 创作助手回复下方的「轻阅读」在原对话上方打开排版视�
 
 [产品取舍](design/pages/tools/README.md) · [验收记录](design-qa.md)
 
+## ECS 云端部署
+
+生产使用 [Docker Compose](deploy/compose.yaml)，Caddy 自动签发和续期 HTTPS，Nginx 托管 Web 并代理同源 `/api`，Spring Boot 使用 JRE 21 和 FFmpeg，PostgreSQL 16 使用持久卷。生产 Web 构建设置 `VITE_CLOUD_ONLY=true`，后端使用 `AGENT_CLOUD_ONLY=true`、`AI_PROVIDER=deepseek`、`DASHSCOPE_ENABLED=true`。分身挂载公开索引，使用关键词检索和千问，无需部署 Ollama、Python 或本机向量模型。小程序单独构建，发布时指定 `TARO_APP_API_URL=https://example.com/api` 并配置微信合法域名。
+
+**日常发布** 在项目根目录使用 JDK 21、Maven、Node 22.12+、npm 10 和本地测试库。当前 Mac 可使用 Volta。省略版本号时自动生成 UTC 时间标签，每次发布请用新标签。
+
+```sh
+volta run --node 22.22.0 bash deploy/publish.sh
+# 已使用 Node 22 时直接执行
+bash deploy/publish.sh
+```
+
+两条命令任选其一。脚本检查工具同步、测试并编译后端，安装 Web 依赖、检查、测试和构建 Web。通过 SSH 将 JAR、dist 和构建文件发送到 ECS 临时目录，在 ECS 上构建并推送到 `registry.example.com/example/doever-server` 和 `doever-web`，最后从 ACR 拉取并启动。默认 SSH 目标为 `deploy@server.example.com`，可设置 `DOEVER_HOST`。不会发布本地数据库、完整源码、私有知识库、运行凭证或小程序。日常发布保留服务器的 Compose、Caddyfile、release.sh 和 config，修改这些文件时另行同步。
+
+**查看状态和回滚** 登录服务器后使用以下命令。回滚时选择已有的前后端同名标签，确认数据库结构兼容。镜像切换不恢复数据库，升级前可用下列命令导出备份并另存至安全位置，切勿执行 `docker compose down -v`。
+
+```sh
+cd /opt/doever
+docker compose ps
+docker compose logs --tail=80 server
+umask 077
+docker compose exec -T db pg_dump -U app_user -Fc app_prod > "doever-$(date +%Y%m%d-%H%M%S).dump"
+bash release.sh 20261222-01
+```
+
+**仅新服务器初始化** 先安装 Docker 和 Compose v2，启用 Docker 开机启动。将 example.com 解析到服务器并开放 TCP 80、443，SSH 仅限可信来源。服务器执行 `docker login -u example-account registry.example.com`，按提示输入 ACR 凭证。备好本机 `doever-server/application-local.properties` 中 [init.sh](deploy/init.sh) 列出的七项配置和 `twin/.local/public-index.json` 及对应校验文件，再在项目根目录运行 `bash deploy/init.sh` 和上面的发布命令。初始化仅适用于新目录和空数据库，生成独立数据库密码。已有服务器不要重复初始化。服务器的 `/opt/doever/.env`、`config/cloud.properties` 及数据库需妥善备份。更新云端配置或索引后运行 `docker compose restart server`。
+
 ## 本地运行
 
 默认 dev 在本机运行 Spring Boot、PostgreSQL 和 FFmpeg，云端模型按调用计费。开发环境在被忽略的 `doever-server/application-local.properties` 中配置 `dashscope.api-key`（百炼北京地域）、`agent.admin-password`（管理发码）。`ai.deepseek.api-key` 用于网页讲稿和智能记账。也可使用对应环境变量，避免同名本地配置覆盖。不要提交密钥。

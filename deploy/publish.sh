@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+host=${DOEVER_HOST:-deploy@server.example.com}
+tag=${1:-$(date -u +%Y%m%d-%H%M%S)}
+[[ $tag =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]] || exit 2
+echo "DoEver $tag -> $host"
+if [[ $(uname) == Darwin ]]; then
+    export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+fi
+node sync-tools.mjs --check
+(
+    cd doever-server
+    mvn -gs central-settings.xml -s central-settings.xml clean package
+)
+(
+    cd doever-web
+    npm ci
+    npm run lint
+    npm test
+    VITE_API_URL=/api VITE_CLOUD_ONLY=true npm run build
+)
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/server" "$tmp/web"
+cp doever-server/target/doever-server-*.jar "$tmp/server/app.jar"
+cp -R doever-web/dist "$tmp/web/"
+cp deploy/default.conf "$tmp/web/"
+cp deploy/{build.sh,server.Dockerfile,web.Dockerfile} "$tmp/"
+export COPYFILE_DISABLE=1
+tar -C "$tmp" -czf - . | ssh "$host" "set -eu
+    cd /opt/doever
+    build=\$(mktemp -d)
+    trap 'rm -rf \"\$build\"' EXIT
+    tar -xzf - -C \"\$build\"
+    bash \"\$build/build.sh\" '$tag'
+    bash release.sh '$tag'"

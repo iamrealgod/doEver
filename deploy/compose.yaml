@@ -1,0 +1,74 @@
+name: doever
+x-defaults: &defaults
+  restart: unless-stopped
+  logging:
+    driver: local
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  db:
+    <<: *defaults
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: app_prod
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?missing DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "app_user", "-d", "app_prod"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+
+  server:
+    <<: *defaults
+    image: registry.example.com/example/doever-server:${TAG:?missing TAG}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_CONFIG_IMPORT: file:/run/config/cloud.properties
+      JAVA_TOOL_OPTIONS: -Xms256m -Xmx2g
+      DB_URL: jdbc:postgresql://db:5432/app_prod
+      DB_USER: app_user
+      DB_PASSWORD: ${DB_PASSWORD:?missing DB_PASSWORD}
+      AI_PROVIDER: deepseek
+      AI_DEEPSEEK_READ_TIMEOUT: 60s
+      DASHSCOPE_ENABLED: "true"
+      AGENT_CLOUD_ONLY: "true"
+      TWIN_EMBEDDING: ""
+      TWIN_LEGACY: "false"
+      TWIN_PUBLIC_INDEX: /run/config/public-index.json
+    volumes:
+      - ./config:/run/config:ro
+    stop_grace_period: 45s
+
+  web:
+    <<: *defaults
+    image: registry.example.com/example/doever-web:${TAG:?missing TAG}
+    depends_on:
+      server:
+        condition: service_healthy
+
+  gateway:
+    <<: *defaults
+    image: caddy:2.11-alpine
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?missing SITE_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+
+volumes:
+  pgdata:
+  certificates:

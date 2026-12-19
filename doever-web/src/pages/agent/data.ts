@@ -31,6 +31,11 @@ export const catalog: AgentModel[] = [
   ready: true,
 }));
 export const kinds = { chat: "对话", image: "文生图", video: "文生视频" };
+export function deploymentModels(models: AgentModel[], cloudOnly: boolean) {
+  return cloudOnly
+    ? models.filter((m) => m.id !== "ollama" && m.id !== "local")
+    : models;
+}
 export const example = [
   "帮我把一个想法整理成产品方案",
   "设计一张海报，落日映照着层叠的山峦，极简剪纸风格",

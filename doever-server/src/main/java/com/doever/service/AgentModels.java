@@ -55,6 +55,9 @@ public class AgentModels {
             choices.add(new Model(model.path("id").asText(), model.path("name").asText(), "chat",
                     model.path("enabled").asBoolean()));
         }
+        if (env.getProperty("agent.cloud-only", Boolean.class, false)) {
+            choices.removeIf(m -> m.id.equals("ollama") || m.id.equals("local"));
+        }
         return choices;
     }
 
@@ -162,6 +165,7 @@ public class AgentModels {
     }
 
     public Map<String, Object> ollamaInfo() {
+        require("ollama", "chat");
         var target = target("ollama");
         try {
             var info = post(new Target(env.getProperty("ai.ollama.base-url") + "/api/show", target.model, target.token))

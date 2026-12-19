@@ -1,11 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  catalog,
+  deploymentModels,
   intent,
   contextFor,
   creativePrompt,
   presets,
 } from "../src/pages/agent/data.ts";
+
+test("纯云端部署隐藏两种本机模型，保留云端和自定义模型", () => {
+  const all = [...catalog, { id: "custom-demo", kind: "chat", ready: true }];
+  const ids = deploymentModels(all, true).map((m) => m.id);
+  assert.ok(!ids.includes("ollama") && !ids.includes("local"));
+  assert.ok(ids.includes("qwen-plus") && ids.includes("custom-demo"));
+  assert.equal(deploymentModels(all, false).length, ids.length + 2);
+});
 
 test("本机对话即使已同步，转至服务端模型仍只发送选中消息", () => {
   const messages = [
