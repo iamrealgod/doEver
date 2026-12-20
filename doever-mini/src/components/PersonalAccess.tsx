@@ -1,4 +1,5 @@
-import { Button, Input, Text, View } from "@tarojs/components";
+import { ToolInput } from "./ToolField";
+import { Button, Text, View } from "@tarojs/components";
 import { useState } from "react";
 import type { usePersonalAccess } from "../hooks/usePersonalAccess";
 import { clock } from "../utils/speech";
@@ -74,7 +75,7 @@ export default function PersonalAccess({
             使用 AI 创作助手签发的个人访问码。验证后存于本机，小程序各工具共用。
           </View>
           <View className="row">
-            <Input
+            <ToolInput
               className="field grow"
               password
               maxlength={-1}

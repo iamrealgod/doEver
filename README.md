@@ -37,7 +37,7 @@
 | 图片压缩 | `/compress/` | `compress/edit/index` | 按每张 1–20480 KB 上限自动试压，或指定画质、长边。Web 支持拖动分界线对照、放大和 ZIP 下载，小程序按住看原图、批量存相册 |
 | 证件照制作 | `/id-photo/` | `id-photo/edit/index` | 5 种常用规格或自定义像素。拖动、缩放、旋转、纯色换底。单张可限 10–500 KB，六寸相纸自动排版，附裁切标记 |
 | 记账本 | `/ledger/` | `ledger/book/index` | 口述或输入多笔收支自动分笔入账，支持改上一笔金额、整批撤销、手动记账、复用记录和月度检索 |
-| 家庭储物清单 | `/inventory/` | `inventory/home/index` | 按房间查找抽屉、同处批量收纳、别名和位置搜索、整处搬动与撤销 |
+| 家庭储物清单 | `/inventory/` | `inventory/home/index` | 拍照或选图，口述位置自动填表，支持物品、别名和位置检索、批量收纳与整处搬动 |
 
 便签、随机提问的单条内容上限为 5 万字符，支持 Ctrl/⌘ + Enter 保存、撤销最近一次删除和导出 TXT。草稿保存在当前标签页，已保存数据保存在当前浏览器，不按访问码隔离。共用设备时留意隐私，清理站点数据前请导出重要内容。
 
@@ -53,7 +53,13 @@ AI 创作助手回复下方的「轻阅读」在原对话上方打开排版视�
 
 例如说“早饭十块，牙膏六块，一杯咖啡九块九，烟十六”得到四笔共 41.90 元，再说“最近的一条记录价格改为20”会把最后录入的烟改为 20.00 元，合计 45.90 元。最近按录入先后确定，与查看的月份和消费日期无关。仅保存名称、收支、金额、分类、日期和本机标识。自动入账后请核对结果，可整批撤销上次操作，点一笔可编辑、删除或复用到今天。Web 可导出整月 CSV。
 
-**家庭储物清单**　点房间或填写自定义房间，具体位置可写“电视柜右侧第二格”。同一处用顿号、逗号、分号或换行批量填写物品，每种沿用同一数量和备注。最多 1000 条，每条 1 至 9999 件。可用空格组合搜索房间、位置、物品、别名或备注。支持复制位置、整处搬动、撤销最近一次操作。Web 可导出全屋 TXT。查找和搬动都在本机完成。
+**家庭储物清单**　口述或输入“在梳妆台抽屉存了身份证和护照”，会填入两件物品和一个位置。没说房间可留空，保存时归到“未分房间”。“主卧的一个抽屉存了钥匙”会填入主卧、抽屉、钥匙。解析结果可以修改，确认保存后才写入清单。一次说一个位置，含糊或不常见的说法请手动核对。
+
+语音使用个人码和现有 `/tts/transcribe`，最长 60 秒，完成后上传本次录音。转写后的文字在本机按常见中文句式拆分。打字填表和文字查找无需访问码，名称、别名、备注、房间、位置可用空格组合搜索。小程序还支持语音查找。请避免在录音中读出证件号码等敏感内容。
+
+每条记录可附一张本机照片。Web 选取或拖入 20 MB 以内、至多 6400 万像素的 JPG、PNG、WebP，压缩至长边不超过 1600 像素后保存到当前站点的 IndexedDB。微信可拍摄或从相册选取，压缩至长边不超过 1280 像素后存入小程序用户目录。照片不发送到服务器。点缩略图查看大图，编辑时可替换或移除。清除站点数据或小程序数据可能同时删除照片和文字。Web 导出 TXT 仅含文字。
+
+同处多件可用顿号、逗号、分号或换行隔开，共用一张照片、同样的数量和备注。最多 1000 条，每条 1 至 9999 件。可复制位置、整处搬动、撤销最近一次操作。微信发布前需登记相机、相册、录音和文件用途，真机检查授权、录音中断与重启后查看照片。
 
 #### 智能记账接口
 
@@ -107,6 +113,8 @@ AI 创作助手回复下方的「轻阅读」在原对话上方打开排版视�
 
 生产使用 [Docker Compose](deploy/compose.yaml)，Caddy 自动签发和续期 HTTPS，Nginx 托管 Web 并代理同源 `/api`，Spring Boot 使用 JRE 21 和 FFmpeg，PostgreSQL 16 使用持久卷。生产 Web 构建设置 `VITE_CLOUD_ONLY=true`，后端使用 `AGENT_CLOUD_ONLY=true`、`AI_PROVIDER=deepseek`、`DASHSCOPE_ENABLED=true`。分身挂载公开索引，使用关键词检索和千问，无需部署 Ollama、Python 或本机向量模型。小程序单独构建，发布时指定 `TARO_APP_API_URL=https://example.com/api` 并配置微信合法域名。
 
+在项目根目录从 `.env.example` 创建权限为 600 的 `.env`，按实际环境填写每行一个 `KEY=value`，不加引号。已有环境变量优先。设置 SSH 目标 `DOEVER_HOST`、网站域名 `SITE_DOMAIN`、镜像仓库 `ACR_REGISTRY`（仅主机名，可带端口）、命名空间 `ACR_NAMESPACE`、登录账号 `ACR_USERNAME`、生产库名和用户 `DB_NAME`、`DB_USER` 以及 `OSS_REGION`、`OSS_BUCKET`。测试使用独立的 `TEST_DB_URL` 和 `TEST_DB_USER`。仓库密码只在登录时输入，不写进项目。
+
 **日常发布** 在项目根目录使用 JDK 21、Maven、Node 22.12+、npm 10 和本地测试库。当前 Mac 可使用 Volta。省略版本号时自动生成 UTC 时间标签，每次发布请用新标签。
 
 ```sh
@@ -115,7 +123,7 @@ volta run --node 22.22.0 bash deploy/publish.sh
 bash deploy/publish.sh
 ```
 
-两条命令任选其一。脚本检查工具同步、测试并编译后端，安装 Web 依赖、检查、测试和构建 Web。通过 SSH 将 JAR、dist 和构建文件发送到 ECS 临时目录，在 ECS 上构建并推送到 `registry.example.com/example/doever-server` 和 `doever-web`，最后从 ACR 拉取并启动。默认 SSH 目标为 `deploy@server.example.com`，可设置 `DOEVER_HOST`。不会发布本地数据库、完整源码、私有知识库、运行凭证或小程序。日常发布保留服务器的 Compose、Caddyfile、release.sh 和 config，修改这些文件时另行同步。
+两条命令任选其一。发布脚本检查工具同步、测试并编译后端，安装 Web 依赖、检查、测试和构建 Web。通过 SSH 将 JAR、dist 和构建文件发送到 ECS 临时目录，在 ECS 生成并推送 `doever-server` 和 `doever-web`，随后从 ACR 拉取并启动。日常发布保留原服务器的 Compose、Caddyfile、release.sh 和数据库。如旧部署依赖此前 JAR 中的 OSS 默认值，发布时会在服务器私有配置中补充缺失的桶和地域。更换仓库或手动升级 Compose 前，需同步服务器 `.env` 中的仓库、数据库与 OSS 配置，数据库名和用户须与既有卷一致，保留原密码。
 
 **查看状态和回滚** 登录服务器后使用以下命令。回滚时选择已有的前后端同名标签，确认数据库结构兼容。镜像切换不恢复数据库，升级前可用下列命令导出备份并另存至安全位置，切勿执行 `docker compose down -v`。
 
@@ -124,11 +132,13 @@ cd /opt/doever
 docker compose ps
 docker compose logs --tail=80 server
 umask 077
-docker compose exec -T db pg_dump -U app_user -Fc app_prod > "doever-$(date +%Y%m%d-%H%M%S).dump"
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > "db-$(date +%Y%m%d-%H%M%S).dump"
 bash release.sh 20261222-01
 ```
 
-**仅新服务器初始化** 先安装 Docker 和 Compose v2，启用 Docker 开机启动。将 example.com 解析到服务器并开放 TCP 80、443，SSH 仅限可信来源。服务器执行 `docker login -u example-account registry.example.com`，按提示输入 ACR 凭证。备好本机 `doever-server/application-local.properties` 中 [init.sh](deploy/init.sh) 列出的七项配置和 `twin/.local/public-index.json` 及对应校验文件，再在项目根目录运行 `bash deploy/init.sh` 和上面的发布命令。初始化仅适用于新目录和空数据库，生成独立数据库密码。已有服务器不要重复初始化。服务器的 `/opt/doever/.env`、`config/cloud.properties` 及数据库需妥善备份。更新云端配置或索引后运行 `docker compose restart server`。
+**仅新服务器初始化** 先安装 Docker 和 Compose v2 并启用开机启动。配置域名解析，部署账号需能创建 /opt/doever、设置文件归属和运行 Docker。在本地执行 `bash deploy/login.sh` 登录服务器端 ACR。备好本机 `doever-server/application-local.properties` 中 [init.sh](deploy/init.sh) 列出的七项配置和 `twin/.local/public-index.json` 及校验文件，然后运行 `bash deploy/init.sh` 和发布命令。初始化只适用于新目录和空数据库，会生成独立的随机数据库密码。已有服务器不要重复初始化。备份服务器的 `/opt/doever/.env`、`config/cloud.properties` 及数据库。更新云端配置或索引后运行 `docker compose restart server`。
+
+**ECS 安全组** 建议使用专用普通安全组并检查网卡关联的所有组。公网入站仅开放 TCP 80、443，SSH 22 限管理端公网出口 /32。启用公网 IPv6 时分别设置 Web 的 ::/0 和 SSH 可信 /128。无需开放数据库、后端、Docker 管理和 Caddy 管理端口。普通组保留默认出站，没有组内互通需求时开启组内隔离。调整 SSH 前保持原会话，另开连接验证密钥和部署权限后再关闭全网 SSH 和密码登录。参见[阿里云安全组规则](https://help.aliyun.com/zh/ecs/user-guide/security-group-rules)。
 
 ## 本地运行
 
@@ -149,9 +159,9 @@ psql -h localhost -U app_user -d app_dev -c 'CREATE SCHEMA IF NOT EXISTS doever'
 createdb -h localhost -U app_user app_test
 ```
 
-Maven 测试默认连接同一实例的 `app_test`，每个 Spring 测试上下文创建随机 schema，关闭时删除。可用 `TEST_DB_URL`、`TEST_DB_USER`、`TEST_DB_PASSWORD` 指定独立测试库。测试用户需要建 schema 权限。
+Maven 测试默认连接同一实例的 `app_test`，每个 Spring 测试上下文创建随机 schema，关闭时删除。可用 `TEST_DB_URL`、`TEST_DB_USER`、`TEST_DB_PASSWORD` 指定独立测试库。测试用户需要建 schema 权限。 本机可将测试库配置写入后端目录的 `.env.test.local`，按 Java properties 格式填写。
 
-切换服务器时设置 `SPRING_PROFILES_ACTIVE=prod`、`DB_URL`（如 `jdbc:postgresql://db.example.com:5432/doever`）、`DB_USER` 和 `DB_PASSWORD`。提前创建目标库并授权应用用户在目标 schema 建表。启动后从空表开始，旧 SQLite 文件不会被读取或迁移。
+切换服务器时设置 `SPRING_PROFILES_ACTIVE=prod`、`DB_URL`（如 `jdbc:postgresql://db.example.com:5432/app_prod`）、`DB_USER` 和 `DB_PASSWORD`。提前创建目标库并授权应用用户在目标 schema 建表。启动后从空表开始，旧 SQLite 文件不会被读取或迁移。
 
 ```sh
 cd doever-server
@@ -286,7 +296,7 @@ Web 在朗读页选择「网页链接」，小程序暂时隐藏网页转语音�
 #### 配置与存储
 
 - 后端只需 PostgreSQL、FFmpeg、`DASHSCOPE_API_KEY`、个人访问码及成品存储。启动时执行 `schema.sql`。单实例串行合成，重启时中断的任务标记为失败。数据库与音频文件需分别备份。
-- 生产配置 `OSS_ACCESS_KEY_ID`、`OSS_ACCESS_KEY_SECRET`，区域默认 `OSS_REGION=cn-hangzhou`，桶默认 `OSS_BUCKET=example-private-bucket`。使用只允许该桶 `tts/` 前缀读写、删除及设置私有权限的 RAM 身份。
+- 生产配置 `OSS_ACCESS_KEY_ID`、`OSS_ACCESS_KEY_SECRET`，同时指定 `OSS_REGION` 和 `OSS_BUCKET`。使用只允许该桶 `tts/` 前缀读写、删除及设置私有权限的 RAM 身份。
 - 新成品按任务创建时的北京时间存为私有 `tts/yyyy/MM/dd/{任务ID}.mp3`，无 oss_key 的旧成品从 `tts/{任务ID}.mp3` 读取和删除。原文、章节、进度和收藏保存在 PostgreSQL。原文与成品默认长期保留，注意备份及桶生命周期。
 - 公开服务使用 HTTPS，反向代理透传 Range，限制访问频率和请求体大小，避免记录访问码、请求体和播放链接。已签发的播放地址等同临时凭证，不应分享。小程序需配置对应 HTTPS 合法域名。
 
@@ -338,7 +348,7 @@ npm ci
 npm run dev
 ```
 
-微信开发者工具导入 doever-mini，项目配置指向 dist。可在记账本、朗读页或「我的」填写个人访问码。提交后进入播放器等待生成。浏览器朗读入口由 TARO_APP_WEB_URL 指定网站根地址，开发默认 http://127.0.0.1:5173，生产默认 https://example.com。最近任务和历史列表均可确认删除已结束任务。首页提供搜索、分类、最近和收藏，我的保留访问码、历史任务与术语管理。朗读支持粘贴、导入 UTF-8 TXT/Markdown、术语读音、试听、分段定位、原文、收藏、倍速、定时关闭与保存 MP3。选择保存时仅打开微信文件选择界面，发送由用户确认。后台音频能力和文件分享需用实际 AppID 真机验证。
+在 doever-mini/.env.local 填写 `TARO_APP_ID`，在 doever-mini/.env.production.local 填写 `TARO_APP_WEB_URL` 和 `TARO_APP_API_URL`。示例见 doever-mini/.env.example。构建后用微信开发者工具导入 doever-mini/dist。可在记账本、朗读页或「我的」填写个人访问码。提交后进入播放器等待生成。浏览器朗读入口由 TARO_APP_WEB_URL 指定网站根地址，开发默认 http://127.0.0.1:5173，生产默认 https://example.com。最近任务和历史列表均可确认删除已结束任务。首页提供搜索、分类、最近和收藏，我的保留访问码、历史任务与术语管理。朗读支持粘贴、导入 UTF-8 TXT/Markdown、术语读音、试听、分段定位、原文、收藏、倍速、定时关闭与保存 MP3。选择保存时仅打开微信文件选择界面，发送由用户确认。后台音频能力和文件分享需用实际 AppID 真机验证。
 
 开发构建默认连接 http://127.0.0.1:18080/api 。若使用后端默认 18080 端口，可执行 `TARO_APP_API_URL=http://127.0.0.1:18080/api npm run dev`。仅本机模拟器可连接回环地址。微信开发者工具需允许本项目本地调试 HTTP。生产构建默认 `https://example.com/api`，使用 `TARO_APP_API_URL` 可覆盖。部署后配置 DNS、证书和微信 request、downloadFile 合法域名。域名未解析前请勿发布。
 

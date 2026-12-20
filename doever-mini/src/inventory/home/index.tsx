@@ -1,6 +1,14 @@
-import { Button, Image, Input, Text, Textarea, View } from "@tarojs/components";
+import { ToolInput, ToolTextarea } from "../../components/ToolField";
+import { Button, Image, Text, View } from "@tarojs/components";
 import Taro from "@tarojs/taro";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import InventoryVoice from "../../components/InventoryVoice";
+import {
+  choosePhoto,
+  clearPhotos,
+  isLocalPhoto,
+} from "../../utils/inventoryPhotos";
+import { parseLocation } from "../../utils/location";
 import { useToolShare } from "../../hooks/useToolShare";
 import { useInventory } from "../../hooks/useInventory";
 import {
@@ -24,6 +32,44 @@ const store: InventoryStore = {
   write: (data) => cache.set("inventory", data),
 };
 
+function Thumbnail({ photo, name }: { photo: string; name: string }) {
+  const [broken, setBroken] = useState(false);
+  return (
+    <Button
+      className="inv-photo"
+      hoverClass="de-pressed"
+      ariaLabel={"查看" + name + "照片"}
+      onClick={() => {
+        if (!broken && isLocalPhoto(photo))
+          void Taro.previewImage({ urls: [photo] });
+      }}
+    >
+      {broken || !isLocalPhoto(photo) ? (
+        "已失效"
+      ) : (
+        <Image
+          src={photo}
+          mode="aspectFill"
+          lazyLoad
+          onError={() => setBroken(true)}
+        />
+      )}
+    </Button>
+  );
+}
+
+function spokenQuery(text: string) {
+  return (
+    text
+      .replace(/^(?:请|帮我|帮忙|找一下|查一下|找找|查查|我的|找|查)+/, "")
+      .replace(
+        /(?:放|收|摆|藏)?(?:在)?哪(?:里|儿)?(?:了|啊|呢|呀)?[。，？?！!]*$|[。，？?！!]+$/g,
+        "",
+      )
+      .trim() || text
+  );
+}
+
 export default function Inventory() {
   useToolShare("inventory");
   const book = useInventory(store);
@@ -39,12 +85,45 @@ export default function Inventory() {
     browse,
     edit,
   } = book;
-  const [focus, setFocus] = useState("");
+  const [notice, report] = useState("");
+  const [picking, setPicking] = useState(false);
+  useEffect(() => {
+    if (!blocked) clearPhotos(book.before, draft?.photo);
+  }, [book.items, book.before, draft?.photo, blocked]);
+  useEffect(() => () => clearPhotos(), []);
+  function fill(text: string) {
+    try {
+      const value = parseLocation(text);
+      change({ ...value, room: value.room || draft?.room || "" });
+      report("");
+    } catch (e) {
+      report((e as Error).message);
+    }
+  }
+  async function pick() {
+    if (picking) return;
+    report("");
+    setPicking(true);
+    try {
+      const photo = await choosePhoto();
+      if (photo) change({ photo });
+    } catch (e) {
+      if (!/cancel/i.test((e as { errMsg?: string }).errMsg || ""))
+        report(
+          e instanceof Error
+            ? e.message
+            : "选图失败，请检查相册或拍摄权限后重试",
+        );
+    } finally {
+      setPicking(false);
+    }
+  }
 
   function top() {
     void Taro.pageScrollTo({ scrollTop: 0, duration: 150 });
   }
   function open(next: InventoryDraft) {
+    report("");
     edit(next);
     top();
   }
@@ -63,13 +142,7 @@ export default function Inventory() {
     placeholder: string,
   ) {
     const attrs = {
-      className:
-        "inv-input" +
-        (error?.field === name
-          ? " de-invalid"
-          : focus === name
-            ? " de-focus"
-            : ""),
+      className: "inv-input" + (error?.field === name ? " de-invalid" : ""),
       value: draft?.[name] ?? "",
       maxlength:
         name === "quantity"
@@ -79,18 +152,21 @@ export default function Inventory() {
             : limits[name],
       placeholder,
       ariaLabel: label,
-      onInput: (e: { detail: { value: string } }) =>
-        change({ [name]: e.detail.value }),
-      onFocus: () => setFocus(name),
-      onBlur: () => setFocus(""),
+      onInput: (e: { detail: { value: string } }) => {
+        report("");
+        change({ [name]: e.detail.value });
+      },
     };
     return (
       <View className="inv-field">
         <View>{label}</View>
         {name === "name" && !draft?.edit ? (
-          <Textarea {...attrs} autoHeight />
+          <ToolTextarea {...attrs} autoHeight />
         ) : (
-          <Input {...attrs} type={name === "quantity" ? "number" : "text"} />
+          <ToolInput
+            {...attrs}
+            type={name === "quantity" ? "number" : "text"}
+          />
         )}
         {error?.field === name && (
           <View className="inv-error">{error.message}</View>
@@ -147,7 +223,11 @@ export default function Inventory() {
               {draft.move ? "整处搬动" : draft.edit ? "编辑物品" : "收纳物品"}
             </Text>
             {(book.items.length > 0 || book.undo) && (
-              <Button hoverClass="de-pressed" onClick={() => edit(null)}>
+              <Button
+                disabled={picking}
+                hoverClass="de-pressed"
+                onClick={() => edit(null)}
+              >
                 取消
               </Button>
             )}
@@ -161,22 +241,62 @@ export default function Inventory() {
             </View>
           ) : (
             <>
+              <View className="row inv-quick">
+                <View className="grow">
+                  <InventoryVoice key="fill" onResult={fill} />
+                </View>
+                <Button
+                  className="inv-pick"
+                  disabled={picking}
+                  hoverClass="de-pressed"
+                  onClick={pick}
+                >
+                  {picking ? "处理中" : draft.photo ? "替换照片" : "添加照片"}
+                </Button>
+              </View>
+              {draft.photo && (
+                <View className="row inv-preview">
+                  <Thumbnail
+                    key={draft.photo}
+                    photo={draft.photo}
+                    name="物品"
+                  />
+                  <Button
+                    hoverClass="de-pressed"
+                    onClick={() => change({ photo: undefined })}
+                  >
+                    移除照片
+                  </Button>
+                </View>
+              )}
+              {notice && <View className="inv-error">{notice}</View>}
               {field(
                 "name",
-                draft.edit ? "物品名称" : "物品名称 · 多种用顿号隔开",
-                "护照、户口本、出生证明",
+                draft.edit ? "物品名称" : "物品名称 · 可用顿号分隔",
+                draft.edit ? "护照" : "护照、户口本放在书房文件柜",
               )}
-              <View className="inv-pair">
-                {field("quantity", "每种数量", "1")}
-                {field("note", "别名或备注（选填）", "例如：重要证件")}
-              </View>
+              {draft.name.trim() && (
+                <Button
+                  className="inv-parse"
+                  hoverClass="de-pressed"
+                  onClick={() => fill(draft.name)}
+                >
+                  一句话填表
+                </Button>
+              )}
             </>
           )}
-          {field("room", draft.move ? "新房间" : "房间", "例如：书房")}
+          {field("room", draft.move ? "新房间" : "房间（选填）", "书房")}
           {field(
             "spot",
             draft.move ? "新位置" : "具体位置",
             "文件柜第二层 · 蓝色收纳盒",
+          )}
+          {!draft.move && (
+            <View className="inv-pair">
+              {field("quantity", "每种数量", "1")}
+              {field("note", "别名或备注（选填）", "重要证件")}
+            </View>
           )}
           {error && !error.field && (
             <View className="inv-error">{error.message}</View>
@@ -194,7 +314,7 @@ export default function Inventory() {
             <Button
               hoverClass="de-pressed"
               className="primary grow"
-              disabled={!!blocked}
+              disabled={!!blocked || picking}
               onClick={() => {
                 if (book.save()) top();
               }}
@@ -210,15 +330,22 @@ export default function Inventory() {
       ) : (
         !blocked && (
           <>
-            <View className="row">
-              <View className="grow inv-input row">
-                <Image className="icon" src={search} />
-                <Input
-                  className="grow"
-                  placeholder="物品、别名、位置"
-                  ariaLabel="查找物品"
-                  value={query}
-                  onInput={(e) => browse(e.detail.value)}
+            <View className="row inv-search">
+              <Image className="icon" src={search} />
+              <ToolInput
+                className="grow"
+                placeholder="物品、别名、位置"
+                ariaLabel="查找物品"
+                value={query}
+                onInput={(e) => browse(e.detail.value)}
+              />
+            </View>
+            <View className="row inv-quick">
+              <View className="grow">
+                <InventoryVoice
+                  search
+                  key="search"
+                  onResult={(text) => browse(spokenQuery(text))}
                 />
               </View>
               <Button
@@ -276,6 +403,13 @@ export default function Inventory() {
                 </View>
                 {rows.map((item) => (
                   <View key={itemKey(item)} className="row inv-item">
+                    {item.photo && (
+                      <Thumbnail
+                        key={item.photo}
+                        photo={item.photo}
+                        name={item.name}
+                      />
+                    )}
                     <Button
                       className="grow"
                       ariaLabel={"编辑" + item.name}

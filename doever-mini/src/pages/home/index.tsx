@@ -1,5 +1,6 @@
+import { ToolInput } from "../../components/ToolField";
 import Taro from "@tarojs/taro";
-import { View, Input, Image, Text } from "@tarojs/components";
+import { View, Image, Text } from "@tarojs/components";
 import { useState } from "react";
 import { Icon, Tabs, Top } from "../../components/Ui";
 import catalog from "../../catalog.json";
@@ -55,7 +56,7 @@ export default function Home() {
       </View>
       <View className="row finder">
         <Icon name="search" />
-        <Input
+        <ToolInput
           className="grow"
           placeholder="搜索工具或用途"
           value={q}

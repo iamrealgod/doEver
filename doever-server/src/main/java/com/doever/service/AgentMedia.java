@@ -50,7 +50,8 @@ public class AgentMedia {
         config.setSignatureVersion(SignVersion.V4);
         config.setConnectionTimeout(5000);
         config.setSocketTimeout(60000);
-        return bucket.isBlank() || id.isBlank() || secret.isBlank() ? null : OSSClientBuilder.create()
+        return bucket.isBlank() || region.isBlank() || id.isBlank() || secret.isBlank()
+                ? null : OSSClientBuilder.create()
                 .endpoint("https://oss-" + region + ".aliyuncs.com").region(region)
                 .credentialsProvider(new DefaultCredentialProvider(id, secret)).clientConfiguration(config).build();
     }

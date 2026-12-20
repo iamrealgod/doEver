@@ -1,4 +1,5 @@
-import { View, Input, Button } from "@tarojs/components";
+import { ToolInput } from "../../components/ToolField";
+import { View, Button } from "@tarojs/components";
 import { useState } from "react";
 import { TaskRow } from "../../components/Ui";
 import { active } from "../../utils/speech";
@@ -14,7 +15,7 @@ export default function History() {
   );
   return (
     <View>
-      <Input
+      <ToolInput
         className="field"
         placeholder="搜索已加载的原文"
         onInput={(e) => setKeyword(e.detail.value.trim())}

@@ -1,9 +1,11 @@
 .studio .ledger {
   --mint: #105944;
+  --field-focus: var(--mint);
+  --field-line: #87877c;
   --paper: #ffeb86;
   .tool-select {
     --select-surface: #fffffb;
-    --select-line: #d2d1c7;
+    --select-line: var(--field-line);
     --select-text: #181814;
     --select-mark: #63430a;
     --select-active: #ffeb86;
@@ -73,11 +75,13 @@
     header {
       margin-bottom: 16px;
     }
-    input {
-      border: none;
-      background: none;
+    input[type="month"] {
+      --field-surface: #fff6b6;
+      --field-line: #93823a;
+      --field-focus: #63430a;
       font-weight: 650;
-      width: 160px;
+      width: 176px;
+      padding-inline: 8px;
       text-align: center;
     }
     > strong {
@@ -198,21 +202,8 @@
     font: 400 13px var(--de-font-sans);
   }
   .lb-search {
-    background: white;
-    border: 1px solid var(--de-border);
-    border-radius: 10px;
-    padding: 0 14px;
-    color: #65655c;
-    input {
-      flex: 1;
-      border: 0;
-      padding: 0;
-      color: #111;
-      outline: none;
-    }
-    &:focus-within {
-      outline: 2px solid var(--de-accent);
-      outline-offset: 2px;
+    svg {
+      color: var(--mint);
     }
   }
   .lb-notice {
@@ -382,6 +373,9 @@
     }
   }
   @media (max-width: 375px) {
+    .lb-total header {
+      gap: 0;
+    }
     .lb-fields {
       grid-template-columns: 1.5fr 1fr;
     }

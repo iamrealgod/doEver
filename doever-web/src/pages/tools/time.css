@@ -32,3 +32,9 @@
   background: transparent;
   border: 1px solid currentColor;
 }
+.studio .city-search {
+  --field-focus: #2b476b;
+  --field-surface: #f7faff;
+  --field-line: #7b90a6;
+  flex: 1 0 min(100%, 240px);
+}

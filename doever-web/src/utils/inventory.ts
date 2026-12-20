@@ -35,6 +35,11 @@ function check(items: StoredItem[]) {
     throw new InventoryError("最多保存 1000 条，请先整理现有清单");
   const seen = new Set<string>();
   for (const item of items) {
+    if (
+      item.photo !== undefined &&
+      (typeof item.photo !== "string" || !item.photo || item.photo.length > 512)
+    )
+      throw new InventoryError("照片记录异常，请检查本机存储");
     for (const field of ["name", "room", "spot", "note"] as const) {
       const text = item[field];
       if (
@@ -81,10 +86,12 @@ export function blankDraft(place?: Place): InventoryDraft {
 
 export function saveItems(items: StoredItem[], draft: InventoryDraft) {
   const { edit, move } = draft;
-  const place = { room: draft.room.trim(), spot: draft.spot.trim() };
+  const place = {
+    room: draft.room.trim() || "未分房间",
+    spot: draft.spot.trim(),
+  };
   if (!move && !draft.name.trim())
     throw new InventoryError("请填写物品名称", "name");
-  if (!place.room) throw new InventoryError("请填写房间", "room");
   if (!place.spot)
     throw new InventoryError("请写下具体位置，例如电视柜左边第二格", "spot");
   if (move) {
@@ -116,6 +123,7 @@ export function saveItems(items: StoredItem[], draft: InventoryDraft) {
     throw new InventoryError("数量请填 1 到 9999 的整数", "quantity");
   const added = names.map((name) => ({
     ...place,
+    ...(draft.photo ? { photo: draft.photo } : {}),
     name,
     quantity: Number(draft.quantity),
     note: draft.note.trim(),

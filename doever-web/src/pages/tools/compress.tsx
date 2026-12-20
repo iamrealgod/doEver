@@ -397,7 +397,7 @@ export default function Compress({ initialFile }: { initialFile?: File }) {
           <>
             <label>
               每张上限
-              <span className="cp-value">
+              <span className="cp-value field-shell">
                 <input
                   inputMode="numeric"
                   type="text"
@@ -429,7 +429,7 @@ export default function Compress({ initialFile }: { initialFile?: File }) {
         ) : (
           <label>
             输出画质
-            <span className="cp-value">
+            <span className="cp-value field-shell">
               {quality}
               <small>/ 100</small>
             </span>

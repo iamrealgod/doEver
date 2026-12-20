@@ -125,6 +125,7 @@ export function useInventory(store: InventoryStore) {
 
   const active = draft ? draft.room : room;
   return {
+    before,
     items,
     all,
     draft,

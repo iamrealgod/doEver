@@ -12,6 +12,7 @@ const files = [
   "utils/portrait.ts",
   "utils/ledger.ts",
   "utils/inventory.ts",
+  "utils/location.ts",
   "utils/inventory/types.ts",
   "hooks/useInventory.ts",
 ];

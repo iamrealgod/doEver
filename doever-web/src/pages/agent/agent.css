@@ -1,4 +1,6 @@
 .agent {
+  --field-line: color-mix(in srgb, var(--de-text) 45%, var(--de-surface));
+  --field-focus: color-mix(in srgb, var(--de-accent) 30%, var(--de-text));
   color: var(--de-text);
   background: var(--de-surface);
   font: 15px/1.6 var(--de-font-sans);
@@ -18,6 +20,10 @@
     border: 0;
     background: none;
     text-decoration: none;
+  }
+  input,
+  textarea {
+    font-size: 16px;
   }
   button,
   a,
@@ -105,7 +111,8 @@
     border-radius: 10px;
     margin: 8px 0;
   }
-  :focus-visible {
+  :focus-visible:not(input, textarea),
+  input:is([type="checkbox"], [type="radio"]):focus-visible {
     outline: 2px solid var(--de-focus);
     outline-offset: 2px;
   }
@@ -155,16 +162,9 @@
   dialog label {
     display: block;
   }
-  input:not([type="checkbox"]),
-  dialog select,
-  dialog textarea,
-  form select {
+  .panel-content :is(input, textarea):not([type="checkbox"]) {
     display: block;
-    width: 100%;
-    padding: 12px;
-    border: 1px solid var(--de-line);
-    border-radius: 10px;
-    background: var(--de-canvas);
+    --field-surface: var(--de-canvas);
   }
   textarea {
     resize: vertical;

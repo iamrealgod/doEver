@@ -149,6 +149,7 @@ export default function Voice({ initialText }: { initialText?: string }) {
           ) : (
             <>
               <textarea
+                className="field-plain field-paper"
                 key="text"
                 id="voice-source"
                 value={r.text}

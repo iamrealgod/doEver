@@ -1,5 +1,6 @@
+import { ToolInput } from "../../components/ToolField";
 import Taro from "@tarojs/taro";
-import { View, Input, Button } from "@tarojs/components";
+import { View, Button } from "@tarojs/components";
 import { useState } from "react";
 import { cache } from "../../utils/cache";
 import { toast } from "../../utils/speech";
@@ -32,7 +33,7 @@ export default function Terms() {
       {rows.map((row, i) => (
         <View className="row" key={i}>
           {row.map((v, j) => (
-            <Input
+            <ToolInput
               className="field grow"
               key={j}
               maxlength={j ? 80 : 60}

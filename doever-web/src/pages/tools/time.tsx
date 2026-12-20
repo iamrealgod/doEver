@@ -124,6 +124,7 @@ export default function Time() {
         {names.length < 8 ? (
           <>
             <input
+              className="city-search"
               type="search"
               placeholder="添加城市 · 中英文搜索"
               aria-label="搜索城市"

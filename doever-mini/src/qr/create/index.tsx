@@ -1,6 +1,7 @@
+import { ToolInput, ToolTextarea } from "../../components/ToolField";
 import { useState, useMemo, useRef, useEffect } from "react";
 import Taro, { useReady } from "@tarojs/taro";
-import { View, Canvas, Button, Input, Textarea } from "@tarojs/components";
+import { View, Canvas, Button } from "@tarojs/components";
 import { styles, modes, encode, paint } from "../../utils/qr";
 import { useToolShare } from "../../hooks/useToolShare";
 export default function QR() {
@@ -78,15 +79,16 @@ export default function QR() {
         ))}
       </View>
       <View className="panel pad">
-        <Textarea
-          style={{ width: "100%", height: "80px" }}
+        <ToolTextarea
+          style={{ width: "100%", height: "112px", marginBottom: "8px" }}
+          ariaLabel={["文字或网址", "WiFi 名称", "电话号码"][mode]}
           value={value}
           maxlength={2000}
           placeholder={["文字或完整网址", "WiFi 名称", "电话号码"][mode]}
           onInput={(e) => edit(e.detail.value)}
         />
         {mode === 1 && (
-          <Input
+          <ToolInput
             className="field"
             password
             maxlength={256}

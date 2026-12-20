@@ -1,6 +1,7 @@
 .studio .voice-workspace {
   container-type: inline-size;
   --console: #182624;
+  --field-focus: #275f50;
   --lit: #ff9055;
   button {
     display: inline-flex;
@@ -92,11 +93,14 @@
   }
 }
 .studio .voice-console {
+  --field-focus: #a6e4ce;
+  --field-line: #80978e;
+  --field-surface: #2b3b37;
   background: var(--console);
   border-radius: 0 16px 16px 0;
   color: #fcfcfa;
   padding: 24px 28px;
-  :focus-visible {
+  :focus-visible:not(input[type="password"]) {
     outline-color: var(--lit);
   }
   &,
@@ -109,10 +113,6 @@
   output {
     color: var(--lit);
     font: 14px var(--de-font-mono);
-  }
-  input[type="password"] {
-    background: #2b3b37;
-    border-color: #70817c;
   }
   button {
     background: #384943;
@@ -242,7 +242,6 @@
   }
   textarea {
     font-size: 16px;
-    border: 1px solid var(--de-border);
     padding-inline: 10px;
     background: transparent;
     line-height: 1.6;

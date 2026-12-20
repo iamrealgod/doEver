@@ -1,4 +1,5 @@
 .studio .journal {
+  --field-focus: #864321;
   button,
   strong {
     display: inline-flex;

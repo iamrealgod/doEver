@@ -16,9 +16,12 @@ import yaml
 os.umask(0o077)
 ROOT = Path(__file__).resolve().parent
 HOME = ROOT / ".local"
+KB_PATH = HOME / "kb-path"
 KB = Path(
-    os.getenv("TWIN_KB", ROOT.parent.parent / "personal-knowledge-base")
-).resolve()
+    os.getenv("TWIN_KB")
+    or (KB_PATH.read_text(encoding="utf-8").strip() if KB_PATH.is_file() else "")
+    or ROOT.parent.parent / "personal-knowledge-base"
+).expanduser().resolve()
 MODEL = os.getenv("TWIN_EMBED", "bge-m3")
 SIZE = int(os.getenv("TWIN_SIZE", "500"))
 

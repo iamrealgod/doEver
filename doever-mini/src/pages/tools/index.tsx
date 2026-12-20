@@ -1,4 +1,5 @@
-import { View, Input } from "@tarojs/components";
+import { ToolInput } from "../../components/ToolField";
+import { View } from "@tarojs/components";
 import { useState } from "react";
 import { Tabs, Tool, tools, Top } from "../../components/Ui";
 export default function Tools() {
@@ -9,7 +10,7 @@ export default function Tools() {
     <View className="root">
       <Top />
       <View className="heading">工具箱</View>
-      <Input
+      <ToolInput
         className="field"
         placeholder="搜索工具"
         onInput={(e) => setKey(e.detail.value.trim())}

@@ -113,7 +113,6 @@
   }
   .panel-content :is(input:not([type="checkbox"]), textarea):focus {
     background: var(--de-surface);
-    box-shadow: 0 0 0 4px var(--wash);
   }
 }
 .workspace {
@@ -251,11 +250,8 @@
     box-shadow: var(--shadow);
     padding: 14px 16px 12px;
   }
-  .composer:focus-within {
-    box-shadow:
-      0 0 0 3px var(--wash),
-      var(--shadow);
-    border-color: color-mix(in srgb, var(--de-brand) 52%, var(--de-line));
+  .composer:has(> textarea:focus) {
+    border-color: var(--field-focus);
   }
   .composer textarea {
     transition: min-height 0.35s var(--ease);
@@ -1012,7 +1008,7 @@
   [role="alert"] {
     animation: agent-in 0.3s var(--ease);
   }
-  form input:not([type="checkbox"]) {
+  form input:not([type="checkbox"], [type="radio"]) {
     background: var(--de-surface);
     margin-top: 5px;
   }

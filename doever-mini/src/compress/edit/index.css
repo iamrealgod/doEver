@@ -68,7 +68,8 @@
   margin: 32px 0 20px;
 }
 .compress-readout input {
-  width: 400px;
+  width: 440px;
+  padding: 0 16px;
   text-align: right;
   height: 164px;
   font-size: 120px;

@@ -1,6 +1,7 @@
+import { ToolInput } from "../../components/ToolField";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Taro, { useReady } from "@tarojs/taro";
-import { Button, Canvas, Input, Slider, Text, View } from "@tarojs/components";
+import { Button, Canvas, Slider, Text, View } from "@tarojs/components";
 import { useToolShare } from "../../hooks/useToolShare";
 import ToolSelect from "../../components/ToolSelect";
 import {
@@ -385,8 +386,8 @@ export default function IdPhoto() {
       {!photoSizes[preset] && (
         <View className="row">
           <Text>宽</Text>
-          <Input
-            className="field grow"
+          <ToolInput
+            className="field grow lead blue"
             disabled={!!busy}
             type="number"
             maxlength={4}
@@ -394,8 +395,8 @@ export default function IdPhoto() {
             onInput={(e) => setWidth(e.detail.value)}
           />
           <Text>高</Text>
-          <Input
-            className="field grow"
+          <ToolInput
+            className="field grow lead blue"
             disabled={!!busy}
             type="number"
             maxlength={4}
@@ -451,8 +452,8 @@ export default function IdPhoto() {
       {!sheet && (
         <View className="row photo-limit">
           <Text className="strong">体积上限</Text>
-          <Input
-            className="field grow"
+          <ToolInput
+            className="field grow lead blue"
             disabled={!!busy}
             type="number"
             maxlength={3}

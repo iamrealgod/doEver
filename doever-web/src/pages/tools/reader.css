@@ -10,6 +10,9 @@
   }
 }
 .studio .leaf-reader {
+  --field-focus: var(--forest);
+  --field-line: color-mix(in srgb, var(--print) 54%, var(--paper));
+  --field-surface: var(--paper);
   --paper: #fff;
   --print: #222d27;
   --rule: #d9e3da;

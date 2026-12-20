@@ -1,8 +1,14 @@
 .directory .finder {
-  background: #efefeb;
-  padding: 0 28px;
-  height: 96px;
-  border-radius: 24px;
+  position: relative;
+}
+.directory .finder .icon {
+  position: absolute;
+  left: 24px;
+  z-index: 1;
+  pointer-events: none;
+}
+.directory .finder .tool-field {
+  padding-left: 80px;
 }
 .directory .choices {
   display: flex;

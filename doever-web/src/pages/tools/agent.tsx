@@ -865,6 +865,7 @@ function AgentWorkspace() {
               <>
                 <div className="composer">
                   <textarea
+                    className="field-plain"
                     rows={1}
                     ref={input}
                     maxLength={16000}

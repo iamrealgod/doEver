@@ -59,6 +59,7 @@ export default function Notes() {
           )}
         </div>
         <textarea
+          className="field-plain field-paper"
           ref={editor}
           rows={3}
           placeholder="记下刚刚想到的事…  #灵感"
@@ -136,7 +137,7 @@ export default function Notes() {
           <div className="line note-tools">
             <strong>便签墙 · {filtered.length}</strong>
             <div className="actions">
-              <label>
+              <label className="field-shell">
                 <Search size={18} />
                 <input
                   type="search"

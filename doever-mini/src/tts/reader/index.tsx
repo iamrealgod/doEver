@@ -1,13 +1,7 @@
+import { ToolTextarea } from "../../components/ToolField";
 import { useToolShare } from "../../hooks/useToolShare";
 import Taro from "@tarojs/taro";
-import {
-  Button,
-  Image,
-  View,
-  Text,
-  Textarea,
-  Switch,
-} from "@tarojs/components";
+import { Button, Image, View, Text, Switch } from "@tarojs/components";
 import { Bars, Icon } from "../../components/Ui";
 import PersonalAccess from "../../components/PersonalAccess";
 import { useReader } from "../../hooks/useReader";
@@ -109,7 +103,7 @@ export default function Reader() {
           {r.failure && <View className="ocr-error">{r.failure}</View>}
           {r.transcript !== null ? (
             <>
-              <Textarea
+              <ToolTextarea
                 className="source"
                 disabled={locked}
                 maxlength={2000}
@@ -169,7 +163,7 @@ export default function Reader() {
               将公开静态文章整理为中文讲稿并直接合成。链接和讲稿会保存在历史记录中。
             </View>
           )}
-          <Textarea
+          <ToolTextarea
             key={r.web ? "url" : "text"}
             className={r.web ? "source url-source" : "source"}
             maxlength={r.web ? 2048 : 2000}

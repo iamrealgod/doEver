@@ -1,14 +1,7 @@
+import { ToolInput } from "../../components/ToolField";
 import { useEffect, useRef, useState } from "react";
 import Taro from "@tarojs/taro";
-import {
-  Button,
-  Canvas,
-  Image,
-  Input,
-  Slider,
-  Text,
-  View,
-} from "@tarojs/components";
+import { Button, Canvas, Image, Slider, Text, View } from "@tarojs/components";
 import { useToolShare } from "../../hooks/useToolShare";
 import type { CompressionItem, LocalPhoto } from "../../types";
 import { compress, formatBytes, saving } from "../../utils/compress";
@@ -318,8 +311,9 @@ export default function Compress() {
         ) : (
           <>
             <View className={"compress-readout" + (invalid ? " invalid" : "")}>
-              <Input
-                aria-label="体积上限 KB"
+              <ToolInput
+                className={"night" + (invalid ? " de-invalid" : "")}
+                ariaLabel="体积上限 KB"
                 type="number"
                 maxlength={5}
                 value={limit}

@@ -36,7 +36,7 @@ function manager() {
   return m;
 }
 
-export function useRecording(maxDuration = 300000) {
+export function useRecording(maxDuration = 300000, previewEnabled = true) {
   const [state, setState] = useState<RecorderState>("idle");
   const [seconds, setSeconds] = useState(0);
   const [file, setFile] = useState<Recording>();
@@ -64,16 +64,16 @@ export function useRecording(maxDuration = 300000) {
     visible.current = true;
   });
   useEffect(() => {
-    const player = Taro.createInnerAudioContext();
+    const player = previewEnabled ? Taro.createInnerAudioContext() : null;
     audio.current = player;
-    player.onEnded(() => setPlaying(false));
-    player.onError(() => {
+    player?.onEnded(() => setPlaying(false));
+    player?.onError(() => {
       setPlaying(false);
       toast("无法预览，可直接尝试转写");
     });
     return () => {
       visible.current = false;
-      player.destroy();
+      player?.destroy();
       if (owner && owner === mine.current) {
         owner = undefined;
         recorder?.stop();

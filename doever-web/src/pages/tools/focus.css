@@ -1,4 +1,7 @@
 .studio .focus-tool {
+  --field-focus: #814120;
+  --field-line: #9a887f;
+  --field-surface: #fffbf8;
   --dial: #ff7639;
   display: grid;
   grid-template-columns: 1.18fr 1fr;

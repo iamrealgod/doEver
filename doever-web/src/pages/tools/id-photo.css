@@ -1,4 +1,7 @@
 .studio .id-photo {
+  --field-focus: var(--ink);
+  --field-line: #7b90a6;
+  --field-surface: #f8fcff;
   display: grid;
   grid-template-columns: minmax(0, 1.32fr) minmax(360px, 1fr);
   gap: clamp(24px, 4%, 48px);
@@ -211,6 +214,10 @@
   }
   .id-size-inputs {
     margin-top: 12px;
+    input {
+      text-align: center;
+      flex: 1;
+    }
   }
   .id-colors {
     display: flex;

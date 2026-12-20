@@ -1,4 +1,5 @@
-import { View, Text, Slider, Input, Button } from "@tarojs/components";
+import { ToolInput } from "../../components/ToolField";
+import { View, Text, Slider, Button } from "@tarojs/components";
 import Taro, { useDidHide, useDidShow, useRouter } from "@tarojs/taro";
 import { useState, useEffect } from "react";
 import { clocks, matches, plan, restore } from "../../utils/world";
@@ -116,8 +117,8 @@ export default function World() {
       </Button>
       {names.length < 8 ? (
         <>
-          <Input
-            className="field"
+          <ToolInput
+            className="field blue"
             placeholder="搜索并添加城市"
             value={q}
             onInput={(e) => query(e.detail.value)}

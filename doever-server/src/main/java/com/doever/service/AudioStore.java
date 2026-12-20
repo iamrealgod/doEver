@@ -29,7 +29,8 @@ class AudioStore {
         config.setSignatureVersion(SignVersion.V4);
         config.setConnectionTimeout(5000);
         config.setSocketTimeout(30000);
-        client = local || id.isBlank() || secret.isBlank() ? null : OSSClientBuilder.create()
+        client = local || bucket.isBlank() || region.isBlank() || id.isBlank() || secret.isBlank()
+                ? null : OSSClientBuilder.create()
                 .endpoint("https://oss-" + region + ".aliyuncs.com").region(region)
                 .credentialsProvider(new DefaultCredentialProvider(id, secret)).clientConfiguration(config).build();
     }

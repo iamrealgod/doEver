@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Archive,
   Check,
@@ -28,7 +28,18 @@ import type { InventoryDraft, InventoryStore } from "@/utils/inventory/types";
 import { copy, download } from "@/utils/output";
 import "./inventory.css";
 
-const key = "doever:inventory";
+import {
+  InventoryCapture,
+  PhotoField,
+  PhotoButton,
+} from "@/components/InventoryCapture";
+import {
+  inventoryKey as key,
+  discardPictures,
+  writePicture,
+  preparePicture,
+  type Picture,
+} from "@/utils/inventoryPhotos";
 const store: InventoryStore = {
   read: () => localStorage.getItem(key) ?? undefined,
   write: (data) => localStorage.setItem(key, data),
@@ -48,6 +59,69 @@ export default function Inventory() {
     browse,
     edit,
   } = book;
+
+  const [picture, pick] = useState<Picture>();
+  const [pending, wait] = useState(false);
+  const [dictating, setDictating] = useState(false);
+  const [photoError, photoWarn] = useState("");
+  const live = useRef(true);
+  const locked = pending || dictating;
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+    };
+  }, []);
+  // 撤销仍可能用到上一份清单里的图片，直到下一次操作才释放。
+  useEffect(() => {
+    const candidates =
+      book.before?.flatMap((row) => (row.photo ? [row.photo] : [])) ?? [];
+    function prune() {
+      void discardPictures([...new Set(candidates)]).catch(() => {});
+    }
+    window.addEventListener("pagehide", prune);
+    return () => {
+      window.removeEventListener("pagehide", prune);
+      prune();
+    };
+  }, [book.before]);
+  function clearPhoto() {
+    pick(undefined);
+    change({ photo: undefined });
+    photoWarn("");
+  }
+  async function choose(file: File) {
+    if (locked) return;
+    wait(true);
+    photoWarn("");
+    try {
+      const result = await preparePicture(file);
+      pick(result);
+      change({ photo: result.id });
+    } catch (e) {
+      photoWarn((e as Error).message);
+    } finally {
+      wait(false);
+    }
+  }
+  async function save() {
+    if (locked || blocked) return;
+    const photo = picture && picture.id === draft?.photo ? picture : undefined;
+    if (!photo) {
+      book.save();
+      return;
+    }
+    wait(true);
+    try {
+      await writePicture(photo);
+      if (live.current && book.save()) pick(undefined);
+      else await discardPictures([photo.id]);
+    } catch {
+      photoWarn("无法保存照片，请检查本机空间或移除照片后重试");
+    } finally {
+      wait(false);
+    }
+  }
   const area = useRef<HTMLElement>(null);
   const confirm = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -58,6 +132,8 @@ export default function Inventory() {
   }, [error]);
 
   function open(next: InventoryDraft) {
+    photoWarn("");
+    pick(undefined);
     edit(next);
     requestAnimationFrame(() => {
       area.current?.scrollIntoView({ block: "nearest" });
@@ -135,6 +211,7 @@ export default function Inventory() {
             <button
               key={name}
               aria-pressed={book.active === name}
+              disabled={locked}
               onClick={() => book.select(name)}
             >
               <span>{name}</span>
@@ -152,7 +229,7 @@ export default function Inventory() {
           {all.count > 0 && (
             <button className="plain" onClick={backup}>
               <Download size={16} />
-              导出全部
+              导出文字
             </button>
           )}
         </div>
@@ -167,12 +244,7 @@ export default function Inventory() {
           </div>
         )}
         {draft ? (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              book.save();
-            }}
-          >
+          <div className="inv-editor">
             <div className="line">
               <strong>
                 {draft.move ? (
@@ -188,86 +260,128 @@ export default function Inventory() {
                 <button
                   className="plain"
                   type="button"
-                  onClick={() => edit(null)}
+                  disabled={locked}
+                  onClick={() => {
+                    pick(undefined);
+                    photoWarn("");
+                    edit(null);
+                  }}
                 >
                   <X size={18} />
                   取消
                 </button>
               )}
             </div>
-            {draft.move ? (
-              <div className="inventory-move">
-                <b>
-                  {draft.move.room} → {draft.move.spot}
-                </b>
-                <p>{draft.move.items.map((item) => item.name).join("、")}</p>
-              </div>
-            ) : (
-              <>
-                <div className="inventory-pair">
-                  <label>
-                    {draft.edit ? "物品名称" : "物品名称 · 多种用顿号隔开"}
-                    {draft.edit ? (
-                      <input {...field("name", "护照")} />
-                    ) : (
-                      <textarea
-                        rows={2}
-                        {...field("name", "护照、户口本、出生证明")}
+            {!draft.move && (
+              <InventoryCapture
+                draft={draft}
+                change={change}
+                onBusy={setDictating}
+                disabled={pending}
+              />
+            )}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void save();
+              }}
+            >
+              <fieldset disabled={locked} className="inventory-inputs">
+                {draft.move ? (
+                  <div className="inventory-move">
+                    <b>
+                      {draft.move.room} → {draft.move.spot}
+                    </b>
+                    <p>
+                      {draft.move.items.map((item) => item.name).join("、")}
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="inv-record">
+                      <PhotoField
+                        id={draft.photo}
+                        source={picture}
+                        choose={choose}
+                        clear={clearPhoto}
                       />
-                    )}
+                      <div className="inventory-pair">
+                        <label>
+                          物品名称
+                          {draft.edit ? (
+                            <input {...field("name", "护照")} />
+                          ) : (
+                            <textarea
+                              rows={1}
+                              {...field("name", "护照、户口本、出生证明")}
+                            />
+                          )}
+                        </label>
+                        <label>
+                          每种数量
+                          <input
+                            inputMode="numeric"
+                            {...field("quantity", "1")}
+                          />
+                        </label>
+                        <label className="inv-note">
+                          别名或备注
+                          <input {...field("note", "选填，如出行证件")} />
+                        </label>
+                      </div>
+                    </div>
+                  </>
+                )}
+                <div className="inventory-address">
+                  <label>
+                    {draft.move ? "新房间" : "房间"}
+                    <input {...field("room", "选填，如主卧")} />
                   </label>
                   <label>
-                    每种数量
-                    <input inputMode="numeric" {...field("quantity", "1")} />
+                    {draft.move ? "新位置" : "具体位置"}
+                    <input {...field("spot", "文件柜第二层 · 蓝色收纳盒")} />
                   </label>
                 </div>
-                <label>
-                  别名或备注（选填）
-                  <input {...field("note", "例如：重要证件")} />
-                </label>
-              </>
-            )}
-            <div className="inventory-address">
-              <label>
-                {draft.move ? "新房间" : "房间"}
-                <input {...field("room", "例如：书房")} />
-              </label>
-              <label>
-                {draft.move ? "新位置" : "具体位置"}
-                <input {...field("spot", "文件柜第二层 · 蓝色收纳盒")} />
-              </label>
-            </div>
-            {error && (
-              <span id="inventory-error" role="alert">
-                {error.message}
-              </span>
-            )}
-            <div className="inventory-actions">
-              {draft.edit && (
-                <button
-                  type="button"
-                  className="plain danger"
-                  onClick={() => confirm.current?.showModal()}
-                >
-                  <Trash2 size={18} />
-                  删除
-                </button>
-              )}
-              <button className="primary" disabled={!!blocked} type="submit">
-                <Check size={18} />
-                {draft.move
-                  ? "搬动 " + draft.move.items.length + " 种物品"
-                  : draft.edit
-                    ? "保存修改"
-                    : "放入清单"}
-              </button>
-            </div>
-          </form>
+                {photoError && <span role="alert">{photoError}</span>}
+                {error && (
+                  <span id="inventory-error" role="alert">
+                    {error.message}
+                  </span>
+                )}
+                <div className="inventory-actions">
+                  {draft.edit && (
+                    <button
+                      type="button"
+                      className="plain danger"
+                      onClick={() => confirm.current?.showModal()}
+                    >
+                      <Trash2 size={18} />
+                      删除
+                    </button>
+                  )}
+                  <button
+                    className="primary"
+                    disabled={!!blocked}
+                    type="submit"
+                  >
+                    <Check size={18} />
+                    {pending
+                      ? "处理照片中…"
+                      : draft.move
+                        ? "搬动 " + draft.move.items.length + " 种物品"
+                        : draft.edit
+                          ? "保存修改"
+                          : "放入清单"}
+                  </button>
+                </div>
+              </fieldset>
+            </form>
+          </div>
         ) : (
           !blocked && (
             <>
               <div className="inventory-toolbar">
-                <label>
+                <label className="field-shell">
                   <Search size={20} />
                   <input
                     type="search"
@@ -339,8 +453,11 @@ export default function Inventory() {
                   </header>
                   {rows.map((item) => (
                     <div className="inventory-row" key={itemKey(item)}>
+                      {item.photo && (
+                        <PhotoButton id={item.photo} name={item.name} />
+                      )}
                       <button
-                        className="plain"
+                        className="plain inv-edit"
                         aria-label={"编辑" + item.name}
                         onClick={() =>
                           open({

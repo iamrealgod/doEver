@@ -26,7 +26,8 @@ import {
   Utensils,
   X,
 } from "lucide-react";
-import { AccessDialog, EntryDialog } from "@/components/LedgerDialog";
+import { AccessDialog } from "@/components/AccessDialog";
+import { EntryDialog } from "@/components/LedgerDialog";
 import { useLedgerSpeech } from "@/hooks/useLedgerSpeech";
 import { usePersonalAccess, setPersonalCode } from "@/hooks/usePersonalAccess";
 import {
@@ -398,7 +399,7 @@ export default function Ledger() {
             <Download size={19} />
           </button>
         </header>
-        <div className="lb-search">
+        <div className="lb-search field-shell">
           <Search size={18} />
           <input
             type="search"

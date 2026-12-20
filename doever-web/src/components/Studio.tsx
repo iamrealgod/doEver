@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import type { projects } from "@/projects";
 import "./studio.css";
+import "./fields.css";
 export default function Studio({
   project: p,
   children,

@@ -1,6 +1,7 @@
+import { ToolInput } from "../../components/ToolField";
 import { useState } from "react";
 import Taro from "@tarojs/taro";
-import { View, Input, Text } from "@tarojs/components";
+import { View, Text } from "@tarojs/components";
 import ToolSelect from "../../components/ToolSelect";
 import { convert, examples, groups, units } from "../../utils/units";
 import { useToolShare } from "../../hooks/useToolShare";
@@ -34,9 +35,10 @@ export default function Convert() {
         ))}
       </View>
       <View className="row panel pad" style={{ background: "#dfeddf" }}>
-        <Input
-          className="grow"
-          style={{ fontSize: "32px", height: "64px" }}
+        <ToolInput
+          className={"grow lead mint" + (error ? " de-invalid" : "")}
+          style={{ fontSize: "24px", height: "56px" }}
+          ariaLabel="换算数值"
           value={raw}
           maxlength={80}
           placeholder="输入数值"

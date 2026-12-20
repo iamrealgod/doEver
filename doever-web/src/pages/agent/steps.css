@@ -36,10 +36,6 @@
 }
 .agent .action-card input {
   display: block;
-  width: 100%;
-  padding: 8px;
-  border: 1px solid #8884;
-  border-radius: 8px;
   margin: 8px 0;
 }
 .agent .action-card span {

@@ -169,16 +169,19 @@
   padding: 0 16px 0 28px;
 }
 .book-search {
-  background: #efefeb;
-  border-radius: 20px;
-  padding: 0 24px;
+  position: relative;
 }
 .book-search image {
+  position: absolute;
+  left: 24px;
+  z-index: 1;
+  pointer-events: none;
   width: 36px;
   height: 36px;
 }
 .book-search input {
   min-height: var(--hit);
+  padding-left: 80px;
 }
 .book button.book-line {
   min-height: calc(var(--hit) + 16px);
@@ -215,7 +218,7 @@
   font-weight: 600;
   margin: 32px 0 12px;
 }
-.book-input {
+.book-fields .book-input {
   box-sizing: border-box;
   display: flex;
   align-items: center;

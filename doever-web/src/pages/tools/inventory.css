@@ -2,6 +2,10 @@
   --pine: #183c31;
   --mint: #b9eedc;
   --leaf: #245948;
+  --field-focus: #20604b;
+  --field-line: #bdcfc6;
+  --field-surface: #f6f9f6;
+  color: #172e25;
   display: grid;
   grid-template-columns: minmax(288px, 34%) minmax(0, 1fr);
   gap: 6%;
@@ -178,9 +182,127 @@
       }
     }
   }
-  form {
+  .inv-editor,
+  form,
+  .inventory-inputs {
     display: grid;
     gap: 20px;
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .inv-sentence {
+    display: flex;
+    gap: 10px;
+  }
+  .inv-sentence .field-shell {
+    flex: 1;
+    padding-right: 4px;
+    background: #fff;
+  }
+  .inv-sentence .field-shell button {
+    flex: none;
+    gap: 4px;
+    min-height: 46px;
+  }
+  .inv-say,
+  .primary {
+    color: white;
+    background: var(--pine);
+  }
+  .inv-say {
+    flex: none;
+  }
+  .inv-say:enabled:hover,
+  .primary:enabled:hover {
+    background: var(--leaf);
+    box-shadow: none;
+  }
+  .inv-record {
+    display: grid;
+    grid-template-columns: 164px 1fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+  .inv-note {
+    grid-column: 1/-1;
+  }
+  .inv-photo {
+    position: relative;
+    min-height: 132px;
+  }
+  .inv-photo-actions {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    display: flex;
+    gap: 4px;
+    button {
+      width: 48px;
+      height: 48px;
+      color: white;
+      background: #10271fdd;
+    }
+  }
+  .inv-thumb,
+  .inv-add-photo {
+    background: #e4f3eb;
+    border-radius: 10px;
+    padding: 0;
+    overflow: hidden;
+    color: var(--leaf);
+  }
+  .inv-thumb {
+    width: 56px;
+    height: 56px;
+    flex: none;
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+  .inv-photo :is(.inv-thumb, .inv-add-photo) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .inv-add-photo {
+    flex-direction: column;
+    border: 1px dashed #649783;
+  }
+  .inv-add-photo:hover {
+    background: #d7f3e6;
+    box-shadow: none;
+  }
+  .inv-capture p {
+    margin-top: 8px;
+  }
+  .lb-dialog {
+    color: var(--pine);
+    &:has(img) {
+      width: min(800px, 100% - 32px);
+    }
+    > img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+    }
+    h2 {
+      font-size: 20px;
+      margin: 0;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    header button {
+      padding: 8px;
+      width: 48px;
+    }
   }
   .inventory-address,
   .inventory-pair {
@@ -191,18 +313,53 @@
     grid-template-columns: 1fr 2fr;
   }
   .inventory-pair {
-    grid-template-columns: 1fr 104px;
+    grid-template-columns: 1fr 90px;
   }
   label {
     font-size: 14px;
     align-content: start;
   }
-  input,
-  textarea {
-    font-size: 16px;
-    padding: 12px;
+  .inventory-pair textarea {
+    resize: none;
+    min-height: 48px;
+    max-height: 136px;
+    field-sizing: content;
+    padding: 11px 14px;
     line-height: 24px;
   }
+  .inventory-pair input[name="quantity"] {
+    text-align: center;
+  }
+  .inventory-pair label {
+    gap: 7px;
+  }
+  .inventory-pair,
+  .inventory-address {
+    align-content: start;
+  }
+  label {
+    color: var(--pine);
+  }
+  :is(input, textarea)::placeholder {
+    color: #687c74;
+    opacity: 1;
+  }
+  :is(input, textarea):focus {
+    background: #fff;
+  }
+  .field-shell input:focus {
+    background: transparent;
+  }
+  .inventory-inputs:disabled {
+    opacity: 0.68;
+  }
+  .inventory-row {
+    padding-block: 8px;
+  }
+  .inventory-row .inv-edit {
+    gap: 10px;
+  }
+
   [aria-invalid="true"] {
     border-color: var(--de-danger);
   }
@@ -222,18 +379,7 @@
     display: flex;
     gap: 12px;
     label {
-      display: flex;
-      align-items: center;
       flex: 1;
-      background: var(--de-surface);
-      border: 1px solid var(--de-border);
-      border-radius: 10px;
-      padding-left: 12px;
-    }
-    input {
-      width: 100%;
-      border: 0;
-      padding: 8px;
     }
   }
   .inventory-feedback {
@@ -275,7 +421,7 @@
     button {
       min-width: 48px;
     }
-    button:first-child {
+    .inv-edit {
       flex: 1;
       justify-content: flex-start;
       gap: 16px;
@@ -353,7 +499,14 @@
       margin-top: 16px;
     }
     .inventory-address {
-      grid-template-columns: 1fr;
+      grid-template-columns: 1fr 1.5fr;
+    }
+    .inv-record {
+      grid-template-columns: 132px 1fr;
+      gap: 16px;
+    }
+    .inv-edit {
+      padding: 8px;
     }
     .inventory-pair {
       grid-template-columns: 1fr 76px;
@@ -362,11 +515,72 @@
     article strong {
       padding-block: 8px;
     }
-    form {
+    form,
+    .inventory-inputs {
       gap: 16px;
     }
     .inventory-actions .primary {
       flex: 1;
+    }
+  }
+  @media (max-width: 600px) {
+    .inv-sentence {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .inv-sentence .field-shell {
+      flex-basis: 100%;
+    }
+    .inv-say {
+      flex: 1;
+    }
+    .inv-record {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .inv-photo {
+      min-height: 94px;
+    }
+    .inv-photo:has(.inv-thumb) {
+      height: 164px;
+    }
+    .inv-add-photo {
+      flex-direction: row;
+    }
+    .inventory-address {
+      grid-template-columns: 1fr;
+    }
+    .inventory-pair {
+      row-gap: 12px;
+    }
+    .inventory-row .inv-edit {
+      padding-inline: 8px;
+      gap: 6px;
+    }
+    .inventory-row .inv-edit svg {
+      display: none;
+    }
+    .inventory-row .inv-edit b {
+      flex: none;
+    }
+    .inventory-row .inv-thumb {
+      width: 48px;
+      height: 48px;
+    }
+    .inventory-toolbar .primary {
+      padding: 8px;
+    }
+    aside {
+      padding: 12px;
+    }
+    aside .line:last-child {
+      margin-top: 12px;
+    }
+    aside .line:first-child {
+      margin-bottom: 6px;
+    }
+    .inventory-cabinet button {
+      min-height: 48px;
     }
   }
 }

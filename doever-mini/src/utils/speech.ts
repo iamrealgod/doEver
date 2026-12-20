@@ -3,6 +3,33 @@ import { request } from "./request";
 import { cache } from "./cache";
 import type { SpeechTask } from "../types";
 import { code } from "./access";
+export async function transcribe(
+  filePath: string,
+  access: string,
+  current: () => boolean,
+) {
+  const audio = await new Promise<string>((resolve, reject) =>
+    Taro.getFileSystemManager().readFile({
+      filePath,
+      encoding: "base64",
+      success: ({ data }) => resolve(String(data)),
+      fail: () => reject(Error("录音已失效，请重新录制")),
+    }),
+  );
+  if (!current()) return "";
+  if (!access || code() !== access) throw Error("请重新验证个人访问码");
+  const response = await request<string>({
+    url: "/tts/transcribe",
+    method: "POST",
+    header: { "X-TTS-Code": access },
+    data: { audio },
+    silent: true,
+    timeout: 150000,
+  });
+  const text = response.data?.trim();
+  if (!text) throw Error("没听清，请重新录制");
+  return text;
+}
 
 export async function speech<T>(
   path: string,

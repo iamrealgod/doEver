@@ -111,6 +111,7 @@ export default function Random() {
             )}
           </div>
           <textarea
+            className="field-plain field-paper"
             ref={input}
             placeholder="写下此刻的答案…"
             rows={5}

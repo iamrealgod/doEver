@@ -360,14 +360,9 @@
     gap: 16px;
     margin-bottom: 20px;
   }
-  input {
+  #find input {
     flex: 1;
-    min-width: 0;
-    background: white;
-    border: 1px solid var(--de-border);
-    border-radius: 10px;
-    font: inherit;
-    padding: 14px;
+    --field-focus: #524b42;
   }
   footer {
     border-top: 1px solid var(--de-line);
@@ -598,7 +593,7 @@
   a:hover em {
     transform: translate(3px, -3px);
   }
-  :focus-visible {
+  :focus-visible:not(input) {
     outline: 2px solid var(--de-focus);
     outline-offset: 3px;
   }

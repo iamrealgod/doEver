@@ -27,7 +27,9 @@
   --select-hover: #eff6ef;
   --select-line: #173e292e;
 }
-.reading {
+.studio .reading.field-shell {
+  --field-focus: #37674f;
+  --field-line: #89a192;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 10px;
@@ -37,29 +39,19 @@
   align-items: center;
   margin: 28px 0 48px;
 }
-.reading:focus-within {
-  box-shadow: 0 0 0 2px #37674f;
-}
-.studio .reading input {
-  outline: none;
-  min-width: 0;
-  caret-color: var(--de-accent);
-  width: 100%;
-  background: transparent;
+.studio .reading.field-shell > input {
   font-size: 56px;
   font-weight: 600;
   letter-spacing: 0;
-  border: none;
-  padding: 0;
 }
 @media (max-width: 540px) {
   .ruler {
     padding: 22px 14px 0;
   }
-  .reading {
+  .studio .reading.field-shell {
     margin: 18px 0 32px;
   }
-  .studio .reading input {
+  .studio .reading.field-shell > input {
     font-size: 32px;
   }
 }

@@ -2,7 +2,7 @@
 
 ## 当前访客问答
 
-1. 从 `twin` 执行 `make setup`。设置 `TWIN_KB` 指向资料库根目录，默认相邻 personal-knowledge-base。仅从本人信任的原库执行维护代码。装好本机 Ollama 和 bge-m3，执行 `make export-public`。原库的 release.render() 会复核逐条授权、来源及关联来源指纹，校验内容与 99-maintenance/public.jsonl 字节一致。导出器只为公开标题、关键词及脱敏正文生成独立向量。索引和摘要保存在 .local。导出失败会移除校验摘要，避免继续读旧版。
+1. 从 `twin` 执行 `make setup`。设置 `TWIN_KB` 指向资料库根目录，未设置时读取 `twin/.local/kb-path` 中的绝对路径，默认相邻 personal-knowledge-base。仅从本人信任的原库执行维护代码。装好本机 Ollama 和 bge-m3，执行 `make export-public`。原库的 release.render() 会复核逐条授权、来源及关联来源指纹，校验内容与 99-maintenance/public.jsonl 字节一致。导出器只为公开标题、关键词及脱敏正文生成独立向量。索引和摘要保存在 .local。导出失败会移除校验摘要，避免继续读旧版。
 2. 从 doever-server 目录启动 dev。配置百炼北京地域服务端密钥，默认 `TWIN_INTENT_MODEL=qwen-flash`、`TWIN_THINKING_BUDGET=192`、`TWIN_ANSWER_MODEL=qwen-plus` 和 `TWIN_TIMEOUT=25s`。意图和查询改写合并。启用[千问思考模式](https://help.aliyun.com/zh/model-studio/deep-thinking)，只解析最终 JSON，回答请求关闭思考并要求 JSON。上游使用 SSE。502、503、504 或读取中断最多重试一次，可能额外计费。调用失败返回业务错误。
 3. 生产仅复制 public-index.json 和相邻 public-index.json.sha256 到服务账号只读的非静态目录，设置 `TWIN_PUBLIC_INDEX` 为 JSON 绝对路径。摘要用于完整性校验，写入权限需独立控制。生产按需设 `TWIN_EMBEDDING=bge-m3` 并准备本机推理。未启用或本机服务不可用时用 BM25、标题和关键词检索。无向量构建可执行 `TWIN_EMBEDDING= make export-public`。单实例最多 4 路并发，公网开放前在网关设置访问频率和费用限制，关闭正文日志、代理缓冲及缓存。
 4. **源库更新和撤回**。原库按其 README 复核发布授权并刷新 public.jsonl，重新执行 `make export-public`，将索引及摘要同步到所有实例。应用不会监视原始知识库。需要即时缩小范围时，从 .local/public-candidates.tsv 复制允许的行到单独清单，设置 `TWIN_APPROVALS` 为清单绝对路径。每行是公开 ID 和该行 JSON 的 SHA-256，以制表符分隔。只可收窄权限。原子替换文件，撤回重复事实涉及的全部卡片。索引或权限版本变化后旧会话失效，已展示的内容无法远程擦除。

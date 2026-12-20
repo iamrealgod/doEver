@@ -14,3 +14,57 @@ project.private.config.json
 /doever-server/application-local.properties
 /twin/.local/
 /twin/__pycache__/
+
+# Local and production overrides
+*.env
+*.env.local
+**/application-local.*
+**/application-prod.local.*
+**/application-secrets.*
+cloud.properties
+**/secrets/
+/deploy/config/
+/deploy/compose.override.*
+/deploy/compose.prod.*
+**/.docker/config.json
+.pgpass
+
+# Databases, backups and temporary files
+*.dump
+*.backup
+*.bak
+*.sql.gz
+*.sql.xz
+*.sql
+!doever-server/src/main/resources/schema.sql
+*.sqlite*
+*.db
+*.db-wal
+*.db-shm
+backups/
+backup/
+*.tmp
+*.swp
+*~
+
+# TLS and SSH material
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+certs/
+certificates/
+
+# Knowledge base inputs and derived data
+public-index.json*
+public-candidates.tsv
+public.jsonl
+/twin/exports/
+/twin/private/
+/twin/**/*.jsonl
+personal-knowledge-base/

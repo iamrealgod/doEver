@@ -30,7 +30,7 @@ export default function Convert() {
         <div className="stack">
           <div className="ruler">
             <small>INPUT / {group}</small>
-            <div className="reading">
+            <div className="reading field-shell">
               <input
                 aria-label="数值或带单位的表达式"
                 value={raw}

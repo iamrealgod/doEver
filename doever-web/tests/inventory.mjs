@@ -61,7 +61,7 @@ test("损坏数据、重复名称、数量或位置无效时不能静默写入",
     { name: " 、；" },
     { name: "123，123" },
     { name: "a".repeat(41) },
-    { room: " " },
+    { photo: 3 },
     { spot: " " },
     { quantity: "0" },
     { quantity: "0.5" },
@@ -74,5 +74,44 @@ test("损坏数据、重复名称、数量或位置无效时不能静默写入",
   assert.throws(
     () => readInventory(JSON.stringify(Array(1001).fill(items[0]))),
     /1000/,
+  );
+});
+
+test("批量存放共用照片，未指明房间也能查找，移动、单项换图不影响其他记录", () => {
+  const rows = saveItems([], {
+    ...draft,
+    room: "",
+    spot: "梳妆台抽屉",
+    name: "身份证、护照",
+    photo: "picture",
+  });
+  const restored = readInventory(JSON.stringify(rows));
+  assert.equal(findItems(restored, "护照 梳妆台").count, 2);
+  assert.equal(restored[0].room, "未分房间");
+  const move = findItems(restored).shelves[0];
+  const moved = saveItems(restored, { ...blankDraft(spot), move });
+  assert.deepEqual(
+    moved.map((x) => x.photo),
+    ["picture", "picture"],
+  );
+  const next = saveItems(moved, {
+    ...moved[0],
+    quantity: "1",
+    edit: moved[0],
+    photo: "new",
+  });
+  assert.deepEqual(
+    next.map((x) => x.photo),
+    ["new", "picture"],
+  );
+  const clear = saveItems(next, {
+    ...next[0],
+    quantity: "1",
+    edit: next[0],
+    photo: undefined,
+  });
+  assert.deepEqual(
+    clear.map((x) => x.photo),
+    [undefined, "picture"],
   );
 });

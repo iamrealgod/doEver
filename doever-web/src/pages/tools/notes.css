@@ -1,4 +1,5 @@
 .studio .note-desk {
+  --field-focus: #754315;
   button,
   strong {
     display: inline-flex;
@@ -72,25 +73,12 @@
     .tool-select {
       width: 128px;
       --select-mark: #863820;
-      --select-line: var(--de-border);
+      --select-line: var(--field-line);
       --select-active: #fff2ce;
       --select-hover: #fff9ec;
     }
     strong {
       font-size: 20px;
-    }
-    label {
-      display: flex;
-      align-items: center;
-      padding-left: 12px;
-      border-radius: 10px;
-      border: 1px solid var(--de-border);
-      background: white;
-      input {
-        border: 0;
-        padding: 8px 4px;
-        min-height: 46px;
-      }
     }
   }
   .note-grid {

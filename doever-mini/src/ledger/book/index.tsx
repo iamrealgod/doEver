@@ -1,14 +1,7 @@
+import { ToolInput, ToolTextarea } from "../../components/ToolField";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Taro, { useDidHide, useDidShow } from "@tarojs/taro";
-import {
-  Button,
-  Image,
-  Input,
-  Picker,
-  Text,
-  Textarea,
-  View,
-} from "@tarojs/components";
+import { Button, Image, Picker, Text, View } from "@tarojs/components";
 import ToolSelect from "../../components/ToolSelect";
 import PersonalAccess from "../../components/PersonalAccess";
 import { useRecording } from "../../hooks/useRecording";
@@ -31,7 +24,7 @@ import {
   type LedgerReply,
 } from "../../utils/ledger";
 import { request, RequestError } from "../../utils/request";
-import { clock } from "../../utils/speech";
+import { clock, transcribe } from "../../utils/speech";
 import { code } from "../../utils/access";
 import "./index.css";
 
@@ -171,8 +164,8 @@ function Editor({
         ))}
       </View>
       <View className="book-label">名称</View>
-      <Input
-        className="book-input"
+      <ToolInput
+        className={"book-input" + (field === "title" ? " de-invalid" : "")}
         focus={field === "title"}
         value={value.title}
         maxlength={16}
@@ -180,8 +173,10 @@ function Editor({
         onInput={(e) => update({ title: e.detail.value })}
       />
       <View className="book-label">金额（元）</View>
-      <Input
-        className="book-input"
+      <ToolInput
+        className={
+          "book-input lead" + (field === "amount" ? " de-invalid" : "")
+        }
         focus={field === "amount"}
         type="digit"
         value={value.amount}
@@ -241,24 +236,13 @@ function Editor({
   );
 }
 
-function readAudio(filePath: string) {
-  return new Promise<string>((resolve, reject) =>
-    Taro.getFileSystemManager().readFile({
-      filePath,
-      encoding: "base64",
-      success: ({ data }) => resolve(String(data)),
-      fail: () => reject(Error("录音已失效，请重新录制")),
-    }),
-  );
-}
-
 function loadBook() {
   return readBook(Taro.getStorageSync(ledgerKey) || null);
 }
 
 export default function Ledger() {
   useToolShare("ledger");
-  const recording = useRecording(60000);
+  const recording = useRecording(60000, false);
   const access = usePersonalAccess("manual");
   const [needsCode, askCode] = useState(false);
   const [month, choose] = useState(today().slice(0, 7));
@@ -346,19 +330,12 @@ export default function Ledger() {
     try {
       let input = text.trim();
       if (filePath) {
-        const audio = await readAudio(filePath);
+        input = await transcribe(
+          filePath,
+          header["X-TTS-Code"],
+          () => ticket === revision.current,
+        );
         if (ticket !== revision.current) return;
-        const response = await request<string>({
-          url: "/tts/transcribe",
-          method: "POST",
-          header,
-          data: { audio },
-          silent: true,
-          timeout: 150000,
-        });
-        if (ticket !== revision.current) return;
-        input = response.data?.trim() || "";
-        if (!input) throw Error("没听清，请重新录制");
         if (input.length > 500) throw Error("录音内容过长，请分开录制");
         progress("正在识别收支");
       }
@@ -509,7 +486,7 @@ export default function Ledger() {
         ) : typing ? (
           <View>
             <View className="book-label">说法或收支明细</View>
-            <Textarea
+            <ToolTextarea
               className="book-input book-text"
               placeholder="早餐 10，牙膏 6，咖啡 9.9"
               maxlength={500}
@@ -618,7 +595,7 @@ export default function Ledger() {
       )}
       <View className="row book-search">
         <Image src={search} />
-        <Input
+        <ToolInput
           className="grow"
           ariaLabel="搜索当月流水"
           value={query}

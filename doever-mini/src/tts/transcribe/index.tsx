@@ -1,5 +1,6 @@
+import { ToolTextarea } from "../../components/ToolField";
 import Taro, { useDidShow } from "@tarojs/taro";
-import { Button, View, Text, Textarea } from "@tarojs/components";
+import { Button, View, Text } from "@tarojs/components";
 import { useState, useEffect } from "react";
 import { useRecording } from "../../hooks/useRecording";
 import { request } from "../../utils/request";
@@ -234,7 +235,7 @@ export default function Transcribe() {
               <Text className="strong">转写稿</Text>
               <Text className="hint">{text.length} 字</Text>
             </View>
-            <Textarea
+            <ToolTextarea
               className="transcript"
               maxlength={-1}
               value={text}
