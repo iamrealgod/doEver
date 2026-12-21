@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { projects } from "@/projects";
+import WeChatCode from "@/components/WeChatCode";
 import "@/portfolio.css";
 const About = lazy(() => import("@/pages/About"));
 const Home = lazy(() => import("@/pages/Home"));
@@ -50,9 +51,13 @@ export default function Portfolio() {
     <div className="folio">
       <header>
         <Link to="/">
-          <img width="124" src="/logo.svg" alt="DoEver." />
+          <picture>
+            <source media="(max-width: 374px)" srcSet="/favicon.ico" />
+            <img width="124" src="/logo.svg" alt="DoEver." />
+          </picture>
         </Link>
         <nav>
+          <WeChatCode />
           <NavLink to="/">作品</NavLink>
           <Link to="/kids/">儿童乐园</Link>
           <NavLink to="/about">关于我</NavLink>

@@ -8,6 +8,10 @@ export interface TestResult {
   name: string;
   time: string;
 }
+export interface DailyGuest {
+  code: string;
+  expiresAt: string;
+}
 export interface Voice {
   id: string;
   name: string;

@@ -18,6 +18,7 @@ import {
   Volume2,
 } from "lucide-react";
 import ToolSelect from "@/components/ToolSelect";
+import { AccessCodeField } from "@/components/AccessCodeField";
 import { TaskHistory } from "@/components/TaskHistory";
 import { API_URL } from "@/constants";
 import { useLocalSpeech } from "@/hooks/useLocalSpeech";
@@ -411,16 +412,11 @@ function CloudControls({
           </div>
           <Meter live={r.busy} />
           {!r.signedIn && (
-            <label>
-              个人访问码
-              <input
-                type="password"
-                autoComplete="off"
-                value={r.code}
-                disabled={r.busy}
-                onChange={(e) => r.setCode(e.target.value)}
-              />
-            </label>
+            <AccessCodeField
+              value={r.code}
+              onChange={r.setCode}
+              disabled={r.busy}
+            />
           )}
           <button className="voice-primary" disabled={!r.code.trim() || r.busy}>
             <Headphones />
@@ -428,7 +424,7 @@ function CloudControls({
           </button>
           {r.signedIn && !r.busy && (
             <button type="button" onClick={r.reset}>
-              退出个人码
+              {r.code.startsWith("G-") ? "退出游客码" : "退出个人码"}
             </button>
           )}
           <p>
@@ -448,7 +444,7 @@ function CloudControls({
               }}
             >
               <KeyRound />
-              退出个人码
+              {r.code.startsWith("G-") ? "退出游客码" : "退出个人码"}
             </button>
           </div>
           <div className="voice-cast">

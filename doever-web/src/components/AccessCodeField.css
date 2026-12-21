@@ -1,0 +1,43 @@
+.agent form input[name="code"] {
+  border: 1px solid var(--field-line);
+}
+:is(.studio, .agent) form .daily-guest {
+  font: 13px/1.5 var(--de-font-sans);
+  color: color-mix(in srgb, currentColor 75%, transparent);
+  button {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    gap: 4px;
+    min-height: 44px;
+    padding: 6px 8px;
+    margin: 0 0 5px;
+    border-radius: var(--de-radius-sm);
+    font: 500 14px/1.5 var(--de-font-sans);
+    color: var(--field-focus);
+    background: color-mix(in srgb, currentColor 7%, transparent);
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+  }
+  button span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  button code {
+    font: 700 14px/1.5 var(--de-font-mono);
+  }
+  @media (max-width: 360px) {
+    button,
+    button code {
+      font-size: 13px;
+    }
+    button svg {
+      display: none;
+    }
+  }
+}

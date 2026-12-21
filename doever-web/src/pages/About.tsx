@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { profile as p, contacts } from "@/profile";
 import { projects } from "@/projects";
 import Network from "@/components/Network";
+import WeChatCode from "@/components/WeChatCode";
 const Portrait = lazy(() => import("@/components/Portrait"));
 const publishedCount =
   projects.filter((project) => project.published).length +
@@ -260,6 +261,7 @@ export default function About() {
         </h2>
         <code>Let's build something extraordinary.</code>
         <p>{p.contact}</p>
+        {p.wechatCode && <WeChatCode personal />}
         {Object.entries(contacts)
           .filter(([, url]) => url)
           .map(([name, url]) => (

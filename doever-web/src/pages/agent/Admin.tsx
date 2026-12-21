@@ -51,8 +51,15 @@ export default function Admin() {
         setAccount(blank);
       }
       if (path === "model") setModel(custom);
-      setToken(key);
-      setData(await api<AgentAdmin>("/admin", key));
+      if (path === "guest") {
+        setData(
+          (current) =>
+            current && { ...current, guestEnabled: !current.guestEnabled },
+        );
+      } else {
+        setToken(key);
+        setData(await api<AgentAdmin>("/admin", key));
+      }
       if (path !== "login") setMsg("已保存");
     } catch (e) {
       setMsg((e as Error).message);
@@ -135,6 +142,29 @@ export default function Admin() {
           <p>
             创作助手、文字转语音和记账本共用个人码。启用状态和有效期对三者同时生效。
           </p>
+          <section className="admin-guest">
+            <div>
+              <b>每日游客码</b>
+              <small>全部模型 · 每日共享 20 次对话、5 次图片、0 次视频</small>
+              <small>云端朗读共 5 次、10 分钟，单次最多 1 分钟</small>
+              <small>转写、识图、智能记账各 20 次，分别计数</small>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-label="展示每日游客码"
+              aria-checked={!!data.guestEnabled}
+              aria-describedby="guest-conditions"
+              disabled={busy}
+              onClick={() => run("guest", { enabled: !data.guestEnabled })}
+            >
+              {data.guestEnabled ? "已展示" : "已关闭"}
+              <span />
+            </button>
+            <small id="guest-conditions">
+              开启后立即生成并展示，北京时间每日零点换码。关闭即停用，当天重新开启不重置额度。
+            </small>
+          </section>
           <section>
             {data.accounts.map((a) => (
               <button

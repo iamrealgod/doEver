@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.util.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.slf4j.MDC;
 import static com.doever.common.ErrorCode.*;
@@ -19,13 +20,16 @@ import static com.doever.common.ErrorCode.*;
 @RequestMapping("/api/agent")
 public class AgentController {
     private final AgentAccess access;
+    private final DailyGuest guest;
     private final AgentStore db;
     private final AgentModels models;
     private final AgentLoop loop;
     private final AgentMedia media;
     private final ObjectMapper json;
 
-    public AgentController(AgentAccess access, AgentStore db, AgentModels models, AgentMedia media, ObjectMapper json, AgentLoop loop) {
+    public AgentController(AgentAccess access, AgentStore db, AgentModels models, AgentMedia media,
+                           ObjectMapper json, AgentLoop loop, DailyGuest guest) {
+        this.guest = guest;
         this.loop = loop;
         this.access = access;
         this.db = db;
@@ -35,6 +39,8 @@ public class AgentController {
     }
 
     record Login(@NotBlank @Size(max = 512) String password) {}
+    record GuestSetting(@NotNull Boolean enabled) {}
+    record GuestCode(@NotNull @Pattern(regexp = "G-[A-Z0-9]{6}") String code) {}
     record Account(@NotNull @Pattern(regexp = "[a-f0-9-]{36}|") String id, @NotBlank @Size(max = 60) String name,
                    boolean unlimited, boolean enabled, LocalDate expires, @Min(0) int chat, @Min(0) int image, @Min(0) int video,
                    @NotNull @Size(max = 100) List<@NotBlank @Size(max = 80) String> models) {}
@@ -51,6 +57,24 @@ public class AgentController {
                       @NotBlank @Size(max = 1500) String prompt,
                       @NotNull @Pattern(regexp = "wide|portrait|square") String ratio,
                       @NotBlank @Size(max = 64) String thread) {}
+
+    @GetMapping("/guest")
+    ResponseEntity<ApiResponse<DailyGuest.Offer>> guest() {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(guest.offer()));
+    }
+
+    @PostMapping("/guest/session")
+    ResponseEntity<ApiResponse<String>> session(@Valid @RequestBody GuestCode input) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok(guest.session(input.code)));
+    }
+
+    @PostMapping("/admin/guest")
+    ApiResponse<Void> configureGuest(@RequestHeader(value = "X-Admin", defaultValue = "") String token,
+                                     @Valid @RequestBody GuestSetting data) {
+        access.admin(token);
+        guest.configure(data.enabled);
+        return ApiResponse.ok(null);
+    }
 
     @PostMapping("/admin/login")
     ApiResponse<?> login(@Valid @RequestBody Login data) {
@@ -74,7 +98,7 @@ public class AgentController {
         var custom = db.list("", "model");
         custom.forEach(m -> m.remove("secret"));
         return ApiResponse.ok(Map.of("accounts", accounts, "custom", custom,
-                "models", models.models(), "retention", media.retention()));
+                "models", models.models(), "retention", media.retention(), "guestEnabled", guest.enabled()));
     }
 
     @PostMapping("/admin/account")

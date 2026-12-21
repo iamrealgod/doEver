@@ -59,7 +59,7 @@ public class TtsController {
     public ApiResponse<String> transcribe(
             @RequestHeader(value = "X-TTS-Code", defaultValue = "") String code,
             @Valid @RequestBody AudioInput input) {
-        access.require(code);
+        access.requireTool(code, "transcribe");
         return ApiResponse.ok(transcription.transcribe(input.audio()));
     }
 
@@ -69,7 +69,7 @@ public class TtsController {
     public ApiResponse<String> recognize(
             @RequestHeader(value = "X-TTS-Code", defaultValue = "") String code,
             @Valid @RequestBody ImageInput input) {
-        access.require(code);
+        access.requireTool(code, "recognize");
         return ApiResponse.ok(analysis.recognize(input.image()));
     }
 

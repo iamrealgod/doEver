@@ -377,7 +377,11 @@ export default function Ledger() {
               }}
             >
               <KeyRound size={15} />
-              {code ? "退出个人码" : "连接个人码"}
+              {code.startsWith("G-")
+                ? "退出游客码"
+                : code
+                  ? "退出个人码"
+                  : "连接访问码"}
             </button>
           )}
         </div>

@@ -17,7 +17,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 class SpeechRepository {
     private static final String ACTIVE = """
-            personal AND EXISTS (SELECT 1 FROM agent_docs a WHERE a.owner='' AND a.kind='account'
+            personal AND EXISTS (SELECT 1 FROM agent_docs a WHERE a.owner=''
+                    AND (a.kind='account' OR (a.kind='guest' AND a.id='daily'))
                     AND a.body->>'id'=tts_access.id AND a.body->>'enabled'='true'
                     AND coalesce(nullif(a.body->>'expires',''),'9999-12-31') >=
                         to_char(current_timestamp AT TIME ZONE 'Asia/Shanghai','YYYY-MM-DD'))
@@ -103,11 +104,11 @@ class SpeechRepository {
         try (var db = dataSource.getConnection(); var stmt = db.prepareStatement("""
                 SELECT max_uses - used_uses, max_minutes * 1440000::bigint - used_samples,
                        max_minutes_per_task * 1440000::bigint,
-                       (SELECT count(*) FROM speech WHERE owner=? AND status NOT IN ('COMPLETED','FAILED'))
+                       (SELECT count(*) FROM speech WHERE status NOT IN ('COMPLETED','FAILED')
+                            AND split_part(owner,':',1)=tts_access.id)
                 FROM tts_access WHERE id=? AND %s
                 """.formatted(ACTIVE))) {
-            stmt.setString(1, owner);
-            stmt.setString(2, owner);
+            stmt.setString(1, DailyGuest.quotaId(owner));
             try (var row = stmt.executeQuery()) {
                 if (!row.next()) throw new BusinessException(ErrorCode.TTS_ACCESS);
                 if (row.getLong(1) <= (includePending ? row.getLong(4) : 0)) {
@@ -140,22 +141,23 @@ class SpeechRepository {
                     WHERE id=? AND %s AND used_uses < max_uses
                       AND used_samples+? <= max_minutes * 1440000::bigint
                       AND ? <= max_minutes_per_task * 1440000::bigint
-                      AND EXISTS (SELECT 1 FROM speech WHERE id=? AND owner=tts_access.id
+                      AND EXISTS (SELECT 1 FROM speech WHERE id=? AND owner=?
                                   AND status='SYNTHESIZING' FOR UPDATE)
                     RETURNING id
                 )
                 UPDATE speech SET status='COMPLETED',progress=100,chapters=?,duration=?,waveform=?
-                FROM debit WHERE speech.id=? AND speech.owner=debit.id
+                FROM debit WHERE speech.id=?
                 """.formatted(ACTIVE))) {
             stmt.setLong(1, samples);
-            stmt.setString(2, owner);
+            stmt.setString(2, DailyGuest.quotaId(owner));
             stmt.setLong(3, samples);
             stmt.setLong(4, samples);
             stmt.setString(5, id);
-            stmt.setString(6, json.writeValueAsString(chapters));
-            stmt.setDouble(7, samples / 24000.0);
-            stmt.setString(8, json.writeValueAsString(waveform));
-            stmt.setString(9, id);
+            stmt.setString(6, owner);
+            stmt.setString(7, json.writeValueAsString(chapters));
+            stmt.setDouble(8, samples / 24000.0);
+            stmt.setString(9, json.writeValueAsString(waveform));
+            stmt.setString(10, id);
             if (stmt.executeUpdate() == 1) return;
         } catch (SQLException ex) {
             throw new BusinessException(ErrorCode.TTS_DATABASE);

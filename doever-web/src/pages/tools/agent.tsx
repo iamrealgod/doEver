@@ -18,10 +18,12 @@ import type {
 import {
   agentRequest as api,
   ollamaRequest,
+  resolveAccessCode,
   streamAgent,
 } from "@/utils/request";
 import { Steps } from "@/pages/agent/Steps";
 import { Answer } from "@/components/Answer";
+import { AccessCodeField } from "@/components/AccessCodeField";
 import { ReplyTools } from "@/pages/agent/ReplyTools";
 import { CompressWork } from "@/pages/agent/CompressWork";
 import { Icon } from "@/components/Icon";
@@ -1037,18 +1039,13 @@ function AgentWorkspace() {
                 e.preventDefault();
                 const value = String(new FormData(e.currentTarget).get("code"));
                 void run(async () => {
-                  await login(value.trim());
+                  await login(await resolveAccessCode(value));
                   open("");
                 });
               }}
             >
               <p>个人访问码与云端朗读、智能记账共用，刷新后需重新输入。</p>
-              <input
-                type="password"
-                name="code"
-                required
-                placeholder="个人访问码"
-              />
+              <AccessCodeField compact disabled={busy} />
               <button className="solid" disabled={busy}>
                 进入我的空间
               </button>
@@ -1090,7 +1087,9 @@ function AgentWorkspace() {
               )}
               <button className="sign-out" onClick={() => setPersonalCode("")}>
                 <Icon name="exit" />
-                退出个人码
+                {state.user.id.startsWith("guest-")
+                  ? "退出游客码"
+                  : "退出个人码"}
               </button>
             </>
           )}

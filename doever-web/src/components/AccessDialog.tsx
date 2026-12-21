@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 
-import { request } from "@/utils/request";
+import { request, resolveAccessCode } from "@/utils/request";
+import { AccessCodeField } from "@/components/AccessCodeField";
 
 export function Dialog({
   title,
@@ -51,13 +52,14 @@ export function AccessDialog({
     controller.current = task;
     setBusy(true);
     try {
+      const credential = await resolveAccessCode(code, task.signal);
       await request({
         url: "/tts/quota",
         signal: task.signal,
-        headers: { "X-TTS-Code": code.trim() },
+        headers: { "X-TTS-Code": credential },
         silent: true,
       });
-      if (!task.signal.aborted) connect(code.trim());
+      if (!task.signal.aborted) connect(credential);
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
@@ -71,17 +73,7 @@ export function AccessDialog({
           void submit();
         }}
       >
-        <label>
-          个人访问码
-          <input
-            type="password"
-            autoComplete="off"
-            required
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            disabled={busy}
-          />
-        </label>
+        <AccessCodeField value={code} onChange={setCode} disabled={busy} />
         <p>
           与创作助手、云端朗读共用个人码，刷新后需重新输入。
           {title === "智能记账"

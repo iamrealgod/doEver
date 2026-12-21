@@ -36,6 +36,7 @@ export const profile = {
   ],
   contact:
     "如果你也对 AI、技术、产品创造感兴趣，或者有一个值得实现的想法，欢迎与我交流。",
+  wechatCode: "/portfolio/wechat.png",
   principles: [
     ["01", "Stay curious.", "永远保持好奇。"],
     ["02", "Build things that matter.", "创造真正有价值的东西。"],
@@ -106,7 +107,7 @@ export const profile = {
     {
       title: "对话式企业系统",
       en: "CONVERSATIONAL SAAS",
-      body: "尝试让用户通过自然语言完成业务操作。创建销售单、查询库存、分析经营数据，让复杂的企业软件拥有更自然的交互方式。",
+      body: "尝试让用户通过自然语言完成业务操作。创建单据、查询业务数据、分析经营数据，让复杂的企业软件拥有更自然的交互方式。",
       tags: "LLM · Function Calling · Structured Output · Workflow",
       cover: "/portfolio/ai1.svg",
       published: false,

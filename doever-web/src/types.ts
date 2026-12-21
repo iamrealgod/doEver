@@ -104,10 +104,15 @@ export interface AgentCustom {
   enabled: boolean;
 }
 export interface AgentAdmin {
+  guestEnabled: boolean;
   accounts: AgentAccount[];
   custom: AgentCustom[];
   models: AgentModel[];
   retention: { image: number; video: number };
+}
+export interface DailyGuest {
+  code: string;
+  expiresAt: string;
 }
 export interface AgentRole {
   id: string;

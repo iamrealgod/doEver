@@ -37,7 +37,7 @@ public class LedgerController {
     public ApiResponse<LedgerParser.Result> parse(
             @RequestHeader(value = "X-TTS-Code", defaultValue = "") String code,
             @Valid @RequestBody Input input) {
-        access.require(code);
+        access.requireTool(code, "ledger");
         return ApiResponse.ok(parser.parse(input.text(), LocalDate.parse(input.today())));
     }
 }

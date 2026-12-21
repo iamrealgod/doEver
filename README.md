@@ -13,6 +13,8 @@
 
 首页 `/` 展示 17 个可用作品，支持分类、关键词搜索和列表切换。关于页 `/about` 自动统计已上线数量，个人资料、实验状态及联系方式由 `doever-web/src/profile.ts` 维护。联系方式填写完整链接（邮箱用 mailto:），留空隐藏。
 
+导航「小程序」支持鼠标悬浮预览，手机点按或键盘打开大图。「关于我」联系方式处的小尺寸个人微信码可放大。两张码都可保存，资源位于 `doever-web/public/portfolio/` 下的 `mini-program.jpg` 和 `wechat.png`。更换个人码时只使用带白边的方形码区。
+
 点击视图切换旁的「排序」，拖动作品左侧的手柄，或用按钮上移、下移、移到最前。排序面板始终列出全部作品。点「保存」后，网格、列表、分类和搜索结果沿用同一顺序，作品编号不变。「恢复默认」也需保存才生效，取消或按 Esc 会放弃本次修改。顺序只保存在当前浏览器，新增作品排在末尾。
 
 原接口联调页移至 `/test`，旧地址 `/tts` 进入 `/voice/` 云端模式。生产构建为各工具生成带标题、简介、Open Graph 和 WebApplication 结构化数据的目录首页。部署时先匹配静态文件与目录 index.html，再将其他前端路由回退到根 index.html，API 独立处理。分享平台对相对路径和 SVG 封面的支持不同，部署后需检查抓取结果。
@@ -177,6 +179,18 @@ mvn -gs central-settings.xml -s central-settings.xml package
 ```
 
 默认 dev 端口 18080。[接口文档](http://localhost:18080/swagger-ui/index.html) 和 [OpenAPI JSON](http://localhost:18080/v3/api-docs) 可直接访问。通过环境变量切换 SPRING_PROFILES_ACTIVE，test 默认 8081，prod 关闭文档。PORT 可覆盖端口，CORS_ORIGINS 为逗号分隔的完整来源，仅 dev 默认允许本地 5173。后端 .env.example 供 shell 或 IDE 配置参考，Spring Boot 不自动读取 .env。
+
+### 每日游客码
+
+在 Web `/agent/admin` 的「个人码与模型」中打开「每日游客码」，默认关闭。开启时立即生成当天的公开短码，在 Web 和微信小程序各个人访问码输入框下点按填入，仍需确认登录。按北京时间当日 23:59:59 到期，开启期间每日零点自动换码，重启后会补生成。关闭后停止展示和生成，已发凭证也无法继续访问。当日重新开启沿用原码和用量。
+
+所有游客共享当天 **20 次对话、5 次图片、0 次视频**，授权当前模型清单中的所有模型，实际可用性仍取决于供应商配置。云端朗读当天累计 **5 次、10 分钟，单次最多 1 分钟**。每次使用短码登录获得独立凭证，角色、对话、作品和朗读历史按凭证隔离。退出、换日或丢失凭证后无法通过公开码恢复原记录，请及时保存成品。个人账号的用量与历史不受影响。
+
+转写、识图、智能记账对游客分别设有每日共享 20 次的调用上限，校验通过后按请求计数，超限返回 13006，不占用对话、图片或朗读额度。接口沿用 `code/message/data/traceId`。短码和会话凭证均不进入 URL、日志或分享参数。
+
+- `GET /api/agent/admin` 增加布尔字段 `guestEnabled`。`POST /api/agent/admin/guest` 使用 `X-Admin`，提交 `{"enabled":true}` 或 `{"enabled":false}`，成功 data 为 null。
+- `GET /api/agent/guest` 无需登录，关闭时 data 为 null，开启时为 `{"code":"G-ABC234","expiresAt":"2026-12-22T23:59:59+08:00"}`。
+- `POST /api/agent/guest/session` 提交 `{"code":"G-ABC234"}`，data 为会话凭证字符串，后续作为原有 `X-Agent` 或 `X-TTS-Code` 使用。参数不合法返回 40000，短码失效或管理未授权返回 13001，语音凭证失效返回 12001。
 
 ### AI 创作助手（仅 Web）
 

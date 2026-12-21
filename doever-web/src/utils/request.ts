@@ -65,6 +65,21 @@ export async function request<T>(config: import("axios").AxiosRequestConfig) {
   return (await client.request<ApiResponse<T>>(config)).data;
 }
 
+// 公开短码只用于换取本次登录的凭证，各工具复用同一份凭证。
+export async function resolveAccessCode(input: string, signal?: AbortSignal) {
+  const code = input.trim();
+  if (!/^G-[A-Z0-9]{6}$/i.test(code)) return code;
+  const { data } = await request<string>({
+    url: "/agent/guest/session",
+    method: "POST",
+    data: { code: code.toUpperCase() },
+    silent: true,
+    signal,
+  });
+  if (!data) throw Error("游客码暂不可用，请稍后重试");
+  return data;
+}
+
 export async function readSpeechAudio(path: string) {
   const { data } = await axios.get<Blob>(API_URL + path, {
     responseType: "blob",

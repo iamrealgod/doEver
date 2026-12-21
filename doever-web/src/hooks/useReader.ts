@@ -4,7 +4,7 @@ import {
   setPersonalCode,
   usePersonalAccess,
 } from "@/hooks/usePersonalAccess";
-import { request } from "@/utils/request";
+import { request, resolveAccessCode } from "@/utils/request";
 import { speechTerms } from "@/utils/voice";
 import type { SpeechTask, TtsQuota, Voice } from "@/types";
 
@@ -166,9 +166,10 @@ export function useReader(initialText: string, cloud: boolean) {
     try {
       if (!connected) {
         if (access.code) return;
-        const data = await loadVoices(code.trim());
+        const credential = await resolveAccessCode(code);
+        const data = await loadVoices(credential);
         if (!mounted.current || currentAccess() !== access) return;
-        setPersonalCode(code);
+        setPersonalCode(credential);
         setCode("");
         setVoices(data);
         setVoice(data[0].id);

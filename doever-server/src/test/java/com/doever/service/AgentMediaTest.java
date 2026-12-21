@@ -34,9 +34,9 @@ class AgentMediaTest {
     void pollsWithoutResubmittingAndArchivesPrivateFiles() throws Exception {
         var json = new ObjectMapper();
         var db = new AgentStore(dataSource, json);
-        var access = new AgentAccess(db, "");
         var models = new AgentModels(new MockEnvironment().withProperty("dashscope.api-key", "demo"),
                 RestClient.create(), db);
+        var access = new AgentAccess(db, new DailyGuest(db, models), "");
         var oss = mock(OSS.class);
         var media = new AgentMedia(access, db, models, "test", oss);
         var account = json.createObjectNode().put("id", "owner").put("enabled", true).put("video", 1).put("image", 1);

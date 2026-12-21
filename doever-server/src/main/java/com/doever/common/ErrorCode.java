@@ -13,6 +13,7 @@ public enum ErrorCode {
     AGENT_STORAGE(13003, "作品存储未配置或文件不可用"),
     AGENT_MODEL(13004, "模型暂不可用，请检查配置或稍后重试"),
     AGENT_DATABASE(13005, "智能助手数据暂不可用"),
+    GUEST_TOOL_LIMIT(13006, "此功能的今日游客额度已用完，请使用个人码或明天再试"),
     CLOUD_SPEECH(12024, "语音合成失败，请检查百炼服务或额度"),
     ASR_FORMAT(12019, "音频无法读取，请使用 8 MB 以内的 MP3、WAV 或 M4A"),
     ASR_LONG(12020, "音频超过 5 分钟，请分段转写"),

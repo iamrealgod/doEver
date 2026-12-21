@@ -2,6 +2,7 @@ import { useDidShow } from "@tarojs/taro";
 import { useEffect, useRef, useState } from "react";
 import type { SpeechQuota, Voice } from "../types";
 import { code, onAccessChange, setAccess } from "../utils/access";
+import { request } from "../utils/request";
 import { speech } from "../utils/speech";
 import { cache } from "../utils/cache";
 
@@ -29,15 +30,26 @@ export function usePersonalAccess(
     };
   }, []);
   async function connect(value = code()) {
-    const access = value.trim();
+    let access = value.trim();
     if (!access) return;
     let ticket = ++version.current;
     setChecking(true);
     setError("");
     try {
+      if (/^G-[A-Z0-9]{6}$/i.test(access)) {
+        const session = await request<string>({
+          url: "/agent/guest/session",
+          method: "POST",
+          data: { code: access.toUpperCase() },
+          silent: true,
+        });
+        if (ticket !== version.current) return;
+        if (!session.data) throw Error("未取得游客凭证，请重试");
+        access = session.data;
+      }
       const usage = await speech<SpeechQuota>("quota", undefined, access);
       if (ticket !== version.current) return;
-      if (!usage) throw Error("未取得个人额度，请重试");
+      if (!usage) throw Error("未取得朗读额度，请重试");
       setAccess(access);
       ticket = version.current;
       setQuota(usage);

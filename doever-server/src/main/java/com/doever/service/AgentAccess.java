@@ -14,11 +14,13 @@ import static com.doever.common.ErrorCode.*;
 @Service
 public class AgentAccess {
     private final AgentStore db;
+    private final DailyGuest guest;
     private final String password;
     private final Map<String, Instant> sessions = new HashMap<>();
 
-    public AgentAccess(AgentStore db, @Value("${agent.admin-password:}") String password) {
+    public AgentAccess(AgentStore db, DailyGuest guest, @Value("${agent.admin-password:}") String password) {
         this.db = db;
+        this.guest = guest;
         this.password = password;
     }
 
@@ -50,10 +52,11 @@ public class AgentAccess {
     }
 
     public String day() {
-        return LocalDate.now(ZoneId.of("Asia/Shanghai")).toString();
+        return DailyGuest.today();
     }
 
     public ObjectNode user(String code) {
+        if (code.startsWith("G-")) return guest.user(code);
         var user = db.get("", "account", digest(code));
         if (!user.path("enabled").asBoolean()) throw new BusinessException(AGENT_DENIED);
         user.remove("hash");
@@ -72,19 +75,28 @@ public class AgentAccess {
     }
 
     public ObjectNode usage(String id) {
-        return db.get(id, "usage", day());
+        return db.get(DailyGuest.quotaId(id), "usage", day());
     }
 
     public synchronized void track(String code, String key) {
-        String owner = active(code).path("id").asText();
+        String owner = DailyGuest.quotaId(active(code).path("id").asText());
+        increment(owner, key, false);
+    }
+
+    synchronized void chargeGuestTool(String id, String tool) {
+        if (id.startsWith("guest-")) increment(DailyGuest.quotaId(id), "guest-" + tool, true);
+    }
+
+    private void increment(String owner, String key, boolean limited) {
         String today = day();
         var usage = db.get(owner, "usage", today);
+        if (limited && usage.path(key).asInt() >= 20) throw new BusinessException(GUEST_TOOL_LIMIT);
         db.put(owner, "usage", today, usage.put(key, usage.path(key).asInt() + 1).put("date", today));
     }
 
     public synchronized void charge(String code, String model, String type) {
         var user = active(code);
-        String owner = user.path("id").asText();
+        String owner = DailyGuest.quotaId(user.path("id").asText());
         String today = day();
         var usage = db.get(owner, "usage", today);
         int n = usage.path(type).asInt();

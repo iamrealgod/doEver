@@ -36,13 +36,24 @@ public class TtsAccess {
         if (code == null || code.isBlank()) throw new BusinessException(ErrorCode.TTS_ACCESS);
         try {
             String id = agent.active(code).path("id").asText();
-            ensure(id);
+            if (id.startsWith("guest-")) {
+                query(() -> db.update("""
+                        INSERT INTO tts_access(id,name,personal,max_uses,max_minutes,max_minutes_per_task)
+                        VALUES (?,'每日游客',true,5,10,1) ON CONFLICT (id) DO NOTHING
+                        """, DailyGuest.quotaId(id)));
+            } else {
+                ensure(id);
+            }
             return id;
         } catch (BusinessException ex) {
             if (ex.error == ErrorCode.AGENT_DENIED || ex.error == ErrorCode.AGENT_LIMIT)
                 throw new BusinessException(ErrorCode.TTS_ACCESS);
             throw ex;
         }
+    }
+
+    public void requireTool(String code, String tool) {
+        agent.chargeGuestTool(require(code), tool);
     }
 
     private void ensure(String id) {
@@ -65,7 +76,7 @@ public class TtsAccess {
 
     public Quota quota(String owner) {
         return query(() -> db.query("SELECT * FROM tts_access WHERE id=? AND personal",
-                (row, i) -> readQuota(row), owner)).stream().findFirst()
+                (row, i) -> readQuota(row), DailyGuest.quotaId(owner))).stream().findFirst()
                 .orElseThrow(() -> new BusinessException(ErrorCode.TTS_ACCESS));
     }
 

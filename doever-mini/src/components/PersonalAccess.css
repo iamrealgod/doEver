@@ -22,6 +22,41 @@
   height: 92px;
   font-size: 32px;
 }
+/* prettier-ignore */
+.speech-access button.daily-guest {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  min-height: 48PX;
+  margin: 0 0 12px;
+  padding: 12px 20px;
+  background: #f6f6f4;
+  color: #565653;
+  font-size: 13PX;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.speech-access .daily-guest::after {
+  border: 0;
+}
+.speech-access .daily-guest.de-pressed {
+  opacity: 0.7;
+}
+.speech-access .guest-code {
+  color: var(--de-primary);
+  font-family: monospace;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.speech-access .guest-fill {
+  margin-left: auto;
+  color: var(--pine, var(--de-accent));
+  font-weight: 600;
+}
 .speech-access .meters {
   gap: 32px;
   margin-bottom: 20px;

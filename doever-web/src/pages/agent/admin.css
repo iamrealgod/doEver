@@ -1,4 +1,57 @@
 .agent.management {
+  .admin-guest {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 12px;
+    small {
+      display: block;
+    }
+    #guest-conditions {
+      grid-column: 1 / -1;
+      padding-top: 10px;
+      border-top: 1px solid var(--de-line);
+    }
+    button {
+      width: auto;
+      padding: 8px;
+      justify-self: end;
+      min-height: 44px;
+      span {
+        width: 40px;
+        padding: 3px;
+        background: var(--de-muted);
+        border-radius: 12px;
+      }
+      span::after {
+        content: "";
+        display: block;
+        width: 18px;
+        height: 18px;
+        background: var(--de-surface);
+        border-radius: 50%;
+      }
+      &[aria-checked="true"] span {
+        background: var(--de-accent);
+        &::after {
+          margin-left: auto;
+        }
+      }
+    }
+    @media (max-width: 560px) {
+      padding: 14px;
+      > div {
+        display: contents;
+      }
+      small {
+        grid-column: 1 / -1;
+        text-wrap: pretty;
+      }
+      button {
+        grid-area: 1 / 2;
+      }
+    }
+  }
   .account-line {
     display: grid;
     width: 100%;
