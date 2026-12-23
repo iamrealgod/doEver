@@ -1,0 +1,162 @@
+[
+  {
+    "slug": "voice",
+    "title": "文字转语音",
+    "category": "创意",
+    "description": "用本机中文声音朗读，或用千问角色制作 MP3。",
+    "published": true,
+    "cover": "voice",
+    "path": "/voice/",
+    "mini": "/tts/reader/index",
+    "keywords": "朗读 tts 配音 语音 千问 MP3 语音合成 有声书",
+    "color": "#ff5c00",
+    "icon": "voice",
+    "order": 1,
+    "platforms": [
+      "web",
+      "mini"
+    ],
+    "recommended": true,
+    "isNew": true
+  },
+  {
+    "slug": "qr",
+    "title": "二维码生成器",
+    "category": "效率",
+    "description": "把链接变成可分享的二维码。",
+    "published": true,
+    "cover": "qr",
+    "path": "/qr/",
+    "mini": "/qr/create/index",
+    "keywords": "wifi 网址 扫码 qr",
+    "color": "#ffcf54",
+    "icon": "qr",
+    "order": 5,
+    "platforms": [
+      "web",
+      "mini"
+    ],
+    "recommended": false,
+    "isNew": true
+  },
+  {
+    "slug": "convert",
+    "title": "单位换算",
+    "category": "效率",
+    "description": "快速换算长度、重量和温度。",
+    "published": true,
+    "cover": "convert",
+    "path": "/convert/",
+    "mini": "/convert/units/index",
+    "keywords": "长度 重量 温度 面积 存储",
+    "color": "#99cdbb",
+    "icon": "convert",
+    "order": 9,
+    "platforms": [
+      "web",
+      "mini"
+    ],
+    "recommended": false,
+    "isNew": true
+  },
+  {
+    "slug": "time",
+    "title": "世界时间",
+    "category": "生活",
+    "description": "对照不同城市的当地时间。",
+    "published": true,
+    "cover": "time",
+    "path": "/time/",
+    "mini": "/time/world/index",
+    "keywords": "时区 城市 会议 时差",
+    "color": "#ffdcca",
+    "icon": "time",
+    "order": 10,
+    "platforms": [
+      "web",
+      "mini"
+    ],
+    "recommended": false,
+    "isNew": true
+  },
+  {
+    "slug": "compress",
+    "title": "图片压缩",
+    "category": "效率",
+    "description": "给出体积上限，批量压好每一张图。",
+    "published": true,
+    "cover": "compress",
+    "path": "/compress/",
+    "mini": "/compress/edit/index",
+    "keywords": "图片压缩 照片 缩小 改尺寸 画质 KB JPG JPEG PNG WebP 批量",
+    "color": "#c5f5ca",
+    "icon": "compress",
+    "order": 13,
+    "platforms": [
+      "web",
+      "mini"
+    ],
+    "recommended": false,
+    "isNew": true
+  },
+  {
+    "slug": "id-photo",
+    "title": "证件照制作",
+    "category": "生活",
+    "description": "一张正面照，裁尺寸、换底色、排满六寸相纸。",
+    "published": true,
+    "cover": "id-photo",
+    "path": "/id-photo/",
+    "mini": "/id-photo/edit/index",
+    "keywords": "证件照 一寸 二寸 报名 蓝底 白底 红底 换底 换背景 裁剪 排版 打印 冲印",
+    "color": "#c5e3ff",
+    "icon": "id-photo",
+    "order": 14,
+    "platforms": [
+      "web",
+      "mini"
+    ],
+    "recommended": false,
+    "isNew": true
+  },
+  {
+    "slug": "ledger",
+    "title": "记账本",
+    "category": "生活",
+    "description": "说几笔，记几笔。也能开口改掉上一笔。",
+    "published": true,
+    "cover": "ledger",
+    "path": "/ledger/",
+    "mini": "/ledger/book/index",
+    "keywords": "记账 记帐 语音 账单 收支 消费 流水 支出 收入 金额",
+    "color": "#ffeb86",
+    "icon": "ledger",
+    "order": 15,
+    "platforms": [
+      "web",
+      "mini"
+    ],
+    "recommended": false,
+    "isNew": true
+  },
+  {
+    "slug": "inventory",
+    "title": "家庭储物清单",
+    "category": "生活",
+    "description": "拍张照片，说说放在哪。下次一搜就知道。",
+    "published": true,
+    "cover": "inventory",
+    "path": "/inventory/",
+    "mini": "/inventory/home/index",
+    "keywords": "收纳 储物 家居 整理 库存 物品 清单 位置 找东西 搬家 语音 照片 拍照 图片",
+    "color": "#b9eedc",
+    "icon": "inventory",
+    "order": 16,
+    "platforms": [
+      "web",
+      "mini"
+    ],
+    "recommended": false,
+    "isNew": true
+  }
+]

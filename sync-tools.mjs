@@ -1,4 +1,4 @@
-// Web 是共享源码的维护入口。只在开发时同步，两端构建不依赖彼此。
+// Web 是共享源码的维护入口。只在开发时同步，各端构建不依赖彼此。
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,10 +45,27 @@ for (const p of tools) {
   }
 }
 for (const f of files) {
-  const src = readFileSync("doever-web/src/" + f),
-    target = "doever-mini/src/" + f;
+  sync(readFileSync("doever-web/src/" + f), "doever-mini/src/" + f);
+}
+
+const ios = "doever-ios/DoEver/Resources/";
+const nativeTools = tools.filter(p => p.published && p.platforms.includes("mini"));
+sync(Buffer.from(JSON.stringify(nativeTools, null, 2) + "\n"), ios + "catalog.json");
+for (const { icon } of nativeTools) {
+  sync(readFileSync("doever-mini/src/icons/" + icon + ".png"), ios + icon + ".png");
+}
+
+// 读取 TS 模块需要 Web 依赖。发布前的常规 --check 在 npm ci 之前运行。
+if (process.argv.includes("--ios-data")) {
+  const { units } = await import("./doever-web/src/utils/units.ts");
+  const { cities } = await import("./doever-web/src/utils/world.ts");
+  sync(Buffer.from(JSON.stringify({ units, cities }, null, 2) + "\n"), ios + "reference.json");
+}
+
+function sync(src, target) {
   if (process.argv.includes("--check")) {
-    if (!src.equals(readFileSync(target))) throw Error("请同步 " + f);
+    if (!existsSync(target) || !src.equals(readFileSync(target)))
+      throw Error("请同步 " + target);
   } else {
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, src);

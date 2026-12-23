@@ -1,13 +1,14 @@
 # DoEver · 天上地下，无所不能
 
-三端独立安装、启动和发布。后端连接本机 PostgreSQL 并自动建表，开发环境默认调用云端模型，朗读成品保存到本机。创作助手、云端语音和智能记账共用个人访问码。
+服务端、Web、微信小程序和原生 iOS 应用独立安装、启动和发布。后端连接本机 PostgreSQL 并自动建表，开发环境默认调用云端模型，朗读成品保存到本机。创作助手、云端语音和智能记账共用个人访问码。
 
 | 目录 | 技术栈 | 入口与职责 |
 | --- | --- | --- |
 | doever-server | JDK 21、Spring Boot 3.5.16、Maven、springdoc 2.8.16 | com.doever 下的 controller、common、exception、config 分别负责接口、协议、异常和基础配置 |
 | doever-web | React 18、TypeScript 5、Vite 7、React Router 7、Axios | src/main.tsx 管理布局、路由、懒加载、404 和错误边界。请求拦截器与 useFeedback 统一管理提示和并发加载状态 |
 | doever-mini | Taro 4.3.3、React 18、TypeScript 5、Webpack 5 | src/app.config.ts 注册首页、我的和按需加载的工具分包。开发联调页保留在 check/test/index |
-| design | 已有品牌资产和设计规范 | 两端保留所用资源副本，构建不依赖其他目录 |
+| doever-ios | SwiftUI、iOS / iPadOS 17+ | [DoEver.xcodeproj](doever-ios/DoEver.xcodeproj) 支持小程序对应的八个工具，含单元测试和界面测试 |
+| design | 已有品牌资产和设计规范 | 各端保留所用资源副本，构建不依赖其他目录 |
 
 ## Web 作品集
 
@@ -365,6 +366,34 @@ npm run dev
 在 doever-mini/.env.local 填写 `TARO_APP_ID`，在 doever-mini/.env.production.local 填写 `TARO_APP_WEB_URL` 和 `TARO_APP_API_URL`。示例见 doever-mini/.env.example。构建后用微信开发者工具导入 doever-mini/dist。可在记账本、朗读页或「我的」填写个人访问码。提交后进入播放器等待生成。浏览器朗读入口由 TARO_APP_WEB_URL 指定网站根地址，开发默认 http://127.0.0.1:5173，生产默认 https://example.com。最近任务和历史列表均可确认删除已结束任务。首页提供搜索、分类、最近和收藏，我的保留访问码、历史任务与术语管理。朗读支持粘贴、导入 UTF-8 TXT/Markdown、术语读音、试听、分段定位、原文、收藏、倍速、定时关闭与保存 MP3。选择保存时仅打开微信文件选择界面，发送由用户确认。后台音频能力和文件分享需用实际 AppID 真机验证。
 
 开发构建默认连接 http://127.0.0.1:18080/api 。若使用后端默认 18080 端口，可执行 `TARO_APP_API_URL=http://127.0.0.1:18080/api npm run dev`。仅本机模拟器可连接回环地址。微信开发者工具需允许本项目本地调试 HTTP。生产构建默认 `https://example.com/api`，使用 `TARO_APP_API_URL` 可覆盖。部署后配置 DNS、证书和微信 request、downloadFile 合法域名。域名未解析前请勿发布。
+
+### 原生 iOS
+
+上架材料 `doever-ios/AppStore/` 和网站支持资料 `doever-web/public/ios/` 仅在本机维护，不入库。Web 构建会复制本机存在的静态页面，发布前需确认 HTTPS API 同域的 `/ios/support/` 和 `/ios/privacy/` 均显示对应正文。未配置 HTTPS 地址或客服邮箱时，App 隐藏相应链接。首次提交云端朗读、转写、智能记账时分别说明数据和接收方并征求同意，用户可在「我的 → 云端数据授权」撤回。
+
+用 Xcode 打开 `doever-ios/DoEver.xcodeproj`，选 DoEver 和 iPhone 或 iPad 模拟器，按 ⌘R。工程已包含所有资源，使用系统框架，无需安装 Node、CocoaPods 或启动其他端。⌘U 运行测试。命令行示例在 `doever-ios` 下执行，可按本机已安装的模拟器调整目标。
+
+```sh
+xcodebuild -scheme DoEver -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO test
+xcodebuild -scheme DoEver -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+```
+
+首页可搜索、收藏，切换网格和列表，最近只记录工具标识。二维码、9 类单位换算、世界时间、图片压缩、证件照、本机语音、手动记账和储物清单均可离线使用。单位换算使用 Foundation Decimal，显示至多 15 位有效数字。世界时间使用系统时区。证件照自带示例，换底适合背景简单、颜色均匀的照片。二维码和照片操作按需申请相册添加权限。
+
+账本、储物及其照片只存在本机，排除在设备备份之外，卸载会丢失。二维码原文不进历史。个人记录不接入 Web 创作助手。云端朗读、智能记账和语音转写复用现有接口，访问码验证后存入本机钥匙串。录音限 60 秒，确认后上传。退出访问码不会删除本机工具数据或服务端任务。
+
+模拟器默认使用 `http://127.0.0.1:18080/api`。真机默认不连接云端。在 `doever-ios/Local.xcconfig` 中覆盖下列配置，使用实际 HTTPS 域名、已授权的开发团队和唯一应用标识。此文件不入库。`/$()/` 用于避免 xcconfig 将双斜线当作注释。不要把访问码或密钥写入配置。
+
+```xcconfig
+DOEVER_API_URL = https:/$()/example.com/api
+DOEVER_API_URL[sdk=iphonesimulator*] = $(DOEVER_API_URL_REMOTE)
+DOEVER_API_URL_REMOTE = https:/$()/example.com/api
+DOEVER_BUNDLE_ID = com.example.doever
+DOEVER_SUPPORT_EMAIL = support@example.com
+DEVELOPMENT_TEAM = YOUR_TEAM_ID
+```
+
+日常直接用 Xcode 构建。项目结构和 Info.plist 由 `doever-ios/project.yml` 维护，增删文件后在该目录用 XcodeGen 2.44.1 执行 `xcodegen generate`，一并保留生成的工程。工具清单与封面随根目录 `node sync-tools.mjs` 同步。更新单位或城市后，在 Web 安装好依赖的环境中用 Node 22.12+ 运行 `node --experimental-strip-types sync-tools.mjs --ios-data`，再加 `--check` 复核。发布前需在真机验证签名、相机、麦克风、相册写入、后台播放和云端服务。
 
 ## 联调约定
 

@@ -14,6 +14,15 @@ project.private.config.json
 /doever-server/application-local.properties
 /twin/.local/
 /twin/__pycache__/
+/doever-ios/DerivedData/
+/doever-ios/build/
+/doever-ios/Local.xcconfig
+/doever-ios/AppStore/
+xcuserdata/
+*.xcuserstate
+*.xcarchive
+*.ipa
+*.mobileprovision
 
 # Local and production overrides
 *.env
@@ -68,3 +77,4 @@ public.jsonl
 /twin/private/
 /twin/**/*.jsonl
 personal-knowledge-base/
+/doever-web/public/ios/

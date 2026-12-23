@@ -52,15 +52,22 @@ export default function Portfolio() {
       <header>
         <Link to="/">
           <picture>
-            <source media="(max-width: 374px)" srcSet="/favicon.ico" />
+            <source media="(max-width: 449px)" srcSet="/favicon.ico" />
             <img width="124" src="/logo.svg" alt="DoEver." />
           </picture>
         </Link>
         <nav>
-          <WeChatCode />
           <NavLink to="/">作品</NavLink>
           <Link to="/kids/">儿童乐园</Link>
           <NavLink to="/about">关于我</NavLink>
+          <WeChatCode />
+          <a
+            href="https://github.com/iamrealgod/doEver"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
           <Link
             to="/"
             id="search"

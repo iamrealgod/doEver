@@ -1,0 +1,5 @@
+DOEVER_BUNDLE_ID = com.doever.ios
+DOEVER_API_URL =
+DOEVER_SUPPORT_EMAIL =
+DOEVER_API_URL[sdk=iphonesimulator*] = http:/$()/127.0.0.1:18080/api
+#include? "Local.xcconfig"

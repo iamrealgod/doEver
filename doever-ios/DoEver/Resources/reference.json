@@ -1,0 +1,485 @@
+{
+  "units": [
+    {
+      "group": "长度",
+      "id": "cm",
+      "name": "厘米",
+      "n": "0.01",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "长度",
+      "id": "m",
+      "name": "米",
+      "n": "1",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "长度",
+      "id": "mm",
+      "name": "毫米",
+      "n": "0.001",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "长度",
+      "id": "km",
+      "name": "千米",
+      "n": "1000",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "长度",
+      "id": "in",
+      "name": "英寸",
+      "n": "0.0254",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "长度",
+      "id": "ft",
+      "name": "英尺",
+      "n": "0.3048",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "长度",
+      "id": "mi",
+      "name": "英里",
+      "n": "1609.344",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "质量",
+      "id": "kg",
+      "name": "千克",
+      "n": "1000",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "质量",
+      "id": "g",
+      "name": "克",
+      "n": "1",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "质量",
+      "id": "斤",
+      "name": "中国市斤",
+      "n": "500",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "质量",
+      "id": "lb",
+      "name": "磅",
+      "n": "453.59237",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "质量",
+      "id": "oz",
+      "name": "盎司",
+      "n": "28.349523125",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "质量",
+      "id": "t",
+      "name": "吨",
+      "n": "1000000",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "温度",
+      "id": "°C",
+      "name": "摄氏度",
+      "n": "1",
+      "d": "1",
+      "offset": "273.15"
+    },
+    {
+      "group": "温度",
+      "id": "°F",
+      "name": "华氏度",
+      "n": "5",
+      "d": "9",
+      "offset": "459.67"
+    },
+    {
+      "group": "温度",
+      "id": "K",
+      "name": "开尔文",
+      "n": "1",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "面积",
+      "id": "m²",
+      "name": "平方米",
+      "n": "1",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "面积",
+      "id": "亩",
+      "name": "市亩",
+      "n": "2000",
+      "d": "3",
+      "offset": "0"
+    },
+    {
+      "group": "面积",
+      "id": "ha",
+      "name": "公顷",
+      "n": "10000",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "面积",
+      "id": "km²",
+      "name": "平方千米",
+      "n": "1000000",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "面积",
+      "id": "ft²",
+      "name": "平方英尺",
+      "n": "0.09290304",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "体积",
+      "id": "L",
+      "name": "升",
+      "n": "1",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "体积",
+      "id": "mL",
+      "name": "毫升",
+      "n": "0.001",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "体积",
+      "id": "m³",
+      "name": "立方米",
+      "n": "1000",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "体积",
+      "id": "gal",
+      "name": "美制液体加仑",
+      "n": "3.785411784",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "速度",
+      "id": "km/h",
+      "name": "千米每小时",
+      "n": "5",
+      "d": "18",
+      "offset": "0"
+    },
+    {
+      "group": "速度",
+      "id": "m/s",
+      "name": "米每秒",
+      "n": "1",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "速度",
+      "id": "mph",
+      "name": "英里每小时",
+      "n": "0.44704",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "速度",
+      "id": "kn",
+      "name": "节",
+      "n": "1852",
+      "d": "3600",
+      "offset": "0"
+    },
+    {
+      "group": "时间",
+      "id": "h",
+      "name": "小时",
+      "n": "3600",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "时间",
+      "id": "min",
+      "name": "分钟",
+      "n": "60",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "时间",
+      "id": "s",
+      "name": "秒",
+      "n": "1",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "时间",
+      "id": "ms",
+      "name": "毫秒",
+      "n": "0.001",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "时间",
+      "id": "d",
+      "name": "天",
+      "n": "86400",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "存储",
+      "id": "GB",
+      "name": "吉字节",
+      "n": "1000000000",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "存储",
+      "id": "B",
+      "name": "字节",
+      "n": "1",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "存储",
+      "id": "MB",
+      "name": "兆字节",
+      "n": "1000000",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "存储",
+      "id": "TB",
+      "name": "太字节",
+      "n": "1000000000000",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "存储",
+      "id": "GiB",
+      "name": "吉比字节",
+      "n": "1073741824",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "存储",
+      "id": "TiB",
+      "name": "太比字节",
+      "n": "1099511627776",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "带宽",
+      "id": "Mbps",
+      "name": "兆比特每秒",
+      "n": "1",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "带宽",
+      "id": "Gbps",
+      "name": "吉比特每秒",
+      "n": "1000",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "带宽",
+      "id": "MB/s",
+      "name": "兆字节每秒",
+      "n": "8",
+      "d": "1",
+      "offset": "0"
+    },
+    {
+      "group": "带宽",
+      "id": "MiB/s",
+      "name": "兆比字节每秒",
+      "n": "8.388608",
+      "d": "1",
+      "offset": "0"
+    }
+  ],
+  "cities": [
+    {
+      "name": "北京",
+      "zone": "Asia/Shanghai",
+      "alias": "Beijing"
+    },
+    {
+      "name": "伦敦",
+      "zone": "Europe/London"
+    },
+    {
+      "name": "纽约",
+      "zone": "America/New_York"
+    },
+    {
+      "name": "东京",
+      "zone": "Asia/Tokyo"
+    },
+    {
+      "name": "巴黎",
+      "zone": "Europe/Paris"
+    },
+    {
+      "name": "洛杉矶",
+      "zone": "America/Los_Angeles"
+    },
+    {
+      "name": "新加坡",
+      "zone": "Asia/Singapore"
+    },
+    {
+      "name": "香港",
+      "zone": "Asia/Hong_Kong"
+    },
+    {
+      "name": "首尔",
+      "zone": "Asia/Seoul"
+    },
+    {
+      "name": "悉尼",
+      "zone": "Australia/Sydney"
+    },
+    {
+      "name": "奥克兰",
+      "zone": "Pacific/Auckland"
+    },
+    {
+      "name": "新德里",
+      "zone": "Asia/Kolkata",
+      "alias": "Delhi"
+    },
+    {
+      "name": "加德满都",
+      "zone": "Asia/Kathmandu"
+    },
+    {
+      "name": "多伦多",
+      "zone": "America/Toronto"
+    },
+    {
+      "name": "柏林",
+      "zone": "Europe/Berlin"
+    },
+    {
+      "name": "迪拜",
+      "zone": "Asia/Dubai"
+    },
+    {
+      "name": "罗马",
+      "zone": "Europe/Rome"
+    },
+    {
+      "name": "曼谷",
+      "zone": "Asia/Bangkok"
+    },
+    {
+      "name": "温哥华",
+      "zone": "America/Vancouver"
+    },
+    {
+      "name": "芝加哥",
+      "zone": "America/Chicago"
+    },
+    {
+      "name": "圣保罗",
+      "zone": "America/Sao_Paulo"
+    },
+    {
+      "name": "莫斯科",
+      "zone": "Europe/Moscow"
+    },
+    {
+      "name": "开罗",
+      "zone": "Africa/Cairo"
+    },
+    {
+      "name": "檀香山",
+      "zone": "Pacific/Honolulu"
+    },
+    {
+      "name": "上海",
+      "zone": "Asia/Shanghai"
+    },
+    {
+      "name": "台北",
+      "zone": "Asia/Taipei"
+    },
+    {
+      "name": "旧金山",
+      "zone": "America/Los_Angeles",
+      "alias": "San Francisco"
+    },
+    {
+      "name": "阿姆斯特丹",
+      "zone": "Europe/Amsterdam"
+    },
+    {
+      "name": "约翰内斯堡",
+      "zone": "Africa/Johannesburg"
+    },
+    {
+      "name": "墨尔本",
+      "zone": "Australia/Melbourne"
+    },
+    {
+      "name": "协调世界时",
+      "zone": "Etc/UTC"
+    }
+  ]
+}
