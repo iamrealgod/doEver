@@ -1,4 +1,22 @@
-export const locations = ["贝壳岛", "野餐林", "星光营地"];
+import { foodMaps } from "./food.ts";
+import { homeMaps } from "./home.ts";
+import { outsideMaps } from "./outside.ts";
+
+export const locations = [
+  "贝壳岛",
+  "野餐林",
+  "星光营地",
+  "水果摊",
+  "蔬菜园",
+  "早餐店",
+  "温馨小屋",
+  "魔法衣橱",
+  "洗漱间",
+  "彩虹教室",
+  "阳光农场",
+  "繁忙小镇",
+  "玩具屋",
+];
 export const modes = ["看图找", "读词找", "猜谜语", "自由点读"];
 export const steps = 5;
 export const storageKey = "doever.kids.treasure.v1";
@@ -105,8 +123,8 @@ export const maps = [
     [
       "basket",
       "篮子",
-      "Carry your picnic lunch in me.",
-      "提着我，装上野餐午饭。",
+      "I hold your food on a picnic.",
+      "野餐时，我装着你的食物。",
       32,
       65,
       17,
@@ -233,10 +251,20 @@ export const maps = [
       12,
     ],
   ],
+  ...foodMaps,
+  ...homeMaps,
+  ...outsideMaps,
 ] as const;
 
 export type Treasure = (typeof maps)[number][number];
 export type Word = Treasure[0];
+export type English = Word | Treasure[2];
+export const audioClips = new Map<English, string>();
+for (const [word, , riddle] of maps.flat()) {
+  const path = `/kids/treasure/en-US-v2/${word}`;
+  audioClips.set(word, path + ".mp3");
+  audioClips.set(riddle, path + "-clue.mp3");
+}
 export type Game = {
   place: number;
   mode: number;
@@ -260,6 +288,11 @@ export function restore(raw: string | null) {
   try {
     if (!raw) return newGame();
     const data: Game = JSON.parse(raw);
+    // v1 存档按地图序号保存进度，新地图只追加在原有三张之后。
+    if (Array.isArray(data.rounds) && data.rounds.length === 3) {
+      if (!data.rounds[data.place]) return newGame();
+      data.rounds.push(...newGame().rounds.slice(3));
+    }
     if (
       Number.isInteger(data.place) &&
       maps[data.place] &&

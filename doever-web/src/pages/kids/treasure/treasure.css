@@ -355,29 +355,48 @@
   justify-content: space-between;
   z-index: 1;
 }
-.hunt-modal h3 {
-  margin: 10px 0;
+.hunt-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.hunt-pages h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.hunt-pages button {
+  background: #ffdb68;
+}
+.hunt-destinations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 .hunt-modal .hunt-destination {
-  margin-top: 12px;
-  width: 100%;
   background: #f4efdd;
-  padding: 6px 12px;
-  font-size: 18px;
+  padding: 10px 4px;
+  font-size: 16px;
+  line-height: 1.4;
 }
 .hunt-modal .hunt-destination[aria-current="true"] {
   background: #ffdb68;
 }
-.hunt-destination span {
-  margin-left: auto;
+.hunt-destination small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 13px;
+  color: #645663;
 }
-.hunt-destination svg:first-child {
-  width: 58px;
+.hunt-destination > svg {
+  width: 52px;
 }
 .hunt-stamps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(75px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
 }
 .hunt-stamps button,
 .hunt-stamps span {
@@ -400,6 +419,11 @@
 }
 .hunt-stamps svg {
   width: 48px;
+}
+.hunt-stamps b,
+.hunt-postcard [lang="en"] {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .hunt-stamps span svg {
   filter: brightness(0);
@@ -590,10 +614,33 @@
   .hunt-modal > div {
     padding-inline: 12px;
   }
+}
+@media (max-width: 525px) {
+  .hunt-postcard .hunt-row:nth-child(2) {
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .hunt-postcard .hunt-row:nth-child(2) button {
+    width: 32%;
+    font-size: 12px;
+  }
+  .hunt-postcard .hunt-row:nth-child(2) svg {
+    width: 39px;
+  }
+  .hunt-postcard .hunt-row:last-child {
+    margin-top: 10px;
+  }
   .hunt .hunt-destination {
-    padding: 4px;
-    gap: 4px;
-    font-size: 16px;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 15px;
+    padding: 6px 2px;
+  }
+  .hunt-destination > svg {
+    width: 44px;
+  }
+  .hunt-stamps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (min-width: 611px) and (max-height: 710px) {

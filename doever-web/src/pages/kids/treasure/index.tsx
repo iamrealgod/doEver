@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   BookOpen,
   Check,
+  ChevronLeft,
   ChevronRight,
   Ear,
   Hand,
@@ -29,6 +30,7 @@ import {
   restore,
   steps,
   storageKey,
+  type English,
   type Game,
   type Treasure,
 } from "./game";
@@ -50,6 +52,7 @@ export default function EnglishTreasure() {
   const [game, update] = useState(load);
   const [unsaved, warn] = useState(false);
   const [modal, open] = useState<"map" | "book" | null>(null);
+  const [page, setPage] = useState(game.place);
   const dialog = useRef<HTMLDialogElement>(null);
   const [help, hint] = useState(false);
   const [selected, select] = useState<Treasure | null>(null);
@@ -57,12 +60,15 @@ export default function EnglishTreasure() {
   const { play, voice, setVoice } = usePlaySound();
   const { read, stop, reading, unavailable } = useEnglish(voice, setVoice);
   const { place, mode, stamps, rounds } = game;
+  function stampCount(i: number) {
+    return maps[i].filter(([word]) => stamps.includes(word)).length;
+  }
   const { found, words } = rounds[place];
   const scene = maps[place];
   const free = mode === 3;
   const target = free ? selected : scene.find((w) => w[0] === words[found]);
   const done = !free && found === steps;
-  const clue = (mode === 2 ? target?.[2] : target?.[0]) ?? "";
+  const clue = mode === 2 ? target?.[2] : target?.[0];
   const reveal = mode === 0 || free || help;
   const first = !stamps.length && mode === 0;
   function save(next: Game) {
@@ -90,8 +96,14 @@ export default function EnglishTreasure() {
   }
   function view(tab: "map" | "book") {
     stop();
+    setPage(place);
     open(tab);
     dialog.current?.showModal();
+    play("tap");
+  }
+  function turnPage(by: number) {
+    stop();
+    setPage((page + by + maps.length) % maps.length);
     play("tap");
   }
   function pick(item: Treasure) {
@@ -101,15 +113,21 @@ export default function EnglishTreasure() {
     if (next !== game) {
       save(next);
       hint(false);
-      play(found + 1 === steps ? "finish" : "success");
       show("collect");
     } else {
-      play(free ? "tap" : "hint");
       show("name");
     }
-    read(word);
+    const cue =
+      next !== game
+        ? found + 1 === steps
+          ? "finish"
+          : "success"
+        : free
+          ? "tap"
+          : "hint";
+    read(word, false, () => play(cue));
   }
-  function say(text: string) {
+  function say(text: English) {
     if (text === reading) stop();
     else read(text, true);
   }
@@ -163,7 +181,7 @@ export default function EnglishTreasure() {
                     <strong>想听哪个？</strong>
                   )}
                 </div>
-                {target && (
+                {clue && (
                   <button
                     className="hunt-speak"
                     aria-label={
@@ -283,7 +301,7 @@ export default function EnglishTreasure() {
         {(unavailable || unsaved) && (
           <span role="status" className="hunt-alert">
             {unsaved ? "此浏览器无法保存进度。" : ""}
-            {unavailable ? "暂时听不到英语，先看图文吧。" : ""}
+            {unavailable ? "语音播放失败，请再点一次。" : ""}
           </span>
         )}
       </div>
@@ -368,51 +386,66 @@ export default function EnglishTreasure() {
                 </button>
               )}
               {unavailable && (
-                <span role="status">暂时听不到英语，先看图文吧。</span>
+                <span role="status">语音播放失败，请再点一次。</span>
               )}
-              {maps.map((list, i) => (
-                <section key={i}>
-                  <h3>{locations[i]}</h3>
-                  <div className="hunt-stamps">
-                    {list.map(([word, name]) =>
-                      stamps.includes(word) ? (
-                        <button
-                          key={word}
-                          disabled={!voice}
-                          data-speaking={reading === word}
-                          onClick={() => say(word)}
-                        >
-                          <ObjectArt word={word} />
-                          <b lang="en">{word}</b>
-                          {name}
-                        </button>
-                      ) : (
-                        <span key={word}>
-                          <ObjectArt word={word} />
-                        </span>
-                      ),
-                    )}
-                  </div>
-                </section>
-              ))}
+              <div className="hunt-pages">
+                <button aria-label="上一页" onClick={() => turnPage(-1)}>
+                  <ChevronLeft />
+                </button>
+                <h3 aria-live="polite">
+                  {locations[page]} · {stampCount(page)} / {maps[page].length}
+                </h3>
+                <button aria-label="下一页" onClick={() => turnPage(1)}>
+                  <ChevronRight />
+                </button>
+              </div>
+              <div className="hunt-stamps">
+                {maps[page].map(([word, name]) =>
+                  stamps.includes(word) ? (
+                    <button
+                      key={word}
+                      disabled={!voice}
+                      data-speaking={reading === word}
+                      onClick={() => say(word)}
+                    >
+                      <ObjectArt word={word} />
+                      <b lang="en">{word}</b>
+                      {name}
+                    </button>
+                  ) : (
+                    <span key={word}>
+                      <ObjectArt word={word} />
+                    </span>
+                  ),
+                )}
+              </div>
             </>
           )}
-          {modal === "map" &&
-            locations.map((name, i) => (
-              <button
-                key={name}
-                aria-current={place === i}
-                className="hunt-destination"
-                onClick={() => change({ ...game, place: i })}
-              >
-                <ObjectArt word={maps[i][0][0]} />
-                {name}
-                <span>
-                  {rounds[i].found} / {steps}
-                </span>
-                <ChevronRight />
-              </button>
-            ))}
+          {modal === "map" && (
+            <div className="hunt-destinations">
+              {locations.map((name, i) => (
+                <button
+                  key={name}
+                  aria-current={place === i}
+                  className="hunt-destination"
+                  onClick={() => change({ ...game, place: i })}
+                >
+                  <ObjectArt word={maps[i][0][0]} />
+                  <span>
+                    {name}
+                    <small>
+                      {stampCount(i) === maps[i].length ? (
+                        <Check size={16} />
+                      ) : (
+                        <BookOpen size={14} />
+                      )}
+                      {stampCount(i)} / {maps[i].length}
+                    </small>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </dialog>
     </section>

@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { statSync } from "node:fs";
 import {
+  audioClips,
+  locations,
   maps,
   newGame,
   collect,
@@ -10,7 +13,9 @@ import {
 } from "../src/pages/kids/treasure/game.ts";
 
 test("英语寻宝的地图词汇不重复，每件宝物有完整双语线索和有效位置", () => {
-  assert.equal(new Set(maps.flat().map(([word]) => word)).size, 30);
+  assert.equal(new Set(locations).size, 13);
+  assert.equal(maps.length, locations.length);
+  assert.equal(new Set(maps.flat().map(([word]) => word)).size, 130);
   for (const list of maps) {
     assert.equal(list.length, 2 * steps);
     for (const [word, label, riddle, clue, x, y, size] of list) {
@@ -20,6 +25,35 @@ test("英语寻宝的地图词汇不重复，每件宝物有完整双语线索�
       assert.ok(Math.min(x, y, 100 - x, 100 - y) >= size / 2);
     }
   }
+});
+
+test("每个单词和英文谜语都有独立的美式英语音频", () => {
+  assert.equal(audioClips.size, maps.flat().length * 2);
+  assert.equal(new Set(audioClips.values()).size, audioClips.size);
+  for (const [word, , riddle] of maps.flat()) {
+    for (const [text, suffix] of [
+      [word, ""],
+      [riddle, "-clue"],
+    ]) {
+      const path = audioClips.get(text);
+      assert.equal(path, `/kids/treasure/en-US-v2/${word}${suffix}.mp3`);
+      assert.ok(
+        statSync(new URL("../public" + path, import.meta.url)).size > 0,
+      );
+    }
+  }
+});
+
+test("三图旧存档保留玩法、邮票与当前轮次，新增地图可以直接开始", () => {
+  const old = collect({ ...newGame(), place: 2, mode: 2 }, "moon");
+  old.rounds = old.rounds.slice(0, 3);
+  const restored = restore(JSON.stringify(old));
+  assert.deepEqual(restored, {
+    ...old,
+    rounds: [...old.rounds, ...newGame().rounds.slice(3)],
+  });
+  assert.equal(collect({ ...restored, place: 3 }, "banana").rounds[3].found, 1);
+  assert.deepEqual(restore(JSON.stringify({ ...old, place: 3 })), newGame());
 });
 
 test("错点、重复点击、自由点读不会推进关卡，各地图进度独立", () => {
@@ -37,7 +71,7 @@ test("错点、重复点击、自由点读不会推进关卡，各地图进度�
   );
   assert.deepEqual(
     other.rounds.map((r) => r.found),
-    [1, 1, 0],
+    maps.map((_, i) => (i < 2 ? 1 : 0)),
   );
   assert.deepEqual(restore(JSON.stringify(other)), other);
 });
@@ -73,7 +107,8 @@ test("存档损坏、越界、错图或重复词会回到第一张地图", () =>
     "{",
     "[]",
     ...[
-      { place: 3 },
+      { place: maps.length },
+      { rounds: game.rounds.slice(0, 4) },
       { mode: null },
       { stamps: ["ghost"] },
       ...[

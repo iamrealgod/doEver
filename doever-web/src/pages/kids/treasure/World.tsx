@@ -1,4 +1,7 @@
 import { memo } from "react";
+import { foodWorlds } from "./FoodWorld";
+import { homeWorlds } from "./HomeWorld";
+import { outsideWorlds } from "./OutsideWorld";
 
 function Cloud({ at }: { at: string }) {
   return (
@@ -225,6 +228,15 @@ function Camp() {
     </>
   );
 }
+const worlds = [
+  <Beach />,
+  <Forest />,
+  <Camp />,
+  ...foodWorlds,
+  ...homeWorlds,
+  ...outsideWorlds,
+];
+
 export const World = memo(function World({ place }: { place: number }) {
   return (
     <svg
@@ -257,7 +269,7 @@ export const World = memo(function World({ place }: { place: number }) {
           />
         </pattern>
       </defs>
-      {place === 0 ? <Beach /> : place === 1 ? <Forest /> : <Camp />}
+      {worlds[place]}
     </svg>
   );
 });
