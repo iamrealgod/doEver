@@ -145,6 +145,65 @@ class TwinChatTest {
     }
 
     @Test
+    void correctiveRewriteOnlyReceivesCitedCards() {
+        when(model.call(eq("intent"), anyString(), any())).thenReturn(plan());
+        when(index.search(eq(snapshot), anyList(), anyInt())).thenReturn(List.of(career, team));
+        when(model.call(eq("answer"), anyString(), any())).thenReturn(answer("我独立交付了订单系统。", career.id()))
+                .thenAnswer(call -> {
+                    JsonNode input = json.valueToTree(call.getArgument(2, Object.class));
+                    assertEquals(1, input.path("evidence").size());
+                    assertEquals(career.id(), input.at("/evidence/0/id").asText());
+                    assertFalse(input.path("canSearch").asBoolean());
+                    return answer("我参与过订单系统的开发。", career.id());
+                });
+        assertEquals(career.id(), ask("介绍一下订单项目").topic());
+        assertEquals(List.of("intent", "search", "compose", "compose"), phases);
+        verify(index).search(eq(snapshot), anyList(), anyInt());
+    }
+
+    @Test
+    void newSubjectUsesOriginalQuestionFirstWithoutPreviousEvidence() {
+        singleSource();
+        var nextPlan = json.valueToTree(Map.of("intent", "management", "goal", "了解团队规模",
+                "audience", "visitor", "queries", List.of("管理经历"), "usesHistory", false));
+        when(model.call(eq("intent"), anyString(), any())).thenReturn(plan(), nextPlan);
+        when(index.search(eq(snapshot), anyList(), anyInt())).thenReturn(List.of(career), List.of(team));
+        when(model.call(eq("answer"), anyString(), any())).thenReturn(answer("我参与了订单系统。", career.id()))
+                .thenAnswer(call -> {
+                    JsonNode input = json.valueToTree(call.getArgument(2, Object.class));
+                    assertFalse(input.has("history"));
+                    assertFalse(input.has("topics"));
+                    assertEquals(1, input.path("evidence").size());
+                    assertEquals(team.id(), input.at("/evidence/0/id").asText());
+                    return answer("我带过 13 人的团队。", team.id());
+                });
+        var first = ask("做过什么项目？");
+        var next = chat.ask("你带过几个人？", first.topic(), List.of(), first.context(), phases::add);
+        verify(index).search(eq(snapshot), eq(List.of("你带过几个人？", "管理经历")), anyInt());
+        assertEquals(team.id(), next.topic());
+    }
+
+    @Test
+    void dependentFollowUpRetainsPreviousEvidenceAndResolvedQuery() {
+        singleSource();
+        var follow = json.valueToTree(Map.of("intent", "project_responsibility", "goal", "确认分工",
+                "audience", "visitor", "queries", List.of("订单系统分工"), "usesHistory", true));
+        when(model.call(eq("intent"), anyString(), any())).thenReturn(plan(), follow);
+        when(index.search(eq(snapshot), anyList(), anyInt())).thenReturn(List.of(career), List.of());
+        when(model.call(eq("answer"), anyString(), any())).thenReturn(answer("我参与过订单系统开发。", career.id()))
+                .thenAnswer(call -> {
+                    JsonNode input = json.valueToTree(call.getArgument(2, Object.class));
+                    assertEquals("做过什么项目？", input.at("/history/0/question").asText());
+                    assertEquals(career.id(), input.at("/evidence/0/id").asText());
+                    return answer("我是研发参与者。", career.id());
+                });
+        var first = ask("做过什么项目？");
+        var next = chat.ask("当时你负责什么？", first.topic(), List.of(), first.context(), phases::add);
+        verify(index).search(eq(snapshot), eq(List.of("订单系统分工", "当时你负责什么？")), anyInt());
+        assertEquals(career.id(), next.topic());
+    }
+
+    @Test
     void retriesAmbiguousFollowUpWithPreviousQuestion() {
         singleSource();
         when(model.call(eq("intent"), anyString(), any())).thenReturn(plan(),

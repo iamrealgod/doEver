@@ -59,7 +59,6 @@ export default function Portfolio() {
         <nav>
           <NavLink to="/">作品</NavLink>
           <Link to="/kids/">儿童乐园</Link>
-          <NavLink to="/about">关于我</NavLink>
           <WeChatCode />
           <a
             href="https://github.com/iamrealgod/doEver"

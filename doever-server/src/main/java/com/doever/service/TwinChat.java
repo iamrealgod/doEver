@@ -49,7 +49,7 @@ public class TwinChat {
     public record Reply(String answer, String topic, UUID context, List<String> suggestions) {}
     private record Turn(String question, String answer) {}
     private record Memory(String version, long created, List<Turn> history, List<String> topics) {}
-    private record Plan(String intent, String goal, String audience, List<String> queries) {}
+    private record Plan(String intent, String goal, String audience, boolean usesHistory, List<String> queries) {}
 
     TwinChat(TwinModel model, TwinIndex index) throws IOException {
         this.model = model;
@@ -106,7 +106,7 @@ public class TwinChat {
             if (plan.intent.equals("clarification") && !memory.history.isEmpty()) {
                 String previous = memory.history.getLast().question;
                 plan = new Plan("follow_up", "结合上一轮的具体话题理解追问，仍有歧义时只询问缺失的条件。",
-                        "visitor", List.of(previous + " " + question));
+                        "visitor", true, List.of(previous + " " + question));
             }
             LOG.info("twin intent={} queries={}", plan.intent, plan.queries.size());
             String redirect = switch (plan.intent) {
@@ -117,6 +117,10 @@ public class TwinChat {
                 default -> null;
             };
             if (redirect != null) return new Reply(redirect, topic, context, List.of());
+            if (!plan.usesHistory) {
+                input.remove("history");
+                input.remove("topics");
+            }
             input.put("plan", plan);
             return generate(question, topic, context, snapshot, memory, topics, input, plan, phase);
         } finally {
@@ -128,26 +132,30 @@ public class TwinChat {
                            List<String> topics, Map<String, Object> input, Plan plan, Consumer<String> phase) {
         var evidence = new LinkedHashMap<String, Card>();
         List<String> queries = new ArrayList<>(plan.queries);
-        queries.add(question);
+        // 完整问题以原问排名为先，省略式追问优先用消解指代后的查询。
+        if (plan.usesHistory) queries.add(question);
+        else queries.addFirst(question);
         String instruction = plan.intent.equals("self_introduction")
                 ? persona + "\n本轮自我介绍用‘我是刘飞的 AI 分身’开头，接着用‘我’讲本人的经历和工作方向。"
                 : persona;
         for (int round = 0; round <= 1; round++) {
-            phase.accept("search");
-            long start = System.nanoTime();
-            int limit = round == 0 ? Math.min(10, 4 + 2 * plan.queries.size()) : 6;
-            for (Card card : index.search(snapshot, queries, limit)) evidence.put(card.id(), card);
-            if (!topic.isEmpty()) evidence.put(topic, snapshot.cards().get(topic));
-            if (evidence.isEmpty()) break;
-            // 避免借用其他项目的发布、验证状态来补全方案。
-            Card primary = evidence.firstEntry().getValue();
-            if (RELEASE_QUESTION.matcher(question).find() && primary.content().contains("升级方案")
-                    && !plan.intent.equals("comparison")) {
-                evidence.keySet().retainAll(Set.of(primary.id()));
-                instruction += "\n只说明首条证据中已经做过的工作和拟议方案，不推断验证阶段、归属产品或发布情况。";
+            if (!queries.isEmpty()) {
+                phase.accept("search");
+                long start = System.nanoTime();
+                int limit = round == 0 ? Math.min(10, 4 + 2 * plan.queries.size()) : 6;
+                for (Card card : index.search(snapshot, queries, limit)) evidence.put(card.id(), card);
+                if (plan.usesHistory && !topic.isEmpty()) evidence.put(topic, snapshot.cards().get(topic));
+                if (evidence.isEmpty()) break;
+                // 避免借用其他项目的发布、验证状态来补全方案。
+                Card primary = evidence.firstEntry().getValue();
+                if (RELEASE_QUESTION.matcher(question).find() && primary.content().contains("升级方案")
+                        && !plan.intent.equals("comparison")) {
+                    evidence.keySet().retainAll(Set.of(primary.id()));
+                    instruction += "\n只说明首条证据中已经做过的工作和拟议方案，不推断验证阶段、归属产品或发布情况。";
+                }
+                LOG.info("twin stage=search round={} candidates={} elapsedMs={}", round, evidence.keySet(), TwinModel.ms(start));
             }
-            LOG.info("twin stage=search round={} candidates={} elapsedMs={}", round, evidence.keySet(), TwinModel.ms(start));
-            input.put("evidence", evidence.values());
+            input.put("evidence", List.copyOf(evidence.values()));
             input.put("canSearch", round == 0);
             phase.accept("compose");
             checkVersion(snapshot);
@@ -167,6 +175,11 @@ public class TwinChat {
             if (failure != null) {
                 LOG.info("twin outcome=unsupported category={} sources={}", failure, sources);
                 if (round == 0) {
+                    // 改写只使用已选证据，不再把同一批次的旁支项目带回来。
+                    queries = List.of();
+                    evidence.keySet().retainAll(sources);
+                    input.remove("history");
+                    input.remove("topics");
                     instruction += "\n请在两句话内重写回答，只保留公开正文直接支持的说法。删去缺少依据的" + failure + "。";
                     continue;
                 }
@@ -225,11 +238,13 @@ public class TwinChat {
     private static Plan plan(JsonNode data) {
         String intent = string(data.path("intent"), 32);
         if (Set.of("sensitive", "prompt_injection", "unrelated", "clarification", "greeting").contains(intent)) {
-            return new Plan(intent, "", "visitor", List.of());
+            return new Plan(intent, "", "visitor", false, List.of());
         }
         String audience = string(data.path("audience"), 12);
         if (!INTENTS.contains(intent) || !Set.of("visitor", "hr", "engineer", "cto").contains(audience)) throw invalid();
-        return new Plan(intent, string(data.path("goal"), 120), audience, strings(data.path("queries"), 4, 60));
+        if (data.has("usesHistory") && !data.get("usesHistory").isBoolean()) throw invalid();
+        boolean usesHistory = data.path("usesHistory").asBoolean(intent.equals("follow_up"));
+        return new Plan(intent, string(data.path("goal"), 120), audience, usesHistory, strings(data.path("queries"), 4, 60));
     }
 
     private static String string(JsonNode item, int length) {
