@@ -1,0 +1,271 @@
+.workspace {
+  @media (max-width: 1200px) {
+    main > header {
+      padding-right: 66px;
+    }
+  }
+  .composer {
+    container-type: inline-size;
+  }
+  .media-controls,
+  .media-sources,
+  .source-slot,
+  .media-grid,
+  .media-duration,
+  .media-heading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .media-controls {
+    margin-left: auto;
+    gap: 4px;
+  }
+  .media-controls .tool-select {
+    --select-surface: var(--de-surface);
+    --select-text: var(--de-text);
+  }
+  .media-controls .tool-select > button {
+    gap: 4px;
+    max-width: 175px;
+  }
+  .media-controls .tool-select svg {
+    color: var(--de-muted);
+    width: 15px;
+  }
+  .media-controls .tool-select span {
+    display: inline-block;
+  }
+  .media-controls .tool-menu [role="option"] {
+    font-size: 14px;
+  }
+  .media-controls .tool-detail {
+    color: var(--de-muted);
+    font-size: 12px;
+  }
+  .media-settings {
+    white-space: nowrap;
+    gap: 6px;
+    flex: none;
+  }
+  .media-settings em {
+    font-style: normal;
+    color: var(--de-muted);
+  }
+  .media-settings i,
+  .media-ratios i {
+    color: inherit;
+    border: 1.5px solid currentColor;
+    border-radius: 3px;
+    flex: none;
+  }
+  .media-panel {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    color: var(--de-text);
+    border: 1px solid var(--de-line);
+    background: var(--de-surface);
+    width: min(352px, calc(100vw - 20px));
+    padding: 14px 16px 18px;
+    border-radius: 18px;
+    box-shadow: 0 8px 32px #0002;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .media-panel:popover-open {
+    animation: agent-in 0.16s var(--ease);
+  }
+  .media-panel small {
+    display: block;
+    margin: 8px 0 0;
+    color: var(--de-secondary);
+    font-size: 12px;
+  }
+  .media-heading {
+    font-size: 13px;
+    font-weight: 600;
+    justify-content: space-between;
+    margin: 16px 0 8px;
+  }
+  .media-heading:first-child {
+    margin: 0 0 6px;
+  }
+  .media-heading button {
+    margin-right: -6px;
+    min-height: 32px;
+  }
+  .media-ratios {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .media-ratios button {
+    display: grid;
+    place-items: center;
+    grid-template-rows: 20px 18px;
+    gap: 5px;
+    padding: 8px 0;
+  }
+  .media-grid button,
+  .media-ratios button {
+    flex: 1;
+    justify-content: center;
+    background: var(--de-canvas);
+    padding-inline: 3px;
+  }
+  .media-panel button[aria-pressed="true"] {
+    background: var(--de-accent-soft);
+    color: var(--de-accent);
+    font-weight: 600;
+  }
+  .media-duration {
+    font-size: 13px;
+    color: var(--de-secondary);
+    gap: 12px;
+  }
+  .media-duration input {
+    flex: 1;
+    accent-color: var(--de-accent);
+    height: 32px;
+    cursor: pointer;
+  }
+  .media-sources {
+    margin: 0 4px 6px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .media-sources button,
+  .media-suggestion {
+    font-size: 13px;
+    color: var(--de-secondary);
+    min-height: 34px;
+    gap: 5px;
+    padding: 5px 8px;
+  }
+  .media-sources .source-add {
+    border: 1px dashed var(--de-border);
+    padding: 7px 10px;
+  }
+  .source-slot:has(img) {
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--de-canvas);
+    gap: 4px;
+  }
+  .source-slot strong {
+    display: block;
+    font-size: 12px;
+    padding-left: 4px;
+  }
+  .source-slot > div button {
+    font-size: 12px;
+    min-height: 24px;
+    padding: 3px 4px;
+  }
+  .source-slot .source-preview {
+    padding: 0;
+  }
+  .source-slot img {
+    display: block;
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    object-fit: contain;
+  }
+  .media-suggestion {
+    color: var(--de-accent);
+  }
+  .media-warning {
+    display: block;
+    color: var(--de-secondary);
+    padding: 0 8px 6px;
+  }
+  @container (max-width: 690px) {
+    footer:has(.media-controls) .modes button {
+      width: 40px;
+    }
+    footer:has(.media-controls) .modes button span {
+      display: none;
+    }
+  }
+  @container (max-width: 555px) {
+    footer:has(.media-controls) {
+      flex-wrap: wrap;
+      row-gap: 4px;
+    }
+    .media-controls {
+      order: -1;
+      flex: 0 0 100%;
+      justify-content: space-between;
+    }
+    .media-controls .tool-select > button {
+      max-width: 100%;
+    }
+    .media-settings {
+      padding-inline: 4px;
+    }
+  }
+  @container (max-width:355px) {
+    .media-sources {
+      margin-inline: 0;
+      gap: 2px;
+    }
+    .media-sources .source-slot > div button svg {
+      display: none;
+    }
+    .media-sources .frame-swap {
+      padding-inline: 2px;
+    }
+    .media-settings > svg:last-child,
+    .media-settings > i,
+    .media-settings > svg:first-child {
+      display: none;
+    }
+    .media-controls button.media-settings {
+      gap: 3px;
+    }
+    .source-slot:has(img) {
+      gap: 1px;
+      padding: 2px;
+    }
+    .source-slot img {
+      width: 38px;
+      height: 44px;
+    }
+    .media-sources button {
+      padding-inline: 4px;
+    }
+  }
+  @media (pointer: coarse) {
+    .media-controls button,
+    .media-sources .source-add {
+      min-height: 44px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .media-panel:popover-open {
+      animation: none;
+    }
+  }
+}
+@media (max-width: 1200px) {
+  #root:has(.agent.workspace) .fei-chat:not(:has([role="dialog"])) {
+    top: 18px;
+    bottom: auto;
+    right: 14px;
+    z-index: 1;
+    .fei-launch {
+      width: 40px;
+      height: 40px;
+      box-shadow: none;
+      font-size: 12px;
+      img {
+        display: none;
+      }
+    }
+    @media (max-width: 760px) {
+      top: 12px;
+    }
+  }
+}

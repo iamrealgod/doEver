@@ -95,6 +95,10 @@ public class AgentAccess {
     }
 
     public synchronized void charge(String code, String model, String type) {
+        checkQuota(code, model, type, true);
+    }
+
+    synchronized void checkQuota(String code, String model, String type, boolean charge) {
         var user = active(code);
         String owner = DailyGuest.quotaId(user.path("id").asText());
         String today = day();
@@ -103,6 +107,7 @@ public class AgentAccess {
         if ((n >= user.path(type).asInt() && !user.path("unlimited").asBoolean()) || StreamSupport.stream(user.path("models").spliterator(), false)
                 .noneMatch(value -> model.equals(value.asText())))
             throw new BusinessException(AGENT_LIMIT);
+        if (!charge) return;
         usage.put(type, n + 1);
         usage.put("by-" + model, usage.path("by-" + model).asInt() + 1);
         db.put(owner, "usage", today, usage.put("date", today));

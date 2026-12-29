@@ -24,7 +24,7 @@
 
 | 工具 | Web 路径 | 微信小程序 | 使用提示 |
 | --- | --- | --- | --- |
-| AI 创作助手 | `/agent/` | 不提供 | 多模型对话、预设及自定义角色、文生图、文生视频、个人资产库 |
+| AI 创作助手 | `/agent/` | 不提供 | 多模型对话、角色、文生图、图生图、文生视频、首尾帧视频、个人资产库 |
 | 文字转语音 | `/voice/` | `tts/reader/index` | Web 本地中文朗读免码，点句试听、调速。两端可凭个人访问码选择千问角色、生成和保存 MP3 |
 | 灵感配色 | `/palette/` | 不提供 | 空格换组、锁色、撤销、复制色值与 CSS、下载海报。拖入、选择或粘贴 JPG、PNG、WebP，本机取色，限 8 MiB |
 | 二维码生成器 | `/qr/` | `qr/create/index` | 文本、网址、电话、WiFi，Q 级纠错，四模块静区，编码后上限 600 字节。Web 导出 1200 像素 PNG 和 SVG，小程序保存相册。内容不上传、不写历史，分享入口不传码值 |
@@ -216,9 +216,17 @@ mvn -gs central-settings.xml -s central-settings.xml package
 - 在输入框的模型菜单中切换深度思考。默认关闭，各模型独立记忆当前页面的选择。DeepSeek Flash 使用 [thinking.type](https://api-docs.deepseek.com/guides/thinking_mode)，千问 Plus 和 Flash 使用 [enable_thinking](https://help.aliyun.com/zh/model-studio/deep-thinking)。两种 Ollama 连接依据 [模型能力](https://docs.ollama.com/api/show) 使用 [think 参数](https://docs.ollama.com/capabilities/thinking)。只显示思考状态，不展示或保存推理原文。自定义兼容接口需支持 SSE 流式回答，未声明思考协议时不显示开关。
 - 用户电脑上的 Ollama 从网页直接连接回环地址。允许浏览器访问本地网络，按需将作品集源加入 Ollama 的 `OLLAMA_ORIGINS`，在设置中获取模型列表。离线时保留输入。选择本机模型时，服务器只收到额度检查占位消息，对话内容默认留在当前浏览器的 IndexedDB。清除站点数据会清除未同步的记录。
 - 用户可将当前本机会话及后续消息主动同步到服务器。切换到站主或云端模型时，确认角色指令、本次输入和勾选的历史消息后另开会话。同步与发送历史分别授权。自定义角色由服务端保存。
-- 创作入口支持文生图（Qwen Image 2.0 Pro、万相 2.6）和文生视频（万相 2.6，5 秒 720P）。根据输入关键词推荐模式，在浏览器整理提示词，可另选对话模型进一步优化。逐次确认提示词、模型和比例后才提交，不支持参考图或图生视频。使用计费服务前确认供应商授权与预算。对话和资产库每 3 秒查询进行中的任务。按排队、生成和归档阶段及经过时间估算进度，非供应商实时百分比，只有保存成功才显示完成。
+- 普通对话根据输入推荐创作模式。切换至图片或视频后直接选择模型与画面设置，发送即提交，每次一张图片或一个视频，重新生成会消耗新的一次额度。按账号在浏览器记忆两种模式各自的模型与参数。素材发送前仅在本页预览。对话和资产库每 3 秒查询进行中的任务，显示实际阶段，作品保存后可直接查看、播放或下载。
+- 图片可用 Qwen Image 2.0 Pro（支持一张参考图）和万相 2.6。自动比例先识别明确比例或横竖方向，再采用参考图比例，无参考默认为方图。普通背景使用提示词控制，透明背景由服务端对生成的纯色底图去色并保存 PNG，适合边界清晰的主体。同色主体、细发和封闭孔洞可能残留底色，无法识别底色时任务会失败。
+- 万相 2.6、2.7 支持文生视频。万相 2.7 图生视频要求首帧，可选尾帧，比例跟随首帧。清晰度 720P 或 1K（1080P），时长 3～15 秒。站主需要为访问码另行勾选 `wan2.7-t2v` 和 `wan2.7-i2v-2026-04-25`。使用前核对百炼工作空间、地域、计费和额度。
+- 服务端内置 `creative-design`，通过中英文规则按题材、模型、参数和素材角色补充创意指令，不识别图片内容，不额外调用对话模型。原文留在作品记录中，优化提示词及约束只在服务端保存。仅向生成模型发送所需指令和素材临时地址，不发送聊天历史。
 
 **接口与生命周期**
+
+- 访客可通过 `GET /api/agent/generation/capabilities` 浏览内置媒体模型的公开规格。实际发送前以登录后的授权列表和可用状态为准。
+
+- `GET /api/agent/state` 的媒体模型携带 `capability`。原 JSON `POST /api/agent/generate` 增加可选的 resolution、background、duration（秒）及 position（提交时的聊天消息数），ratio 兼容原有 wide、portrait、square。上传时使用相同路径的 multipart/form-data，job 为 application/json，reference 为参考图或首帧，lastFrame 为可选尾帧。图片为 JPG 或 PNG，每张不超过 5 MB，宽高 360～4096 像素，宽高比 1:4～4:1。反向代理请求体上限至少 11 MB。
+- `POST /api/agent/generate/retry` 传新 id、原任务 retryOf、thread 和 position，按账号校验并复用指令、参数和素材。素材私有存储，OSS 需要允许桶内复制，随成品到期清理，失败任务从失败时按同类期限计算。素材到期需重新上传。错误 13006 表示素材不符合要求，13007 表示素材过期。
 
 - `/api/agent` 沿用 `code/message/data/traceId`。个人请求带 `X-Agent`，管理请求带 `X-Admin`，凭证不放入 URL。管理员通过 `POST /admin/login` 获取令牌，`GET /admin` 查看用量，`POST /admin/account|model|retention` 管理访问码、模型和期限。
 - `GET /state` 加载工作空间，`GET /usage` 查看当日用量，`POST /entry` 保存角色和会话，`DELETE /entry/{kind}/{id}` 删除，`POST /chat/stream` 流式对话，`POST /chat` 保留原接口和本机额度检查，`GET /ollama` 查询站主模型能力，`POST /generate` 按用户及请求 UUID 去重，`GET /works` 查询任务，`GET /works/{id}` 获取最长 10 分钟的私有签名地址。下载时带 `download=true`。签名链接有效期内可直接读取，请勿分享。

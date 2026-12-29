@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useLayoutEffect } from "react";
+import { Fragment, useEffect, useRef, useState, useLayoutEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   currentAccess,
@@ -14,6 +14,7 @@ import type {
   AgentState,
   AgentThread,
   AgentWork,
+  GenerationCapability,
 } from "@/types";
 import {
   agentRequest as api,
@@ -25,13 +26,18 @@ import { Steps } from "@/pages/agent/Steps";
 import { Answer } from "@/components/Answer";
 import { AccessCodeField } from "@/components/AccessCodeField";
 import { ReplyTools } from "@/pages/agent/ReplyTools";
-import { CompressWork } from "@/pages/agent/CompressWork";
+import { MediaResult } from "@/pages/agent/MediaResult";
+import {
+  GenerationControls,
+  Sources,
+  useGeneration,
+} from "@/pages/agent/GenerationControls";
+import { generationPayload, worksByPosition } from "@/pages/agent/generation";
 import { Icon } from "@/components/Icon";
 import { Mark } from "@/pages/agent/Art";
 import {
   catalog,
   contextFor,
-  creativePrompt,
   deploymentModels,
   empty,
   example,
@@ -40,9 +46,10 @@ import {
   localThreads,
   presets,
 } from "@/pages/agent/data";
-import { ModelPicker, GenerationProgress, Space } from "@/pages/agent/Controls";
+import { ModelPicker, Space } from "@/pages/agent/Controls";
 import "@/pages/agent/agent.css";
 import "@/pages/agent/motion.css";
+import "@/pages/agent/generation.css";
 
 const cloudOnly = import.meta.env.VITE_CLOUD_ONLY === "true";
 const guestModels = deploymentModels(catalog, cloudOnly);
@@ -82,7 +89,7 @@ function AgentWorkspace() {
     [dark, setDark] = useState(
       () => matchMedia("(prefers-color-scheme: dark)").matches,
     );
-  const [media, setMedia] = useState<AgentWork>(),
+  const [submitting, setSubmitting] = useState<AgentWork>(),
     [preview, setPreview] = useState(""),
     [previewVideo, setPreviewVideo] = useState(false);
   const [local, setLocal] = useState("http://127.0.0.1:11434"),
@@ -114,14 +121,45 @@ function AgentWorkspace() {
   const [deleting, setDeleting] = useState<AgentThread>();
   const roles = [...presets, ...savedRoles],
     role = roles.find((r) => r.id === thread.role) ?? presets[0];
+  const [capabilities, setCapabilities] =
+    useState<Record<string, GenerationCapability>>();
+  useEffect(() => {
+    if (state || mode === "chat" || capabilities) return;
+    let active = true;
+    api<Record<string, GenerationCapability>>("/generation/capabilities", "")
+      .then((data) => {
+        if (active) setCapabilities(data);
+      })
+      .catch(() => {
+        if (active) setNotice("暂时无法加载创作模型，请检查服务连接");
+      });
+    return () => {
+      active = false;
+    };
+  }, [state, mode, capabilities]);
   const models = state
     ? state.models.filter((m) => state.user.models.includes(m.id))
-    : guestModels;
+    : guestModels.map((m) => ({ ...m, capability: capabilities?.[m.id] }));
+  const images = useGeneration(models, state?.user.id ?? "guest", "image");
+  const videos = useGeneration(models, state?.user.id ?? "guest", "video");
+  const session = mode === "image" ? images : videos;
+  const needsFrame =
+    session.config?.capability.requiresReference && !session.files.reference;
+  const blocked =
+    !!state &&
+    mode !== "chat" &&
+    (!session.config || needsFrame || draft.length > 1500);
+  const suggestion = mode === "chat" ? intent(draft) : "chat";
   const works = state?.works ?? [],
-    mine = works.filter((w) => w.thread === thread.id),
+    mine = (
+      submitting
+        ? [submitting, ...works.filter((w) => w.id !== submitting.id)]
+        : works
+    ).filter((w) => w.thread === thread.id),
     pending = works.some((w) =>
       ["queued", "running", "sending"].includes(w.status),
     );
+  const mediaGroups = worksByPosition(mine, thread.messages.length);
   const cloudSwitch = thread.local && thread.model !== "local";
   const hasContent = !!thread.messages.length || !!mine.length || !!live;
   const chatModels = models.filter((m) => m.kind === "chat");
@@ -271,6 +309,8 @@ function AgentWorkspace() {
     setThread(t);
     setDraft("");
     setSelected([]);
+    images.setFiles({});
+    videos.setFiles({});
     setMode("chat");
     open("");
   }
@@ -430,23 +470,6 @@ function AgentWorkspace() {
       cancel.current = null;
     }
   }
-  function prepare(kind: "image" | "video", prompt: string) {
-    const model =
-      models.find((m) => m.kind === kind && m.ready) ??
-      models.find((m) => m.kind === kind);
-    if (!model) throw Error("当前访问码没有授权此类模型");
-    setMedia({
-      id: crypto.randomUUID(),
-      thread: thread.id,
-      kind,
-      model: model.id,
-      ratio: kind === "image" ? "square" : "wide",
-      prompt: creativePrompt(kind, prompt),
-      status: "queued",
-      created: new Date().toISOString(),
-    });
-    open("确认生成");
-  }
   async function send(confirmed = false) {
     if (!state) {
       open("输入访问码");
@@ -454,9 +477,17 @@ function AgentWorkspace() {
     }
     const text = draft.trim();
     if (!text) return;
-    const kind = mode === "chat" ? intent(text) : mode;
-    if (kind !== "chat") {
-      prepare(kind, text);
+    if (mode !== "chat") {
+      if (blocked || !session.config) return;
+      await generate({
+        ...session.config.value,
+        id: crypto.randomUUID(),
+        thread: thread.id,
+        kind: mode,
+        prompt: draft,
+        status: "designing",
+        created: new Date().toISOString(),
+      });
       return;
     }
     if (cloudSwitch && !confirmed) {
@@ -537,31 +568,52 @@ function AgentWorkspace() {
     setSelected([]);
     await persist(next);
   }
-  async function generate(w: AgentWork) {
-    const { id, thread: threadId, kind, model, prompt, ratio } = w;
-    await api("/generate", code, {
-      id,
-      thread: threadId,
-      kind,
-      model,
-      prompt,
-      ratio,
-    });
-    w = {
-      ...w,
+  const submittingRef = useRef(false);
+  async function generate(work: AgentWork, retry = false) {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    const job: AgentWork = {
+      ...work,
+      position: thread.messages.length,
+      thread: thread.id,
       created: new Date().toISOString(),
+      id: retry ? crypto.randomUUID() : work.id,
+      retryOf: retry ? work.id : undefined,
+      status: retry ? "queued" : "designing",
+      expires: undefined,
       started: undefined,
       archiving: false,
-      expires: undefined,
     };
-    setState(
-      (s) => s && { ...s, works: [w, ...s.works.filter((x) => x.id !== w.id)] },
-    );
-    open("");
-    setDraft("");
-    setMode("chat");
-    if (!thread.local && !threads.some((t) => t.id === thread.id))
-      await persist({ ...thread, title: w.prompt.slice(0, 24) });
+    setSubmitting(job);
+    follow.current = true;
+    try {
+      if (!threads.some((t) => t.id === thread.id)) {
+        await persist({ ...thread, title: job.prompt.slice(0, 24) });
+      }
+      await api<string>(
+        retry ? "/generate/retry" : "/generate",
+        code,
+        generationPayload(job, retry ? {} : session.files),
+      );
+      setState(
+        (s) =>
+          s && {
+            ...s,
+            works: [
+              { ...job, status: "queued" },
+              ...s.works.filter((x) => x.id !== job.id),
+            ],
+          },
+      );
+      if (!retry) {
+        setDraft("");
+        session.setFiles({});
+      }
+      open("");
+    } finally {
+      setSubmitting(undefined);
+      submittingRef.current = false;
+    }
   }
   async function file(w: AgentWork, download = false) {
     const url = await api<string>(
@@ -579,66 +631,26 @@ function AgentWorkspace() {
     setPreviewVideo(w.kind === "video");
     open("预览作品");
   }
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 60000);
-    return () => clearInterval(timer);
-  }, []);
-  function work(w: AgentWork) {
-    const gone =
-      w.status === "expired" || (!!w.expires && Date.parse(w.expires) <= now);
-    const ready = w.status === "ready" && !gone,
-      days = w.expires
-        ? Math.ceil((Date.parse(w.expires) - now) / 86400000)
-        : 0;
+  function work(w: AgentWork, library = false) {
     return (
-      <article className="work" key={w.id}>
-        <b>
-          {kinds[w.kind]} · {w.model}
-        </b>
-        <p>{w.prompt}</p>
-        {!ready && !gone && w.status !== "failed" ? (
-          <GenerationProgress work={w} />
-        ) : (
-          <small>
-            {ready
-              ? days <= 7
-                ? "即将过期 · 剩余 " + Math.max(days, 0) + " 天"
-                : w.expires?.slice(0, 10) + " 到期"
-              : gone
-                ? "文件已过期"
-                : w.status === "failed"
-                  ? "生成失败，请检查服务和额度"
-                  : "正在生成，可稍后到资产库查看…"}
-          </small>
+      <Fragment key={w.id}>
+        {!library && (
+          <article className="user">
+            <p>{w.prompt}</p>
+          </article>
         )}
-        <div>
-          {ready && (
-            <>
-              <button onClick={() => run(() => file(w))}>预览</button>
-              <button onClick={() => run(() => file(w, true))}>下载</button>
-              {w.kind === "image" && (
-                <CompressWork id={w.id} code={code} disabled={busy} />
-              )}
-            </>
-          )}
-          {!expired && ["expired", "ready", "failed"].includes(w.status) && (
-            <button
-              onClick={() => {
-                setMedia({
-                  ...w,
-                  id: crypto.randomUUID(),
-                  status: "queued",
-                  thread: thread.id,
-                });
-                open("确认生成");
-              }}
-            >
-              重新生成
-            </button>
-          )}
-        </div>
-      </article>
+        <MediaResult
+          key={w.id}
+          work={w}
+          code={code}
+          busy={busy}
+          expired={expired}
+          library={library}
+          onPreview={() => run(() => file(w))}
+          onDownload={() => run(() => file(w, true))}
+          onRetry={() => run(() => generate(w, true))}
+        />
+      </Fragment>
     );
   }
   const roleButton = (r: AgentRole) => (
@@ -791,25 +803,28 @@ function AgentWorkspace() {
             >
               <div className="column">
                 {thread.messages.map((m, i) => (
-                  <article className={m.role} key={i}>
-                    {m.role === "assistant" && (
-                      <small className="byline">
-                        ✦ {title(m.model)} {m.thinking && " · 深度思考"}{" "}
-                        {m.interrupted && " · 已中断"}
-                      </small>
-                    )}
-                    {m.steps && <Steps steps={m.steps} />}
-                    {m.role === "assistant" ? (
-                      <Answer text={m.content} />
-                    ) : (
-                      <p>{m.content}</p>
-                    )}
-                    {m.role === "assistant" && m.content && (
-                      <ReplyTools key={thread.id} text={m.content} />
-                    )}
-                  </article>
+                  <Fragment key={i}>
+                    {mediaGroups.get(i)?.map((w) => work(w))}
+                    <article className={m.role}>
+                      {m.role === "assistant" && (
+                        <small className="byline">
+                          ✦ {title(m.model)} {m.thinking && " · 深度思考"}{" "}
+                          {m.interrupted && " · 已中断"}
+                        </small>
+                      )}
+                      {m.steps && <Steps steps={m.steps} />}
+                      {m.role === "assistant" ? (
+                        <Answer text={m.content} />
+                      ) : (
+                        <p>{m.content}</p>
+                      )}
+                      {m.role === "assistant" && m.content && (
+                        <ReplyTools key={thread.id} text={m.content} />
+                      )}
+                    </article>
+                  </Fragment>
                 ))}
-                {mine.map(work)}
+                {mediaGroups.get(thread.messages.length)?.map((w) => work(w))}
                 {live && (
                   <>
                     <article className="user">
@@ -865,7 +880,20 @@ function AgentWorkspace() {
               <p>访问码已到期，仅可查看历史和下载有效作品。</p>
             ) : (
               <>
-                <div className="composer">
+                <div className="composer" data-mode={mode}>
+                  {mode !== "chat" && (
+                    <Sources
+                      key={mode}
+                      session={session}
+                      busy={busy}
+                      notify={setNotice}
+                      preview={(url) => {
+                        setPreview(url);
+                        setPreviewVideo(false);
+                        open("预览作品");
+                      }}
+                    />
+                  )}
                   <textarea
                     className="field-plain"
                     rows={1}
@@ -878,7 +906,7 @@ function AgentWorkspace() {
                         ? "说说你的想法，或让我帮你画一张图…"
                         : mode === "image"
                           ? "描述画面、色彩和风格…"
-                          : "描述 5 秒视频的场景、运镜和氛围…"
+                          : "描述画面、动作和镜头变化…"
                     }
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
@@ -911,6 +939,25 @@ function AgentWorkspace() {
                         : "自动使用工具 · 可联网"}
                     </label>
                   )}
+                  {suggestion !== "chat" && (
+                    <button
+                      className="media-suggestion"
+                      onClick={() => setMode(suggestion)}
+                      disabled={busy}
+                    >
+                      <Icon name={suggestion} />
+                      切换到{kinds[suggestion]}
+                    </button>
+                  )}
+                  {blocked && (
+                    <small className="media-warning">
+                      {!session.config
+                        ? "当前访问码没有可用的" + kinds[mode] + "模型"
+                        : needsFrame
+                          ? "请先选择首帧图片"
+                          : "请将创作描述缩短至 1500 字以内"}
+                    </small>
+                  )}
                   <footer>
                     <div className={"modes " + mode}>
                       {(Object.keys(kinds) as AgentKind[]).map((k) => (
@@ -927,6 +974,13 @@ function AgentWorkspace() {
                         </button>
                       ))}
                     </div>
+                    {mode !== "chat" && (
+                      <GenerationControls
+                        key={mode}
+                        session={session}
+                        busy={busy}
+                      />
+                    )}
                     <div>
                       {mode === "chat" && (
                         <ModelPicker
@@ -970,7 +1024,7 @@ function AgentWorkspace() {
                         <button
                           className="send"
                           aria-label="发送"
-                          disabled={!draft.trim() || busy}
+                          disabled={!draft.trim() || busy || blocked}
                           onClick={() => run(() => send())}
                         >
                           <Icon name="send" />
@@ -1095,7 +1149,7 @@ function AgentWorkspace() {
           )}
           {panel === "资产库" && (
             <>
-              {works.map(work)}
+              {works.map((w) => work(w, true))}
               <h3>示例作品</h3>
               {["agent-land", "agent"].map((img, i) => (
                 <button
@@ -1308,111 +1362,6 @@ function AgentWorkspace() {
                 onClick={() => run(() => send(true))}
               >
                 确认发送
-              </button>
-            </>
-          )}
-          {panel === "确认生成" && media && (
-            <>
-              <p>
-                确认后仅将以下提示词提交给百炼，消耗 1 次{kinds[media.kind]}
-                额度。
-                {media.kind === "video" && "时长 5 秒，720P。"}
-              </p>
-              {draft && draft !== media.prompt && (
-                <button
-                  disabled={busy}
-                  onClick={() => setMedia({ ...media, prompt: draft })}
-                >
-                  恢复原文
-                </button>
-              )}
-              <textarea
-                disabled={busy}
-                maxLength={1500}
-                value={media.prompt}
-                onChange={(e) => setMedia({ ...media, prompt: e.target.value })}
-              />
-              {cloudSwitch && (
-                <small>
-                  点击优化会将上方提示词单独发给所选对话模型，不含历史消息。
-                </small>
-              )}
-              <button
-                disabled={busy || !media.prompt.trim() || !thread.model}
-                onClick={() =>
-                  run(async () => {
-                    let buffer = "";
-                    const prompt = await ask(
-                      [
-                        {
-                          role: "system",
-                          content:
-                            "你是专业创意导演。优化以下" +
-                            kinds[media.kind] +
-                            "提示词，保留意图，只输出优化后的提示词，限500字。",
-                        },
-                        { role: "user", content: media.prompt },
-                      ],
-                      false,
-                      (chunk) => {
-                        if (chunk.phase === "answer") {
-                          buffer += chunk.text;
-                          setMedia({ ...media, prompt: buffer });
-                        }
-                      },
-                    );
-                    setMedia({ ...media, prompt });
-                  })
-                }
-              >
-                ✦{" "}
-                {busy
-                  ? "处理中…"
-                  : "使用 " + title(thread.model) + " 优化提示词（1 次对话）"}
-              </button>
-              <ModelPicker
-                label="创作模型"
-                disabled={busy}
-                models={models.filter((m) => m.kind === media.kind)}
-                value={media.model}
-                onSelect={(model) => setMedia({ ...media, model })}
-              />
-              <div className="ratios" role="group" aria-label="画面比例">
-                {Object.entries({
-                  square: "方形",
-                  wide: "横屏",
-                  portrait: "竖屏",
-                })
-                  .filter(
-                    ([value]) => media.kind === "image" || value !== "square",
-                  )
-                  .map(([value, label]) => (
-                    <button
-                      key={value}
-                      className={value}
-                      disabled={busy}
-                      aria-pressed={media.ratio === value}
-                      onClick={() => setMedia({ ...media, ratio: value })}
-                    >
-                      <i />
-                      {label}
-                    </button>
-                  ))}
-              </div>
-              {media.prompt.length > 1500 && (
-                <p>请将提示词缩短至 1500 字以内</p>
-              )}
-              <button
-                className="solid"
-                disabled={
-                  busy ||
-                  !media.prompt.trim() ||
-                  media.prompt.length > 1500 ||
-                  !models.some((m) => m.id === media.model && m.ready)
-                }
-                onClick={() => run(() => generate(media))}
-              >
-                确认生成
               </button>
             </>
           )}

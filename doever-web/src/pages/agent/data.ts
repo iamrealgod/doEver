@@ -1,4 +1,10 @@
-import type { AgentRole, AgentModel, AgentThread, AgentKind } from "@/types";
+import type {
+  AgentRole,
+  AgentModel,
+  AgentThread,
+  AgentKind,
+  AgentWork,
+} from "@/types";
 export const presets: AgentRole[] = [
   ["万能助手", "梳理需求，给出清晰、具体、可以执行的回答。", "✦"],
   ["编程专家", "审查代码和边界条件，给出可运行的示例和测试方法。", "</>"],
@@ -24,13 +30,15 @@ export const catalog: AgentModel[] = [
   ["qwen-image-2.0-pro", "Qwen Image", "image"],
   ["wan2.6-t2i", "万相 2.6", "image"],
   ["wan2.6-t2v", "万相 2.6", "video"],
+  ["wan2.7-t2v", "万相 2.7 文生视频", "video"],
+  ["wan2.7-i2v-2026-04-25", "万相 2.7 图生视频", "video"],
 ].map(([id, name, kind]) => ({
   id,
   name,
   kind: kind as AgentKind,
   ready: true,
 }));
-export const kinds = { chat: "对话", image: "文生图", video: "文生视频" };
+export const kinds = { chat: "对话", image: "图片生成", video: "视频生成" };
 export function deploymentModels(models: AgentModel[], cloudOnly: boolean) {
   return cloudOnly
     ? models.filter((m) => m.id !== "ollama" && m.id !== "local")
@@ -91,35 +99,13 @@ export function contextFor(thread: AgentThread, selected: number[]) {
     .slice(-28);
 }
 
-export function creativePrompt(kind: "image" | "video", text: string) {
-  const subject =
-    text
-      .trim()
-      .replace(
-        /^(?:请|帮我|请帮我)?(?:生成|制作|画|创作)(?:一张|一段|一个)?(?:图片|视频|图像|短片)?[：:，,\s]*/,
-        "",
-      ) || text;
-  const suggestion =
-    kind === "video"
-      ? "5 秒连续镜头，保持主体一致，动作自然流畅。"
-      : "突出主体，前后景层次分明，光影与配色协调。";
-  return subject.length < 180 && !/分镜|构图|光影|镜头/.test(subject)
-    ? subject + "。" + suggestion
-    : subject;
-}
-
-export function workProgress(work: import("@/types").AgentWork, now: number) {
-  if (work.status === "ready") return 100;
-  if (work.status === "queued") return 3;
-  if (work.archiving) return 97;
-  const seconds = Math.max(
-    0,
-    (now - Date.parse(work.started ?? work.created)) / 1000,
-  );
-  const video = work.kind === "video";
-  const elapsed = Number.isFinite(seconds) ? seconds : 0;
-  return Math.min(
-    video && work.status === "sending" ? 14 : 93,
-    Math.round(8 + 86 * (1 - Math.exp(-elapsed / (video ? 110 : 28)))),
-  );
+export function generationLabel(work: AgentWork) {
+  if (work.status === "ready") return "生成成功";
+  if (work.status === "expired") return "文件已过期";
+  if (work.status === "failed") return "生成失败";
+  if (work.archiving) return "正在保存作品";
+  if (work.retryOf) return "正在重新生成";
+  if (work.status === "designing") return "创意设计中";
+  if (work.status === "queued") return "等待生成";
+  return work.kind === "video" ? "正在生成视频" : "正在生成图片";
 }

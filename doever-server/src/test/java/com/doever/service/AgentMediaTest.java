@@ -31,6 +31,51 @@ class AgentMediaTest {
     DataSource dataSource;
 
     @Test
+    void retryIsIsolatedAndKeepsOriginalDesignAndPrivateInputUntilExpiry() throws Exception {
+        var json = new ObjectMapper();
+        var db = new AgentStore(dataSource, json);
+        var models = new AgentModels(new MockEnvironment().withProperty("dashscope.api-key", "demo"),
+                RestClient.create(), db);
+        var access = new AgentAccess(db, new DailyGuest(db, models), "");
+        var oss = mock(OSS.class);
+        var media = new AgentMedia(access, db, models, "test", oss);
+        var account = json.createObjectNode().put("id", "editor").put("enabled", true).put("image", 2);
+        String model = "qwen-image-2.0-pro";
+        account.putArray("models").add(model);
+        db.put("", "account", AgentAccess.digest("editor-code"), account);
+        var bytes = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(480, 360, 1), "png", bytes);
+        String id = UUID.randomUUID().toString();
+        var job = json.createObjectNode().put("id", id).put("kind", "image")
+                .put("prompt", "给桌上增加茶杯").put("ratio", "auto").put("model", model);
+        var invalid = new org.springframework.mock.web.MockMultipartFile("reference", new byte[]{0});
+        assertThrows(com.doever.exception.BusinessException.class,
+                () -> media.submit("editor-code", "editor", job.deepCopy(), invalid, null));
+        var file = new org.springframework.mock.web.MockMultipartFile("reference", bytes.toByteArray());
+        media.submit("editor-code", "editor", job, file, null);
+        var saved = db.get("editor", "work", id);
+        assertEquals(4.0 / 3, saved.path("aspect").asDouble(), 0.001);
+        assertFalse(saved.at("/design/optimizedPrompt").asText().isBlank());
+        assertFalse(media.works("editor").getFirst().has("design"));
+        db.put("editor", "work", id, saved.put("status", "failed").put("finished", java.time.Instant.now().toString()));
+        String copy = UUID.randomUUID().toString();
+        var retry = json.createObjectNode().put("id", copy).put("retryOf", id);
+        assertThrows(com.doever.exception.BusinessException.class, () -> media.retry("editor-code", "other", retry));
+        media.retry("editor-code", "editor", retry);
+        media.retry("editor-code", "editor", retry);
+        assertEquals(2, access.usage("editor").path("image").asInt());
+        var next = db.get("editor", "work", copy);
+        assertEquals(saved.get("design"), next.get("design"));
+        String key = "agent/editor/" + id + "/reference";
+        verify(oss).copyObject("test", key, "test", "agent/editor/" + copy + "/reference");
+        db.put("editor", "work", id, saved.put("finished", "2020-01-01T00:00:00Z"));
+        db.put("editor", "work", copy, next.put("status", "failed").put("finished", java.time.Instant.now().toString()));
+        media.process();
+        assertTrue(db.get("editor", "work", id).path("materialsExpired").asBoolean());
+        assertEquals(copy, db.get("editor", "work", copy).path("reference").asText());
+    }
+
+    @Test
     void pollsWithoutResubmittingAndArchivesPrivateFiles() throws Exception {
         var json = new ObjectMapper();
         var db = new AgentStore(dataSource, json);

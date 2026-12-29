@@ -1,6 +1,7 @@
 package com.doever.service;
 
 import com.doever.exception.BusinessException;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.*;
@@ -23,7 +24,12 @@ import static com.doever.common.ErrorCode.*;
 
 @Service
 public class AgentModels {
-    public record Model(String id, String name, String kind, boolean ready) {}
+    public record Model(String id, String name, String kind, boolean ready) {
+        @JsonProperty
+        public AgentGeneration.Capability capability() {
+            return AgentGeneration.capability(id);
+        }
+    }
     private final Environment env;
     private final AgentStore db;
     final RestClient http;
@@ -50,7 +56,9 @@ public class AgentModels {
                 new Model("local", "我的 Ollama", "chat", true),
                 new Model("qwen-image-2.0-pro", "Qwen Image", "image", !key.isBlank()),
                 new Model("wan2.6-t2i", "万相 2.6", "image", !key.isBlank()),
-                new Model("wan2.6-t2v", "万相 2.6", "video", !key.isBlank())));
+                new Model("wan2.6-t2v", "万相 2.6", "video", !key.isBlank()),
+                new Model("wan2.7-t2v", "万相 2.7 文生视频", "video", !key.isBlank()),
+                new Model("wan2.7-i2v-2026-04-25", "万相 2.7 图生视频", "video", !key.isBlank())));
         for (var model : db.list("", "model")) {
             choices.add(new Model(model.path("id").asText(), model.path("name").asText(), "chat",
                     model.path("enabled").asBoolean()));

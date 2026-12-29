@@ -1,0 +1,102 @@
+.workspace .media-result {
+  margin-bottom: 28px;
+  .media-frame {
+    display: grid;
+    grid-template: minmax(0, 1fr) / 1fr;
+    place-items: center;
+    border-radius: var(--de-radius-lg);
+    overflow: hidden;
+    background: var(--de-canvas);
+  }
+  .media-source,
+  button.media-zoom,
+  img,
+  video {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    object-fit: contain;
+  }
+  .media-source,
+  button.media-zoom {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  button.media-zoom {
+    cursor: zoom-in;
+    border-radius: inherit;
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+    &:active {
+      transform: none;
+    }
+  }
+  .generation {
+    text-align: center;
+    padding: 8px;
+    color: var(--de-text);
+    > div {
+      justify-content: center;
+    }
+    small {
+      display: block;
+      margin-top: 6px;
+    }
+    .caret {
+      margin: 0;
+    }
+  }
+  .media-problem {
+    color: var(--de-muted);
+    button {
+      margin-inline: auto;
+      color: var(--de-accent);
+    }
+  }
+  .media-caption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 13px;
+    margin-top: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .media-actions {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin: 4px 0 0 -8px;
+    button {
+      font-size: 13px;
+      padding: 6px 8px;
+      color: var(--de-secondary);
+      gap: 6px;
+      @media (pointer: coarse) {
+        min-height: 48px;
+      }
+    }
+  }
+}
+.workspace dialog[data-panel="预览作品"] {
+  width: min(96vw, 1240px);
+  max-height: 96dvh;
+  padding: 0 12px 12px;
+  header {
+    height: 52px;
+    padding-left: 12px;
+  }
+  .panel-content {
+    margin: 0;
+  }
+  :is(img, video) {
+    display: block;
+    margin: auto;
+    width: auto;
+    max-width: 100%;
+    max-height: calc(96dvh - 68px);
+    object-fit: contain;
+  }
+}

@@ -60,7 +60,8 @@ public class AgentStore {
 
     List<ObjectNode> pendingWorks(boolean cleanup) {
         String statuses = cleanup ? "('queued','sending','running','ready')" : "('queued','sending','running')";
-        return query(null, "work", null, " AND body->>'status' IN " + statuses);
+        String failures = cleanup ? " OR (body->>'status'='failed' AND body->>'reference' IS NOT NULL)" : "";
+        return query(null, "work", null, " AND (body->>'status' IN " + statuses + failures + ")");
     }
 
     private List<ObjectNode> read(String owner, String kind, String id) {

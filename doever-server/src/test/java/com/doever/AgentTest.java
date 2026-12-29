@@ -112,6 +112,25 @@ class AgentTest {
     }
 
     @Test
+    void generationContracts() throws Exception {
+        assertTrue(request(get("/api/agent/generation/capabilities"), 0)
+                .at("/qwen-image-2.0-pro/reference").asBoolean());
+        var own = request(get("/api/agent/state").header("X-Agent", code), 0);
+        assertTrue(own.path("models").findValuesAsText("lastFrame").contains("true"));
+        var job = json.createObjectNode().put("id", UUID.randomUUID().toString()).put("thread", "thread")
+                .put("prompt", "画一朵花").put("model", "qwen-image-2.0-pro").put("kind", "image").put("ratio", "auto");
+        var response = mvc.perform(multipart("/api/agent/generate")
+                .file(new org.springframework.mock.web.MockMultipartFile("job", "job", "application/json", json.writeValueAsBytes(job)))
+                .file("reference", new byte[]{1}).header("X-Agent", code).header("X-Trace-Id", "multipart"))
+                .andReturn().getResponse();
+        var body = json.readTree(response.getContentAsByteArray());
+        assertEquals("multipart", body.path("traceId").asText());
+        assertEquals(13004, body.path("code").asInt());
+        request(post("/api/agent/generate").header("X-Agent", code).content(job.put("duration", 16).toString()), 40000);
+        request(post("/api/agent/generate/retry").header("X-Agent", code).content("{}"), 40000);
+    }
+
+    @Test
     void customKeyIsNotExposed() throws Exception {
         var config = json.createObjectNode().put("id", "").put("name", "private").put("model", "test")
                 .put("url", "https://example.org/v1").put("secret", "test-token").put("enabled", true);

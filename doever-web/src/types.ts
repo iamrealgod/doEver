@@ -80,7 +80,30 @@ export interface GalleryProps extends TwinHandle {
 }
 
 export type AgentKind = "chat" | "image" | "video";
+export type MediaKind = Exclude<AgentKind, "chat">;
+export interface GenerationCapability {
+  ratios: string[];
+  resolutions: string[];
+  durations: number[];
+  backgrounds: string[];
+  reference: boolean;
+  requiresReference: boolean;
+  firstFrame: boolean;
+  lastFrame: boolean;
+}
+export interface GenerationSettings {
+  model: string;
+  ratio: string;
+  resolution: string;
+  background?: string;
+  duration?: number;
+}
+export interface GenerationFiles {
+  reference?: File;
+  lastFrame?: File;
+}
 export interface AgentModel {
+  capability?: GenerationCapability;
   id: string;
   name: string;
   kind: AgentKind;
@@ -126,6 +149,15 @@ export interface AgentRole {
   model: string;
 }
 export interface AgentWork {
+  aspect?: number;
+  position?: number;
+  resolution?: string;
+  background?: string;
+  duration?: number;
+  retryOf?: string;
+  reference?: string;
+  lastFrame?: string;
+  materialsExpired?: boolean;
   started?: string;
   archiving?: boolean;
   id: string;

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type {
   AgentKind,
   AgentPickerProps,
@@ -6,7 +6,7 @@ import type {
   AgentWork,
 } from "@/types";
 import { Icon } from "@/components/Icon";
-import { kinds, workProgress } from "./data";
+import { generationLabel, kinds } from "./data";
 
 const hints: Record<string, string> = {
   deepseek: "推理、编程与复杂问题",
@@ -290,29 +290,14 @@ export function Space({ data }: { data: AgentState }) {
   );
 }
 export function GenerationProgress({ work }: { work: AgentWork }) {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
-  const percent = workProgress(work, now);
-  const title =
-    work.status === "queued"
-      ? "等待调度"
-      : work.archiving
-        ? "正在保存作品"
-        : work.kind === "video"
-          ? "正在生成视频"
-          : "正在绘制图片";
   return (
-    <div className="generation">
+    <div className="generation" role="status">
       <div>
         <Icon name={work.kind} />
-        <b>{title}</b>
-        <small>预计 {percent}%</small>
+        <b>{generationLabel(work)}</b>
+        <i className="caret" />
       </div>
-      <progress value={percent} max={100} aria-label={title} />
-      <small>可离开此页，稍后在资产库查看</small>
+      <small>完成后将保存到资产库</small>
     </div>
   );
 }

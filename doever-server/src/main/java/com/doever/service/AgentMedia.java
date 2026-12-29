@@ -13,6 +13,9 @@ import java.nio.file.*;
 import java.time.*;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.io.IOException;
+import javax.imageio.ImageIO;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.core.env.Environment;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.*;
@@ -75,7 +78,7 @@ public class AgentMedia {
         var jobs = db.list(owner, "work");
         var policy = retention();
         for (var job : jobs) {
-            job.remove(List.of("owner", "task"));
+            job.remove(List.of("owner", "task", "design", "negativePrompt", "optimizedPrompt"));
             if (job.path("status").asText().equals("ready")) {
                 var expiry = until(job, policy);
                 job.put("expires", expiry.toString());
@@ -105,18 +108,116 @@ public class AgentMedia {
         return oss.generatePresignedUrl(request).toString();
     }
 
-    public synchronized String submit(String code, String owner, ObjectNode job) {
+    public String submit(String code, String owner, ObjectNode job) {
+        return submit(code, owner, job, null, null);
+    }
+
+    public synchronized String retry(String code, String owner, ObjectNode retry) {
+        if (!db.get(owner, "work", retry.path("id").asText()).isEmpty()) return retry.path("id").asText();
+        var old = db.get(owner, "work", retry.path("retryOf").asText());
+        if (!Set.of("ready", "failed", "expired").contains(old.path("status").asText()))
+            throw new BusinessException(INVALID_INPUT);
+        if (old.path("materialsExpired").asBoolean() || (old.hasNonNull("reference")
+                && !until(old, retention()).isAfter(Instant.now())))
+            throw new BusinessException(AGENT_REFERENCE_EXPIRED);
+        for (var field : List.of("kind", "model", "ratio", "prompt", "resolution", "background", "duration",
+                "reference", "lastFrame", "aspect", "design")) {
+            if (old.hasNonNull(field)) retry.set(field, old.get(field));
+        }
+        return submit(code, owner, retry);
+    }
+
+    public synchronized String submit(String code, String owner, ObjectNode job,
+                                      MultipartFile reference, MultipartFile lastFrame) {
         String id = job.path("id").asText();
         if (!db.get(owner, "work", id).isEmpty()) return id;
         String kind = job.path("kind").asText();
         String model = job.path("model").asText();
         models.require(model, kind);
         if (oss == null) throw new BusinessException(AGENT_STORAGE);
-        if (video(job) && job.path("ratio").asText().equals("square")) throw new BusinessException(INVALID_INPUT);
-        access.charge(code, model, kind);
-        job.put("owner", owner).put("created", Instant.now().toString()).put("status", "queued");
-        db.put(owner, "work", id, job);
+        job.remove(List.of("resolution", "background", "duration", "position").stream()
+                .filter(field -> job.path(field).isNull()).toList());
+        job.put("owner", owner);
+        if (reference != null) job.put("reference", id);
+        if (lastFrame != null) job.put("lastFrame", id);
+        AgentGeneration.validate(job);
+        if (job.hasNonNull("reference")) {
+            access.checkQuota(code, model, kind, false);
+            try {
+                saveInput(job, "reference", reference);
+                if (job.hasNonNull("lastFrame")) saveInput(job, "lastFrame", lastFrame);
+            } catch (Exception ex) {
+                deleteInputs(job);
+                if (ex instanceof BusinessException error) throw error;
+                throw new BusinessException(AGENT_STORAGE);
+            }
+        }
+        try {
+            access.charge(code, model, kind);
+            if (!job.hasNonNull("design")) {
+                job.set("design", CreativeDesign.design(job, AgentGeneration.capability(model).negativePrompt()));
+            }
+            job.put("created", Instant.now().toString()).put("status", "queued");
+            db.put(owner, "work", id, job);
+        } catch (RuntimeException ex) {
+            deleteInputs(job);
+            throw ex;
+        }
         return id;
+    }
+
+    private String inputPath(ObjectNode job, String id, String slot) {
+        return "agent/" + job.path("owner").asText() + "/" + id + "/" + slot;
+    }
+
+    private void saveInput(ObjectNode job, String slot, MultipartFile file) throws IOException {
+        String key = inputPath(job, job.path("id").asText(), slot);
+        if (file == null) {
+            oss.copyObject(bucket, inputPath(job, job.path("retryOf").asText(), slot), bucket, key);
+            job.put(slot, job.path("id").asText());
+            return;
+        }
+        if (file.isEmpty() || file.getSize() > 5 * 1024 * 1024) throw new BusinessException(AGENT_REFERENCE);
+        var metadata = new ObjectMetadata();
+        try (var bytes = file.getInputStream(); var stream = ImageIO.createImageInputStream(bytes)) {
+            var readers = ImageIO.getImageReaders(stream);
+            if (!readers.hasNext()) throw new BusinessException(AGENT_REFERENCE);
+            var reader = readers.next();
+            try {
+                reader.setInput(stream);
+                String format = reader.getFormatName().toLowerCase(Locale.ROOT);
+                int width = reader.getWidth(0);
+                int height = reader.getHeight(0);
+                double aspect = (double) width / height;
+                if (!Set.of("png", "jpeg").contains(format) || Math.min(width, height) < 360
+                        || Math.max(width, height) > 4096 || aspect < 0.25 || aspect > 4)
+                    throw new BusinessException(AGENT_REFERENCE);
+                reader.read(0);
+                if (slot.equals("reference") && !job.hasNonNull("aspect")) job.put("aspect", aspect);
+                metadata.setContentType("image/" + format);
+            } finally {
+                reader.dispose();
+            }
+        } catch (IOException ex) {
+            throw new BusinessException(AGENT_REFERENCE);
+        }
+        metadata.setObjectAcl(CannedAccessControlList.Private);
+        metadata.setContentLength(file.getSize());
+        try (var stream = file.getInputStream()) {
+            oss.putObject(bucket, key, stream, metadata);
+        }
+    }
+
+    private void deleteInputs(ObjectNode job) {
+        for (String slot : List.of("reference", "lastFrame")) {
+            if (job.hasNonNull(slot)) oss.deleteObject(bucket, inputPath(job, job.path("id").asText(), slot));
+        }
+    }
+
+    private String signedInput(ObjectNode job, String slot) {
+        if (!job.hasNonNull(slot)) return null;
+        String key = inputPath(job, job.path("id").asText(), slot);
+        return oss.generatePresignedUrl(bucket, key, Date.from(Instant.now().plusSeconds(3600))).toString();
     }
 
     private boolean video(ObjectNode job) {
@@ -139,10 +240,17 @@ public class AgentMedia {
             String status = job.path("status").asText();
             try {
                 switch (status) {
-                    case "ready" -> {
+                    case "failed", "ready" -> {
                         if (until(job, policy).isAfter(Instant.now())) continue;
-                        oss.deleteObject(bucket, path(job));
-                        job.put("status", "expired");
+                        if (job.hasNonNull("reference")) {
+                            deleteInputs(job);
+                            job.remove(List.of("reference", "lastFrame"));
+                            job.put("materialsExpired", true);
+                        }
+                        if (status.equals("ready")) {
+                            oss.deleteObject(bucket, path(job));
+                            job.put("status", "expired");
+                        }
                     }
                     case "queued" -> {
                         db.put(owner, "work", id, job.put("started", Instant.now().toString()).put("status", "sending"));
@@ -157,8 +265,11 @@ public class AgentMedia {
                     default -> { continue; }
                 }
             } catch (Exception ex) {
-                if (status.equals("ready") || status.equals("running")) continue;
+                if (!status.equals("queued")) continue;
                 job.put("status", "failed");
+            }
+            if ("failed".equals(job.path("status").asText()) && !job.hasNonNull("finished")) {
+                job.put("finished", Instant.now().toString());
             }
             db.put(owner, "work", id, job);
         }
@@ -166,26 +277,21 @@ public class AgentMedia {
 
     private void start(ObjectNode job) throws Exception {
         boolean video = video(job);
-        String size = switch (job.path("ratio").asText()) {
-            case "portrait" -> video ? "720*1280" : "960*1696";
-            case "wide" -> video ? "1280*720" : "1696*960";
-            default -> "1328*1328";
-        };
+        if (!job.hasNonNull("design")) {
+            AgentGeneration.validate(job);
+            job.set("design", CreativeDesign.design(job, AgentGeneration.capability(job.path("model").asText()).negativePrompt()));
+        }
+        var input = job.deepCopy();
+        var design = job.path("design");
+        input.set("optimizedPrompt", design.path("optimizedPrompt"));
+        if (design.hasNonNull("negativePrompt")) input.set("negativePrompt", design.get("negativePrompt"));
+        String reference = signedInput(job, "reference");
+        var request = AgentGeneration.request(input, video ? null : reference, video ? reference : null,
+                signedInput(job, "lastFrame"));
         String url = models.dash + "/api/v1/services/aigc/" + (video
                 ? "video-generation/video-synthesis" : "multimodal-generation/generation");
         var post = models.http.post().uri(url).header("Authorization", "Bearer " + models.key);
         if (video) post.header("X-DashScope-Async", "enable");
-        var request = JsonNodeFactory.instance.objectNode().put("model", job.path("model").asText());
-        String prompt = job.path("prompt").asText();
-        var params = request.putObject("parameters").put("size", size).put("prompt_extend", false);
-        if (video) {
-            params.put("duration", 5);
-            request.putObject("input").put("prompt", prompt);
-        } else {
-            params.put("n", 1);
-            request.putObject("input").putArray("messages").addObject().put("role", "user")
-                    .putArray("content").addObject().put("text", prompt);
-        }
         JsonNode output = post.body(request).retrieve().body(JsonNode.class).path("output");
         if (video) {
             String task = output.path("task_id").asText("");
@@ -220,6 +326,9 @@ public class AgentMedia {
                 Files.copy(res.getBody(), temp, StandardCopyOption.REPLACE_EXISTING);
                 return null;
             });
+            if ("transparent".equals(job.path("background").asText())) {
+                TransparentBackground.apply(temp, job.at("/design/constraints/chromaKey").asText());
+            }
             var metadata = new ObjectMetadata();
             metadata.setContentType(video(job) ? "video/mp4" : "image/png");
             metadata.setObjectAcl(CannedAccessControlList.Private);

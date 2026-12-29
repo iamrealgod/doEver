@@ -10,6 +10,7 @@ import jakarta.validation.constraints.*;
 import java.time.LocalDate;
 import java.util.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
@@ -55,8 +56,12 @@ public class AgentController {
     record Generation(@NotNull UUID id, @NotBlank @Size(max = 80) String model,
                       @NotNull @Pattern(regexp = "image|video") String kind,
                       @NotBlank @Size(max = 1500) String prompt,
-                      @NotNull @Pattern(regexp = "wide|portrait|square") String ratio,
+                      @NotBlank @Size(max = 16) String ratio, @Size(max = 12) String resolution,
+                      @Size(max = 16) String background, @Min(3) @Max(15) Integer duration,
+                      @Min(0) Integer position,
                       @NotBlank @Size(max = 64) String thread) {}
+    record Retry(@NotNull UUID id, @NotNull UUID retryOf, @NotBlank @Size(max = 64) String thread,
+                 @Min(0) int position) {}
 
     @GetMapping("/guest")
     ResponseEntity<ApiResponse<DailyGuest.Offer>> guest() {
@@ -154,6 +159,11 @@ public class AgentController {
                 "works", media.works(owner)));
     }
 
+    @GetMapping("/generation/capabilities")
+    ApiResponse<?> capabilities() {
+        return ApiResponse.ok(AgentGeneration.capabilities());
+    }
+
     @PostMapping("/entry")
     ApiResponse<?> save(@RequestHeader("X-Agent") String code, @Valid @RequestBody Entry entry) {
         String owner = access.active(code).path("id").asText();
@@ -222,10 +232,24 @@ public class AgentController {
                 });
     }
 
-    @PostMapping("/generate")
+    @PostMapping(value = "/generate", consumes = "application/json")
     ApiResponse<?> generate(@RequestHeader("X-Agent") String code, @Valid @RequestBody Generation data) {
         var owner = access.active(code).path("id").asText();
         return ApiResponse.ok(media.submit(code, owner, json.valueToTree(data)));
+    }
+
+    @PostMapping(value = "/generate", consumes = "multipart/form-data")
+    ApiResponse<?> generateWithImages(@RequestHeader("X-Agent") String code, @Valid @RequestPart Generation job,
+                                     @RequestPart MultipartFile reference,
+                                     @RequestPart(required = false) MultipartFile lastFrame) {
+        var owner = access.active(code).path("id").asText();
+        return ApiResponse.ok(media.submit(code, owner, json.valueToTree(job), reference, lastFrame));
+    }
+
+    @PostMapping("/generate/retry")
+    ApiResponse<?> retry(@RequestHeader("X-Agent") String code, @Valid @RequestBody Retry data) {
+        var owner = access.active(code).path("id").asText();
+        return ApiResponse.ok(media.retry(code, owner, json.valueToTree(data)));
     }
 
     @GetMapping("/works")

@@ -5,7 +5,7 @@ import {
   deploymentModels,
   intent,
   contextFor,
-  creativePrompt,
+  generationLabel,
   presets,
 } from "../src/pages/agent/data.ts";
 
@@ -39,14 +39,15 @@ test("预设角色和独立创作模式", () => {
   assert.equal(intent("帮我画一张雪山图"), "image");
   assert.equal(intent("制作一个旅行短片"), "video");
   assert.equal(intent("如何提高代码可读性？"), "chat");
-  assert.match(
-    creativePrompt("video", "制作一段视频：海边日落"),
-    /海边日落.*5 秒/,
-  );
 });
 
 import { readAgentStream, readTwinStream } from "../src/utils/agentStream.ts";
-import { workProgress } from "../src/pages/agent/data.ts";
+import {
+  generationOptions,
+  compatibleFiles,
+  generationPayload,
+  worksByPosition,
+} from "../src/pages/agent/generation.ts";
 function fragmented(s) {
   const bytes = new TextEncoder().encode(s);
   return new ReadableStream({
@@ -143,18 +144,105 @@ test("本机 Ollama 仅回传思考状态和正文", async () => {
   assert.equal(events[0].phase, "thinking");
   assert.doesNotMatch(JSON.stringify(events), /private/);
 });
-test("创作进度与阶段一致，估算不会提前显示完成", () => {
-  for (const kind of ["image", "video"]) {
-    const work = {
-      kind,
-      status: "running",
-      created: new Date(0).toISOString(),
-    };
-    assert.ok(workProgress(work, 5000) < workProgress(work, 35000));
-    assert.ok(workProgress(work, 99999999) < 100);
-    assert.equal(workProgress({ ...work, archiving: true }, 50000), 97);
-    assert.equal(workProgress({ ...work, status: "ready" }, 50000), 100);
-  }
+test("创作只展示任务阶段，不预估百分比", () => {
+  for (const [status, label] of Object.entries({
+    queued: "等待生成",
+    designing: "创意设计中",
+    failed: "生成失败",
+    ready: "生成成功",
+  }))
+    assert.equal(generationLabel({ status }), label);
+  assert.equal(
+    generationLabel({ kind: "video", status: "running" }),
+    "正在生成视频",
+  );
+  assert.equal(
+    generationLabel({ kind: "image", status: "sending", retryOf: "id" }),
+    "正在重新生成",
+  );
+});
+test("模型能力约束，跨模式及跨模型不复用不兼容素材", () => {
+  const models = [
+    {
+      id: "img",
+      ready: true,
+      kind: "image",
+      capability: {
+        ratios: ["1:1"],
+        resolutions: ["2K"],
+        backgrounds: ["auto"],
+        reference: true,
+      },
+    },
+    {
+      id: "movie",
+      ready: true,
+      kind: "video",
+      capability: {
+        ratios: ["16:9"],
+        resolutions: ["720P"],
+        durations: [5, 10],
+      },
+    },
+    {
+      id: "i2v",
+      ready: true,
+      kind: "video",
+      capability: {
+        ratios: ["auto"],
+        resolutions: ["720P", "1K"],
+        durations: [3, 5, 10],
+        firstFrame: true,
+        lastFrame: true,
+        requiresReference: true,
+      },
+    },
+  ];
+  const frames = {
+    reference: new File(["a"], "a"),
+    lastFrame: new File(["b"], "b"),
+  };
+  const movie = generationOptions(models, "video", {
+    ratio: "1:1",
+    background: "auto",
+    duration: 12,
+  });
+  assert.deepEqual(movie.value, {
+    model: "movie",
+    ratio: "16:9",
+    resolution: "720P",
+    duration: 5,
+  });
+  assert.deepEqual(compatibleFiles(movie, frames), {});
+  const clip = generationOptions(models, "video", {
+    model: "i2v",
+    duration: 10,
+    resolution: "1K",
+  });
+  assert.deepEqual(compatibleFiles(clip, frames), frames);
+  assert.equal(clip.value.duration, 10);
+  const form = generationPayload(clip.value, frames);
+  assert.deepEqual([...form.keys()], ["job", "reference", "lastFrame"]);
+  const img = generationOptions(models, "image", clip.value);
+  assert.equal(compatibleFiles(img, frames).lastFrame, undefined);
+  assert.equal(img.value.duration, undefined);
+  assert.deepEqual(
+    generationPayload(
+      { id: "i", thread: "a", retryOf: "b", position: 1, prompt: "secret" },
+      frames,
+    ),
+    { id: "i", thread: "a", retryOf: "b", position: 1 },
+  );
+});
+test("作品按原消息位置排列，保留旧作品", () => {
+  const w = [
+    { position: 0, created: "2025-01-03" },
+    { created: "2025-01-01" },
+    { position: 0, created: "2025-01-02" },
+  ];
+  const groups = worksByPosition(w, 2);
+  assert.deepEqual(groups.get(0), [w[2], w[0]]);
+  assert.deepEqual(groups.get(2), [w[1]]);
 });
 
 test("工具事件按序展示且不混入回答", async () => {
