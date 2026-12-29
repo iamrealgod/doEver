@@ -1,6 +1,33 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { galleryProjects, projects as tools } from "../src/projects.ts";
 import { moveProject, resolveProjectOrder } from "../src/utils/projectOrder.ts";
+
+test("分身默认排第二，参与作品编号但不注册工具路由", () => {
+  const [first, twin, third] = galleryProjects;
+  assert.equal(first.slug, "agent");
+  assert.equal(twin.slug, "twin");
+  assert.equal(twin.id, "002");
+  assert.equal(twin.path, null);
+  assert.equal(third.slug, "voice");
+  assert.equal(third.id, "003");
+  assert.equal(tools[1], third);
+  assert.ok(!tools.some((p) => p.slug === "twin"));
+});
+
+test("旧排序在末尾补入分身，新排序保留分身的位置", () => {
+  const twin = galleryProjects[1];
+  const saved = tools.map((p) => p.slug).reverse();
+  const restored = resolveProjectOrder(galleryProjects, saved);
+  assert.deepEqual(
+    restored.map((p) => p.slug),
+    [...saved, "twin"],
+  );
+  assert.equal(
+    resolveProjectOrder(galleryProjects, ["twin", ...saved])[0],
+    twin,
+  );
+});
 
 const agent = { slug: "agent", id: "001" };
 const voice = { slug: "voice", id: "002" };

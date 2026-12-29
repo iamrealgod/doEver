@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { projects } from "@/projects";
+import type { TwinHandle } from "@/types";
 import WeChatCode from "@/components/WeChatCode";
 import "@/portfolio.css";
 const About = lazy(() => import("@/pages/About"));
 const Home = lazy(() => import("@/pages/Home"));
-export default function Portfolio() {
+export default function Portfolio({ openTwin }: TwinHandle) {
   const { pathname } = useLocation();
   const [search, setSearch] = useState(false);
   const [q, setQ] = useState("");
@@ -85,6 +86,7 @@ export default function Portfolio() {
               path="/"
               element={
                 <Home
+                  openTwin={openTwin}
                   {...{ search, q, setQ, category, setCategory, list, setList }}
                   close={() => {
                     setQ("");

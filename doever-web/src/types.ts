@@ -64,7 +64,11 @@ export interface SpeechTask {
   error: string | null;
 }
 
-export interface GalleryProps {
+export interface TwinHandle {
+  openTwin: (trigger: HTMLButtonElement) => void;
+}
+
+export interface GalleryProps extends TwinHandle {
   search: boolean;
   q: string;
   setQ: (q: string) => void;

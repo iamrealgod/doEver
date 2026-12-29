@@ -1,5 +1,6 @@
 import Twin from "@/components/Twin";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useRef } from "react";
+import type { TwinHandle } from "@/types";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
@@ -53,6 +54,7 @@ const Test = lazy(() => import("@/pages/Test"));
 const Portfolio = lazy(() => import("@/pages/Portfolio"));
 const Kids = lazy(() => import("@/pages/tools/kids"));
 function Layout() {
+  const twin = useRef<TwinHandle>(null);
   const { pending, message } = useFeedback();
   const inPark = useMatch("/kids/*");
   const oldEditor = useMatch("/pixel");
@@ -93,12 +95,14 @@ function Layout() {
           path="*"
           element={
             <Suspense fallback={null}>
-              <Portfolio />
+              <Portfolio
+                openTwin={(button) => twin.current?.openTwin(button)}
+              />
             </Suspense>
           }
         />
       </Routes>
-      {!inPark && !oldEditor && <Twin />}
+      {!inPark && !oldEditor && <Twin ref={twin} />}
       <div role="status">{pending ? "请求中…" : message}</div>
     </>
   );

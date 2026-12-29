@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDownUp, LayoutGrid, List } from "lucide-react";
+import { ArrowDownUp, LayoutGrid, List, MessageCircleMore } from "lucide-react";
 import { Link } from "react-router-dom";
 import ProjectOrderDialog from "@/components/ProjectOrderDialog";
 import type { GalleryProps } from "@/types";
-import { projects } from "@/projects";
+import { galleryProjects as projects } from "@/projects";
 import { resolveProjectOrder } from "@/utils/projectOrder";
 
 const orderKey = "doever.projectOrder.v1";
@@ -28,6 +28,7 @@ export default function Home({
   list,
   setList,
   close,
+  openTwin,
 }: GalleryProps) {
   const field = useRef<HTMLInputElement>(null);
   const [order, setOrder] = useState(loadOrder);
@@ -128,28 +129,43 @@ export default function Home({
           </div>
         )}
         <div id="cards" className={list ? "list" : ""}>
-          {results.map((p) => (
-            <Link key={p.slug} className="card" to={p.path}>
-              <div className="cover">
-                <img
-                  loading="lazy"
-                  src={"/portfolio/" + p.cover + ".svg"}
-                  alt=""
-                />
-                <b>
-                  / {p.id}
-                  {!p.published && " · 筹备中"}
-                </b>
-              </div>
-              <div className="copy">
-                <h2>
-                  <em>↗</em>
-                  {p.title}
-                </h2>
-                <p>{p.description}</p>
-              </div>
-            </Link>
-          ))}
+          {results.map((p) => {
+            const content = (
+              <>
+                <div className="cover">
+                  <img loading="lazy" src={p.coverSrc} alt="" />
+                  <b>
+                    / {p.id}
+                    {!p.published && " · 筹备中"}
+                  </b>
+                </div>
+                <div className="copy">
+                  <h2>
+                    <em aria-hidden="true">
+                      {p.path === null ? <MessageCircleMore size={21} /> : "↗"}
+                    </em>
+                    {p.title}
+                  </h2>
+                  <p>{p.description}</p>
+                </div>
+              </>
+            );
+            return p.path === null ? (
+              <button
+                key={p.slug}
+                type="button"
+                className="card"
+                aria-haspopup="dialog"
+                onClick={(event) => openTwin(event.currentTarget)}
+              >
+                {content}
+              </button>
+            ) : (
+              <Link key={p.slug} className="card" to={p.path}>
+                {content}
+              </Link>
+            );
+          })}
           {!results.length && <p>没有匹配的作品，请更换关键词或分类。</p>}
         </div>
       </section>

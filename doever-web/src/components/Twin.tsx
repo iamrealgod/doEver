@@ -1,8 +1,16 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import {
+  forwardRef,
+  lazy,
+  Suspense,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { Icon } from "@/components/Icon";
 import { Copy } from "@/components/Copy";
 import { streamTwin } from "@/utils/request";
-import type { TwinTurn } from "@/types";
+import type { TwinHandle, TwinTurn } from "@/types";
 import "./Twin.css";
 
 const Answer = lazy(() =>
@@ -37,7 +45,7 @@ function readable(text: string) {
   return [...paragraphs, text.slice(start)].join("\n\n");
 }
 
-export default function Twin() {
+export default forwardRef<TwinHandle>(function Twin(_, ref) {
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<TwinTurn[]>([]);
   const [archive, setArchive] = useState<TwinTurn[][]>([]);
@@ -47,6 +55,7 @@ export default function Twin() {
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
   const log = useRef<HTMLDivElement>(null);
   const lastTurn = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
@@ -80,8 +89,20 @@ export default function Twin() {
       el.style.removeProperty("--fei-inset");
     };
   }, [open]);
+  useImperativeHandle(
+    ref,
+    () => ({
+      openTwin(trigger) {
+        opener.current = trigger;
+        setShowHistory(false);
+        setOpen(true);
+        input.current?.focus({ preventScroll: true });
+      },
+    }),
+    [],
+  );
   useEffect(() => {
-    if (open && !showHistory) input.current?.focus();
+    if (open && !showHistory) input.current?.focus({ preventScroll: true });
   }, [open, showHistory]);
   useEffect(() => {
     if (log.current && lastTurn.current && follow.current)
@@ -90,7 +111,11 @@ export default function Twin() {
 
   function close() {
     setOpen(false);
-    launcher.current?.focus();
+    const target = opener.current?.isConnected
+      ? opener.current
+      : launcher.current;
+    target?.focus({ preventScroll: true });
+    opener.current = null;
   }
   function switchThread(next?: TwinTurn[], clear = false) {
     const saved = turns.map((turn) =>
@@ -324,4 +349,4 @@ export default function Twin() {
       )}
     </div>
   );
-}
+});

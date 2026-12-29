@@ -7,7 +7,7 @@ import {
   GripVertical,
   RotateCcw,
 } from "lucide-react";
-import { projects } from "@/projects";
+import { galleryProjects as projects } from "@/projects";
 import { moveProject } from "@/utils/projectOrder";
 
 function indexAt(list: HTMLOListElement, y: number) {
@@ -127,11 +127,7 @@ export default function ProjectOrderDialog({
               onPointerDown={(e) => startDrag(e, i)}
             >
               <GripVertical size={18} />
-              <img
-                src={"/portfolio/" + p.cover + ".svg"}
-                draggable={false}
-                alt=""
-              />
+              <img src={p.coverSrc} draggable={false} alt="" />
             </div>
             <strong>{p.title}</strong>
             <button

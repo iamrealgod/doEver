@@ -297,6 +297,11 @@
       height: 36px;
       object-fit: cover;
       border-radius: 6px;
+      &[src="/twin.svg"] {
+        object-fit: contain;
+        background: #e3e4df;
+        padding: 5px 0;
+      }
     }
     strong {
       flex: 1;
@@ -357,6 +362,11 @@
     width: 100%;
     display: block;
     transition: transform 0.35s ease-out;
+    &[src="/twin.svg"] {
+      height: 100%;
+      padding: 10% 0;
+      background: #e3e4df;
+    }
   }
   .cover b {
     position: absolute;
@@ -372,12 +382,16 @@
     content-visibility: auto;
     contain-intrinsic-size: auto 300px;
   }
+  button.card {
+    text-align: left;
+    align-self: start;
+  }
   .card:hover img {
     transform: scale(1.055);
   }
   .card:hover em,
   nav a:hover,
-  button:not([aria-pressed="true"]):hover {
+  button:not(.card, [aria-pressed="true"]):hover {
     color: var(--de-accent);
   }
   h2 {
@@ -891,11 +905,6 @@
     }
     .experiments {
       grid-template-columns: repeat(3, 1fr);
-    }
-    .experiments img[src="/twin.svg"] {
-      height: 100%;
-      padding: 10% 0;
-      background: #e3e4df;
     }
     .experiments code {
       font-size: 12px;
