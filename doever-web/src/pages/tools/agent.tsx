@@ -27,6 +27,7 @@ import { Answer } from "@/components/Answer";
 import { AccessCodeField } from "@/components/AccessCodeField";
 import { ReplyTools } from "@/pages/agent/ReplyTools";
 import { MediaResult } from "@/pages/agent/MediaResult";
+import { AssetLibrary } from "@/pages/agent/AssetLibrary";
 import {
   GenerationControls,
   Sources,
@@ -40,7 +41,6 @@ import {
   contextFor,
   deploymentModels,
   empty,
-  example,
   intent,
   kinds,
   localThreads,
@@ -105,7 +105,6 @@ function AgentWorkspace() {
   const [thinking, setThinking] = useState<Record<string, boolean>>({});
   const [host, setHost] = useState<{ name: string; thinking: boolean }>();
   const [localThink, setLocalThink] = useState(false);
-  const [tools, setTools] = useState(true);
   const [assist, setAssist] = useState(false);
   const [live, setLive] = useState<{
     prompt: string;
@@ -399,8 +398,7 @@ function AgentWorkspace() {
   }
   async function ask(
     messages: AgentMessage[],
-    useTools = false,
-    onChunk: (event: AgentStreamEvent) => void = () => {},
+    onChunk: (event: AgentStreamEvent) => void,
   ) {
     if (!chatModels.some((m) => m.id === thread.model && m.ready))
       throw Error("请先选择可用的对话模型");
@@ -416,10 +414,9 @@ function AgentWorkspace() {
           (m) =>
             m.ready && ["qwen-plus", "deepseek", "qwen-flash"].includes(m.id),
         );
-        if (useTools && assist && !helper)
+        if (assist && !helper)
           setNotice("无可用的云端协助模型，本次仅使用本机");
         if (
-          useTools &&
           assist &&
           helper &&
           confirm(
@@ -434,7 +431,6 @@ function AgentWorkspace() {
             model: helper.id,
             messages: messages.slice(-1),
             thinking: false,
-            tools: true,
             signal: controller.signal,
             onChunk: (event) => {
               if (event.phase === "step") onChunk(event);
@@ -454,7 +450,6 @@ function AgentWorkspace() {
           });
       }
       return await streamAgent({
-        tools: useTools,
         code,
         model: thread.model,
         messages,
@@ -519,7 +514,6 @@ function AgentWorkspace() {
           })),
           message,
         ],
-        tools,
         (chunk) => {
           if (chunk.phase === "step") steps.push(JSON.parse(chunk.text));
           if (chunk.phase === "answer") result += chunk.text;
@@ -631,21 +625,18 @@ function AgentWorkspace() {
     setPreviewVideo(w.kind === "video");
     open("预览作品");
   }
-  function work(w: AgentWork, library = false) {
+  function work(w: AgentWork) {
     return (
       <Fragment key={w.id}>
-        {!library && (
-          <article className="user">
-            <p>{w.prompt}</p>
-          </article>
-        )}
+        <article className="user">
+          <p>{w.prompt}</p>
+        </article>
         <MediaResult
           key={w.id}
           work={w}
           code={code}
           busy={busy}
           expired={expired}
-          library={library}
           onPreview={() => run(() => file(w))}
           onDownload={() => run(() => file(w, true))}
           onRetry={() => run(() => generate(w, true))}
@@ -921,22 +912,15 @@ function AgentWorkspace() {
                       }
                     }}
                   />
-                  {mode === "chat" && (
+                  {mode === "chat" && thread.model === "local" && (
                     <label className="tool-switch">
                       <input
                         type="checkbox"
                         disabled={busy}
-                        checked={thread.model === "local" ? assist : tools}
-                        onChange={(e) => {
-                          if (thread.model === "local") {
-                            setAssist(e.target.checked);
-                            setTools(true);
-                          } else setTools(e.target.checked);
-                        }}
+                        checked={assist}
+                        onChange={(e) => setAssist(e.target.checked)}
                       />
-                      {thread.model === "local"
-                        ? "云端工具协助 · 每次确认"
-                        : "自动使用工具 · 可联网"}
+                      云端工具协助 · 每次确认
                     </label>
                   )}
                   {suggestion !== "chat" && (
@@ -1058,6 +1042,7 @@ function AgentWorkspace() {
           }
         }}
         data-panel={panel || undefined}
+        aria-label={panel}
         ref={dialog}
         onCancel={(e) => {
           if (e.target !== e.currentTarget) return;
@@ -1072,7 +1057,7 @@ function AgentWorkspace() {
           </button>
         </header>
         <div key={panel} className="panel-content">
-          {panel && alert}
+          {panel && panel !== "资产库" && alert}
           {panel === "删除对话" && deleting && (
             <>
               <p>
@@ -1148,26 +1133,21 @@ function AgentWorkspace() {
             </>
           )}
           {panel === "资产库" && (
-            <>
-              {works.map((w) => work(w, true))}
-              <h3>示例作品</h3>
-              {["agent-land", "agent"].map((img, i) => (
-                <button
-                  className="sample"
-                  key={img}
-                  onClick={() => {
-                    setMode("image");
-                    setDraft(
-                      i ? "橙色机器人，简洁矢量插画，行星轨道" : example[1],
-                    );
-                    open("");
-                  }}
-                >
-                  <img src={"/portfolio/" + img + ".svg"} alt="示例插画" />
-                  {i ? "轨道伙伴" : "落日山川"} · 使用提示词 ↗
-                </button>
-              ))}
-            </>
+            <AssetLibrary
+              works={works}
+              code={code}
+              busy={busy}
+              expired={expired}
+              notice={notice}
+              onLogin={() => open("输入访问码")}
+              onCreate={(kind) => {
+                setMode(kind);
+                open("");
+                input.current?.focus();
+              }}
+              onDownload={(w) => run(() => file(w, true))}
+              onRetry={(w) => run(() => generate(w, true))}
+            />
           )}
           {panel === "角色中心" && (
             <>
@@ -1331,7 +1311,7 @@ function AgentWorkspace() {
               <p>
                 将发送给 {thread.model}
                 ，并新建服务端对话。
-                {tools && "本次输入也可能交给其他已授权模型调度或联网查询。"}
+                本次输入也可能交给其他已授权模型调度或联网查询。
                 当前提示词和角色指令如下。
               </p>
               <blockquote>

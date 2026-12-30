@@ -1,0 +1,292 @@
+.agent.workspace dialog[data-panel="资产库"] {
+  --gutter: 32px;
+  width: min(1120px, 94vw);
+  height: min(800px, 88dvh);
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  > header {
+    padding: 0 var(--gutter);
+    height: 72px;
+  }
+  h2 {
+    font-size: 20px;
+    letter-spacing: 0;
+  }
+  > .panel-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+    margin: 0;
+    > :not(dialog) {
+      margin: 0;
+    }
+    > [role="alert"] {
+      margin: 8px var(--gutter);
+    }
+  }
+  .asset-toolbar,
+  .asset-tabs,
+  .asset-filters {
+    display: flex;
+    align-items: center;
+  }
+  .asset-toolbar {
+    flex: none;
+    gap: 24px;
+    padding: 0 var(--gutter) 8px;
+    border-bottom: 1px solid var(--de-line);
+  }
+  .asset-tabs {
+    gap: 24px;
+    button {
+      position: relative;
+      min-height: 48px;
+      padding: 0;
+      color: var(--de-muted);
+      font-size: 16px;
+      gap: 6px;
+      background: transparent;
+      &:hover,
+      &[aria-pressed="true"] {
+        color: var(--de-text);
+      }
+      &[aria-pressed="true"] {
+        font-weight: 650;
+        &::after {
+          content: "";
+          position: absolute;
+          bottom: 0;
+          left: 0;
+          width: 32px;
+          height: 3px;
+          border-radius: 2px;
+          background: var(--de-brand);
+        }
+      }
+    }
+    span {
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  .asset-filters {
+    gap: 8px;
+    &::before {
+      content: "";
+      height: 16px;
+      border-left: 1px solid var(--de-line);
+    }
+    .tool-select {
+      --select-surface: var(--de-surface);
+      > button {
+        min-height: 48px;
+        gap: 4px;
+        width: 100%;
+        color: var(--de-secondary);
+        svg {
+          color: inherit;
+          width: 16px;
+        }
+        &[aria-expanded="true"] {
+          color: var(--de-text);
+          background: var(--de-subtle);
+        }
+      }
+    }
+  }
+  .asset-history {
+    padding: 20px var(--gutter) 32px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    section + section {
+      margin-top: 28px;
+    }
+    h3 {
+      font-size: 20px;
+      font-weight: 550;
+      margin-bottom: 12px;
+    }
+  }
+  .asset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(184px, 1fr));
+    gap: 6px;
+  }
+  .asset-tile {
+    aspect-ratio: 1;
+    position: relative;
+    overflow: hidden;
+    background: var(--de-canvas);
+    border-radius: 8px;
+    .media-source,
+    img,
+    video,
+    .asset-status {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 0;
+      text-align: center;
+      color: var(--de-muted);
+      font-size: 14px;
+    }
+    .asset-status {
+      align-content: center;
+      gap: 6px;
+      padding: 12px;
+      small {
+        max-width: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 12px;
+      }
+    }
+    .asset-loading {
+      color: var(--de-accent);
+      animation: asset-spin 1.4s linear infinite;
+    }
+    .asset-play,
+    .asset-expiry {
+      position: absolute;
+      top: 8px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: white;
+      background: #14110fa6;
+      font-size: 12px;
+    }
+    .asset-play {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      left: 8px;
+    }
+    .asset-expiry {
+      right: 8px;
+    }
+    button.asset-open {
+      position: absolute;
+      inset: 0;
+      padding: 0;
+      border-radius: inherit;
+      align-items: end;
+      text-align: left;
+      background: transparent;
+      span {
+        width: 100%;
+        padding: 32px 12px 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        background: linear-gradient(transparent, #000a);
+        color: white;
+        opacity: 0;
+        transition: opacity 0.18s;
+      }
+      &:focus-visible {
+        outline-offset: -3px;
+      }
+      &:is(:hover, :focus-visible) span {
+        opacity: 1;
+      }
+    }
+  }
+  .asset-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    color: var(--de-muted);
+    padding: 24px;
+    svg {
+      width: 40px;
+      height: 40px;
+      stroke-width: 1.4;
+    }
+  }
+  dialog.asset-preview {
+    width: min(960px, 94vw);
+    margin: auto;
+    max-height: 94dvh;
+    padding-bottom: 12px;
+    &::backdrop {
+      background: #0008;
+    }
+    header {
+      height: 64px;
+      small {
+        font-variant-numeric: tabular-nums;
+      }
+    }
+    .media-result {
+      margin: 0;
+      p {
+        max-height: 16dvh;
+        overflow: auto;
+        color: var(--de-text);
+      }
+    }
+    .media-frame {
+      max-height: 58dvh;
+      margin-inline: auto;
+    }
+  }
+  @media (max-width: 760px) {
+    --gutter: 16px;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    border: none;
+    border-radius: 0;
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+    > header {
+      height: 60px;
+    }
+    .asset-toolbar {
+      display: block;
+      padding-bottom: 4px;
+    }
+    .asset-filters {
+      gap: 0;
+      justify-content: space-between;
+      &::before {
+        display: none;
+      }
+      .tool-select > button {
+        padding-inline: 4px;
+      }
+    }
+    .asset-grid {
+      grid-template-columns: repeat(auto-fill, minmax(min(46%, 156px), 1fr));
+    }
+    .asset-history h3 {
+      font-size: 18px;
+    }
+    dialog.asset-preview {
+      padding-inline: 12px;
+      h2 {
+        font-size: 16px;
+      }
+      header > div {
+        gap: 4px;
+      }
+    }
+  }
+}
+@keyframes asset-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

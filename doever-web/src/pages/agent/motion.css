@@ -90,7 +90,6 @@
   .greeting,
   .scroll > .column,
   .shortcuts,
-  .work,
   .receipt {
     animation: agent-in 0.36s var(--ease);
   }
@@ -386,14 +385,6 @@
   }
   .streaming {
     min-height: 84px;
-  }
-  .work {
-    padding: 20px;
-    background: var(--de-canvas);
-    border: 0;
-  }
-  .work .generation {
-    display: block;
   }
   .generation > div,
   .meter > div {

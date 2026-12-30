@@ -44,11 +44,6 @@ export function deploymentModels(models: AgentModel[], cloudOnly: boolean) {
     ? models.filter((m) => m.id !== "ollama" && m.id !== "local")
     : models;
 }
-export const example = [
-  "帮我把一个想法整理成产品方案",
-  "设计一张海报，落日映照着层叠的山峦，极简剪纸风格",
-  "镜头沿着云海缓慢上升，晨光穿透薄雾，电影质感",
-];
 export const empty = (): AgentThread => ({
   id: crypto.randomUUID(),
   title: "新对话",

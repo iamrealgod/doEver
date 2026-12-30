@@ -46,6 +46,8 @@ import {
   generationOptions,
   compatibleFiles,
   generationPayload,
+  libraryGroups,
+  workStatus,
   worksByPosition,
 } from "../src/pages/agent/generation.ts";
 function fragmented(s) {
@@ -243,6 +245,61 @@ test("作品按原消息位置排列，保留旧作品", () => {
   const groups = worksByPosition(w, 2);
   assert.deepEqual(groups.get(0), [w[2], w[0]]);
   assert.deepEqual(groups.get(2), [w[1]]);
+});
+
+test("资产库按本地日期归组，切换类型和排序不改变原列表", () => {
+  const now = new Date(2026, 0, 3, 12).getTime();
+  const image = (day, hour = 0) => ({
+    kind: "image",
+    created: new Date(2026, 0, day, hour).toISOString(),
+  });
+  const early = image(3);
+  const late = image(3, 10);
+  const yesterday = image(2, 23);
+  const first = image(1);
+  const last = image(0);
+  const video = { ...early, kind: "video" };
+  const works = Object.freeze([early, video, first, yesterday, last, late]);
+  const groups = (order, kind = "image") =>
+    libraryGroups(works, kind, "all", "all", order, now);
+  assert.deepEqual(groups("newest"), [
+    { label: "今天", works: [late, early] },
+    { label: "昨天", works: [yesterday] },
+    { label: "1月1日", works: [first] },
+    { label: "2025年12月31日", works: [last] },
+  ]);
+  assert.deepEqual(
+    groups("oldest").flatMap((g) => g.works),
+    [last, first, yesterday, early, late],
+  );
+  assert.deepEqual(groups("newest", "video"), [
+    { label: "今天", works: [video] },
+  ]);
+});
+
+test("资产库筛选含今天的自然日，区分进行中、失败和过期", () => {
+  const now = new Date(2026, 2, 10, 12).getTime();
+  const works = [0, 1, 6, 7, 29, 30].map((days) => ({
+    kind: "video",
+    created: new Date(2026, 2, 10 - days).toISOString(),
+    status: "ready",
+  }));
+  const select = (period, status = "all") =>
+    libraryGroups(works, "video", status, period, "newest", now).flatMap(
+      (g) => g.works,
+    );
+  assert.deepEqual(select("today"), works.slice(0, 1));
+  assert.deepEqual(select("7"), works.slice(0, 3));
+  assert.deepEqual(select("30"), works.slice(0, 5));
+  works[0].expires = new Date(now).toISOString();
+  works[1].status = "running";
+  works[2].status = "failed";
+  assert.deepEqual(select("7", "expired"), [works[0]]);
+  assert.deepEqual(select("7", "pending"), [works[1]]);
+  assert.deepEqual(select("7", "failed"), [works[2]]);
+  assert.deepEqual(select("7", "ready"), []);
+  assert.equal(workStatus(works[0], now - 1), "ready");
+  assert.equal(workStatus({ status: "expired" }, now), "expired");
 });
 
 test("工具事件按序展示且不混入回答", async () => {

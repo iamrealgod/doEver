@@ -110,3 +110,62 @@ export function worksByPosition(works: AgentWork[], count: number) {
   }
   return groups;
 }
+
+export function workStatus(
+  work: AgentWork,
+  now: number,
+): "ready" | "pending" | "failed" | "expired" {
+  const expires = work.expires ? Date.parse(work.expires) : 0;
+  if (work.status === "expired" || (expires > 0 && expires <= now))
+    return "expired";
+  if (work.status === "ready" || work.status === "failed") return work.status;
+  return "pending";
+}
+
+export function libraryGroups(
+  works: AgentWork[],
+  kind: MediaKind,
+  status: string,
+  period: string,
+  order: string,
+  now: number,
+) {
+  const today = new Date(now);
+  const year = today.getFullYear();
+  // 按本地日历计算边界，夏令时切换日不一定有 24 小时。
+  const midnight = (offset: number) =>
+    new Date(year, today.getMonth(), today.getDate() + offset).getTime();
+  const start = midnight(0);
+  const yesterday = midnight(-1);
+  const tomorrow = midnight(1);
+  const since =
+    period === "7" || period === "30" ? midnight(1 - Number(period)) : start;
+  const direction = order === "oldest" ? 1 : -1;
+  const items = works
+    .filter(
+      (w) =>
+        w.kind === kind && (status === "all" || workStatus(w, now) === status),
+    )
+    .map((work) => ({ work, time: Date.parse(work.created) }))
+    .filter(
+      ({ time }) => period === "all" || (time >= since && time < tomorrow),
+    )
+    .sort((a, b) => direction * (a.time - b.time));
+
+  const groups = new Map<string, AgentWork[]>();
+  for (const { work, time } of items) {
+    const date = new Date(time);
+    const day = date.setHours(0, 0, 0, 0);
+    const prefix = date.getFullYear() === year ? "" : date.getFullYear() + "年";
+    const label =
+      day === start
+        ? "今天"
+        : day === yesterday
+          ? "昨天"
+          : `${prefix}${date.getMonth() + 1}月${date.getDate()}日`;
+    const group = groups.get(label) ?? [];
+    group.push(work);
+    groups.set(label, group);
+  }
+  return Array.from(groups, ([label, works]) => ({ label, works }));
+}

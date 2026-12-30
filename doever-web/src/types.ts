@@ -207,7 +207,6 @@ export interface AgentStreamEvent {
   text: string;
 }
 export interface AgentStreamOptions {
-  tools?: boolean;
   code: string;
   model: string;
   messages: AgentMessage[];

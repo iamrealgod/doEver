@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Download, Expand, RotateCcw } from "lucide-react";
+import { Download, RotateCcw } from "lucide-react";
 import type { AgentWork } from "@/types";
 import { agentRequest } from "@/utils/request";
 import { GenerationProgress } from "./Controls";
 import { CompressWork } from "./CompressWork";
 import { catalog, generationLabel } from "./data";
+import { workStatus } from "./generation";
 import "./media-result.css";
 
 type ResultProps = {
@@ -12,17 +13,18 @@ type ResultProps = {
   code: string;
   busy: boolean;
   expired?: boolean;
-  onPreview: () => void;
+  onPreview?: () => void;
   onDownload: () => void;
   onRetry: () => void;
   library?: boolean;
 };
 
-function InlineMedia({
+export function InlineMedia({
   work: { id, kind, prompt },
   code,
   onPreview,
-}: Pick<ResultProps, "work" | "code" | "onPreview">) {
+  thumbnail,
+}: Pick<ResultProps, "work" | "code" | "onPreview"> & { thumbnail?: boolean }) {
   const container = useRef<HTMLDivElement>(null);
   const [url, setUrl] = useState("");
   const [failed, setFailed] = useState(false);
@@ -46,7 +48,7 @@ function InlineMedia({
         if (!disposed) setFailed(true);
       }
     }
-    // 长会话仅为即将可见的作品签发短期地址。
+    // 只为会话或资产库中即将可见的作品签发短期地址。
     const observer = new IntersectionObserver(
       (entries) => {
         if (disposed || !entries.some((entry) => entry.isIntersecting)) return;
@@ -74,29 +76,44 @@ function InlineMedia({
     else setFailed(true);
   }
 
+  const image = (
+    <img
+      src={url}
+      alt={prompt}
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onError={unavailable}
+    />
+  );
   return (
     <div className="media-source" ref={container}>
       {failed ? (
         <div className="media-problem" role="status">
-          作品加载失败
-          <button onClick={reload}>重新加载</button>
+          {thumbnail ? "缩略图加载失败" : "作品加载失败"}
+          {!thumbnail && <button onClick={reload}>重新加载</button>}
         </div>
       ) : !url ? (
         <small role="status">正在加载作品…</small>
       ) : kind === "image" ? (
-        <button
-          className="media-zoom"
-          onClick={onPreview}
-          aria-label="查看大图"
-        >
-          <img
-            src={url}
-            alt={prompt}
-            decoding="async"
-            referrerPolicy="no-referrer"
-            onError={unavailable}
-          />
-        </button>
+        onPreview ? (
+          <button
+            className="media-zoom"
+            onClick={onPreview}
+            aria-label="查看大图"
+          >
+            {image}
+          </button>
+        ) : (
+          image
+        )
+      ) : thumbnail ? (
+        <video
+          muted
+          playsInline
+          preload="metadata"
+          src={url + "#t=0.1"}
+          onError={unavailable}
+        />
       ) : (
         <video
           controls
@@ -146,9 +163,10 @@ export function MediaResult({
 }: ResultProps) {
   const [now, setNow] = useState(Date.now);
   const expiry = work.expires ? Date.parse(work.expires) : 0;
-  const gone = work.status === "expired" || (expiry > 0 && expiry <= now);
-  const ready = work.status === "ready" && !gone;
-  const failed = work.status === "failed";
+  const status = workStatus(work, now);
+  const gone = status === "expired";
+  const ready = status === "ready";
+  const failed = status === "failed";
   const days = Math.ceil((expiry - now) / 86400000);
   useEffect(() => {
     if (!ready || !expiry) return;
@@ -174,20 +192,19 @@ export function MediaResult({
     .join(" · ");
 
   return (
-    <article className={library ? "media-result work" : "media-result"}>
-      {library && <p>{work.prompt}</p>}
+    <article className="media-result">
       {gone || failed ? (
         <strong role="status">
           {gone ? "文件已过期" : generationLabel(work)}
         </strong>
-      ) : library ? (
-        !ready && <GenerationProgress work={work} />
       ) : (
         <div
           className="media-frame"
           style={{
             aspectRatio: aspect,
-            width: `min(100%, 680px, max(224px, clamp(320px, 54dvh, 560px) * ${aspect}))`,
+            width: library
+              ? "100%"
+              : `min(100%, 680px, max(224px, clamp(320px, 54dvh, 560px) * ${aspect}))`,
           }}
         >
           {ready ? (
@@ -197,6 +214,7 @@ export function MediaResult({
           )}
         </div>
       )}
+      {library && <p>{work.prompt}</p>}
       <small className="media-caption">
         {metadata}
         {ready &&
@@ -204,19 +222,13 @@ export function MediaResult({
           (days <= 7 ? (
             <span>剩余 {days} 天</span>
           ) : (
-            library && <span>{work.expires.slice(0, 10)} 到期</span>
+            library && <span>{new Date(expiry).toLocaleDateString()} 到期</span>
           ))}
       </small>
       {(ready || ((gone || failed) && !expired)) && (
         <div className="media-actions">
           {ready && (
             <>
-              {library && (
-                <button disabled={busy} onClick={onPreview}>
-                  <Expand size={16} />
-                  预览
-                </button>
-              )}
               <button disabled={busy} onClick={onDownload}>
                 <Download size={16} />
                 下载

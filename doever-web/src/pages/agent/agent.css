@@ -149,11 +149,6 @@
     width: 100%;
     border-radius: 12px;
   }
-  .sample {
-    display: grid;
-    width: 100%;
-    text-align: left;
-  }
   .roles {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -177,20 +172,6 @@
   option {
     color: var(--de-text);
     background: var(--de-surface);
-  }
-  .work {
-    border: 1px solid var(--de-line);
-    border-radius: 16px;
-    padding: 16px;
-    margin: 16px 0;
-  }
-  .work div {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .work button {
-    color: var(--de-accent);
   }
 }
 .workspace {
